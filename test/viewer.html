@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Robot Viewer</title>
-    <script type="module" crossorigin src="./assets/viewer-X1rnJ4bV.js"></script>
+    <script type="module" crossorigin src="./assets/viewer-CGp3y_gN.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-XKyaHtl9.js">
-    <link rel="modulepreload" crossorigin href="./assets/robotParts-qXroFm2z.js">
-    <link rel="stylesheet" crossorigin href="./assets/robotParts-C1QrLtVa.css">
+    <link rel="modulepreload" crossorigin href="./assets/robotParts-B5d1Fs7v.js">
+    <link rel="stylesheet" crossorigin href="./assets/robotParts-co0e0yaI.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body class="rbv-viewer-document">
 <div class="rbv" id="rbvRoot">
@@ -22,7 +22,11 @@
 
     <div class="rbv-chrome rbv-bar" id="rbvBar">
       <details id="rbvLoadMenu" class="rbv-load-menu">
-        <summary class="rbv-btn">＋ Load model <span aria-hidden="true">▾</span></summary>
+        <summary class="rbv-btn rbv-icon-btn" aria-label="Load model" title="Load model">
+          <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4" />
+          </svg>
+        </summary>
         <div class="rbv-load-menu-options">
           <label class="rbv-file rbv-load-option">
             <input id="rbvFile" type="file" multiple accept=".urdf,.glb,.gltf,.stl,.obj,.dae,.bin,.png,.jpg,.jpeg,.webp">
@@ -34,9 +38,36 @@
           </label>
         </div>
       </details>
-      <button id="rbvHome" type="button" class="rbv-btn">Reset view</button>
-      <button id="rbvSetupToggle" type="button" class="rbv-btn" aria-expanded="false" aria-controls="rbvSetup">Mate connectors</button>
-      <button id="rbvSettingsToggle" type="button" class="rbv-btn" aria-expanded="false" aria-controls="rbvSettingsPanel">Settings</button>
+      <button id="rbvHome" type="button" class="rbv-btn rbv-icon-btn" aria-label="Reset view" title="Reset view">
+        <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 10a8 8 0 1 1 1.8 7.5M4 4v6h6" />
+        </svg>
+      </button>
+      <button id="rbvNextPose" type="button" class="rbv-btn rbv-icon-btn" aria-label="Next saved pose" title="Next saved pose" disabled>
+        <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 7h12l-3-3m3 3-3 3M17 17H5l3 3m-3-3 3-3" />
+        </svg>
+      </button>
+      <button id="rbvExplodedViewToggle" type="button" class="rbv-btn rbv-icon-btn" aria-label="Toggle exploded view" title="Exploded view" aria-pressed="false" disabled>
+        <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 8V3m0 0L9.5 5.5M12 3l2.5 2.5M12 16v5m0 0-2.5-2.5M12 21l2.5-2.5M8 12H3m0 0 2.5-2.5M3 12l2.5 2.5M16 12h5m0 0-2.5-2.5M21 12l-2.5 2.5" />
+          <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
+        </svg>
+      </button>
+      <button id="rbvSetupToggle" type="button" class="rbv-btn rbv-icon-btn" aria-label="Parts and connectors" title="Parts and connectors" aria-expanded="false" aria-controls="rbvSetup">
+        <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="m8 12 8-5m-8 5 8 5" />
+          <circle cx="5" cy="12" r="3" />
+          <circle cx="19" cy="5" r="3" />
+          <circle cx="19" cy="19" r="3" />
+        </svg>
+      </button>
+      <button id="rbvSettingsToggle" type="button" class="rbv-btn rbv-icon-btn" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="rbvSettingsPanel">
+        <svg class="rbv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.16 1.11a2 2 0 0 1-1 1.4l-.97.56a2 2 0 0 1-1.72.08l-1.02-.43a2 2 0 0 0-2.5.91l-.22.38a2 2 0 0 0 .5 2.6l.86.68a2 2 0 0 1 .73 1.55v1.12a2 2 0 0 1-.73 1.55l-.86.68a2 2 0 0 0-.5 2.6l.22.38a2 2 0 0 0 2.5.91l1.02-.43a2 2 0 0 1 1.72.08l.97.56a2 2 0 0 1 1 1.4l.16 1.11a2 2 0 0 0 2 1.72h.44a2 2 0 0 0 2-1.72l.16-1.11a2 2 0 0 1 1-1.4l.97-.56a2 2 0 0 1 1.72-.08l1.02.43a2 2 0 0 0 2.5-.91l.22-.38a2 2 0 0 0-.5-2.6l-.86-.68a2 2 0 0 1-.73-1.55v-1.12a2 2 0 0 1 .73-1.55l.86-.68a2 2 0 0 0 .5-2.6l-.22-.38a2 2 0 0 0-2.5-.91l-1.02.43a2 2 0 0 1-1.72-.08l-.97-.56a2 2 0 0 1-1-1.4l-.16-1.11A2 2 0 0 0 12.22 2Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
     </div>
 
     <div class="rbv-chrome rbv-info" id="rbvModelInfo">No model loaded</div>
@@ -107,25 +138,68 @@
     </aside>
     <aside id="rbvSettingsPanel" class="rbv rbv-drawer rbv-floating-panel rbv-settings-panel" hidden>
       <p class="rbv-setting-note">These controls are saved for this card on this browser.</p>
-      <label>Display style<select id="rbvSettingDisplayStyle"><option value="solid">Solid</option><option value="edges">Solid + edges</option><option value="wireframe">Wireframe</option><option value="xray">X-ray</option><option value="blueprint">Blueprint</option></select></label>
-      <label>Lighting preset<select id="rbvSettingLightingPreset"><option value="studio">Studio</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="dramatic">Dramatic</option><option value="sunset">Sunset</option><option value="custom">Custom</option></select></label>
-      <p class="rbv-setting-note">Presets adjust light colors and intensity; edit any color for a custom setup.</p>
-      <label>Sky light color<input id="rbvSettingLightSky" type="color"></label>
-      <label>Ground light color<input id="rbvSettingLightGround" type="color"></label>
-      <label>Key light color<input id="rbvSettingLightKey" type="color"></label>
-      <label>Fill light color<input id="rbvSettingLightFill" type="color"></label>
-      <label>Model detail<select id="rbvSettingModelDetail"><option value="full">Full detail</option><option value="balanced">Balanced</option><option value="light">Light (faster)</option></select></label>
-      <p class="rbv-setting-note">Model detail applies the next time you load the model.</p>
-      <label>Render resolution scale<input id="rbvSettingRenderScale" type="number" min="0.5" max="1.5" step="0.25"></label>
-      <label class="rbv-setting-check"><input id="rbvSettingAntialias" type="checkbox"> Smooth edges (antialiasing)</label>
-      <p class="rbv-setting-note">Antialiasing changes after you reload the card.</p>
-      <label class="rbv-setting-check"><input id="rbvSettingShowGrid" type="checkbox"> Show floor grid</label>
-      <label class="rbv-setting-check"><input id="rbvSettingAutoRotate" type="checkbox"> Auto-rotate model</label>
-      <label class="rbv-setting-check"><input id="rbvSettingShowAxes" type="checkbox"> Show axes</label>
-      <label>Background color<input id="rbvSettingBackground" type="color"></label>
-      <label>Model bottom<select id="rbvModelBottom"><option value="bottom">Bottom</option><option value="top">Top</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option></select></label>
-      <label>On-card controls<select id="rbvSettingControlsMode"><option value="auto-hide">Auto-hide</option><option value="always show">Always show</option><option value="hidden">Hidden (double-click to reveal)</option></select></label>
-      <label>Auto-hide delay (seconds)<input id="rbvSettingAutoHideSeconds" type="number" min="1" max="30" step="1"></label>
+      <details class="rbv-setting-group" open>
+        <summary>Appearance</summary>
+        <div class="rbv-setting-group-body">
+          <label>Display style<select id="rbvSettingDisplayStyle"><option value="solid">Solid</option><option value="edges">Solid + edges</option><option value="wireframe">Wireframe</option><option value="xray">X-ray</option><option value="blueprint">Blueprint</option></select></label>
+          <label>Background color<input id="rbvSettingBackground" type="color"></label>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>Lighting</summary>
+        <div class="rbv-setting-group-body">
+          <label>Lighting preset<select id="rbvSettingLightingPreset"><option value="studio">Studio</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="dramatic">Dramatic</option><option value="sunset">Sunset</option><option value="custom">Custom</option></select></label>
+          <p class="rbv-setting-note">Presets adjust light colors and intensity; edit any color for a custom setup.</p>
+          <div class="rbv-setting-color-grid">
+            <label>Sky light<input id="rbvSettingLightSky" type="color"></label>
+            <label>Ground light<input id="rbvSettingLightGround" type="color"></label>
+            <label>Key light<input id="rbvSettingLightKey" type="color"></label>
+            <label>Fill light<input id="rbvSettingLightFill" type="color"></label>
+          </div>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>Model &amp; performance</summary>
+        <div class="rbv-setting-group-body">
+          <label>Model detail<select id="rbvSettingModelDetail"><option value="full">Full detail</option><option value="balanced">Balanced</option><option value="light">Light (faster)</option></select></label>
+          <p class="rbv-setting-note">Model detail applies the next time you load the model.</p>
+          <label>Render resolution scale<input id="rbvSettingRenderScale" type="number" min="0.5" max="1.5" step="0.25"></label>
+          <label class="rbv-setting-check"><input id="rbvSettingAntialias" type="checkbox"> Smooth edges (antialiasing)</label>
+          <p class="rbv-setting-note">Antialiasing changes after you reload the card.</p>
+          <label>Model bottom<select id="rbvModelBottom"><option value="bottom">Bottom</option><option value="top">Top</option><option value="front">Front</option><option value="back">Back</option><option value="left">Left</option><option value="right">Right</option></select></label>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>View &amp; motion</summary>
+        <div class="rbv-setting-group-body">
+          <label class="rbv-setting-check"><input id="rbvSettingShowGrid" type="checkbox"> Show floor grid</label>
+          <label class="rbv-setting-check"><input id="rbvSettingAutoRotate" type="checkbox"> Auto-rotate model</label>
+          <label>Resume auto-rotate after camera input (seconds)<input id="rbvSettingAutoRotateResumeSeconds" type="number" min="0.5" max="10" step="0.5"></label>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>Exploded view</summary>
+        <div class="rbv-setting-group-body">
+          <label>Distance (model-size multiples)<input id="rbvSettingExplodedViewDistance" type="number" min="0" max="3" step="0.1"></label>
+          <label>Layout<select id="rbvSettingExplodedViewLayout"><option value="radial">Radial</option><option value="plane">Planar</option></select></label>
+          <label>Explosion plane<select id="rbvSettingExplodedViewPlane"><option value="xy">XY</option><option value="xz">XZ</option><option value="yz">YZ</option></select></label>
+          <p class="rbv-setting-note">The center follows visible, non-hidden parts. Planar mode projects offsets onto the selected plane.</p>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>Visibility helpers</summary>
+        <div class="rbv-setting-group-body">
+          <label class="rbv-setting-check"><input id="rbvSettingShowAxes" type="checkbox"> Show world axes</label>
+          <label class="rbv-setting-check"><input id="rbvSettingShowMateConnectors" type="checkbox"> Show mate connectors</label>
+        </div>
+      </details>
+      <details class="rbv-setting-group">
+        <summary>On-card controls</summary>
+        <div class="rbv-setting-group-body">
+          <label>Controls visibility<select id="rbvSettingControlsMode"><option value="auto-hide">Auto-hide</option><option value="always show">Always show</option><option value="hidden">Hidden (double-click to reveal)</option></select></label>
+          <label>Auto-hide delay (seconds)<input id="rbvSettingAutoHideSeconds" type="number" min="1" max="30" step="1"></label>
+        </div>
+      </details>
       <button id="rbvSettingsReset" type="button" class="rbv-btn rbv-btn-ghost">Restore defaults</button>
     </aside>
   </div>
