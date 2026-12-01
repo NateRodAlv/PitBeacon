@@ -14,14 +14,10 @@ html.rbv-viewer-document,body.rbv-viewer-document{margin:0;height:100%;backgroun
 .rbv-ui-hidden .rbv-chrome{opacity:0;pointer-events:none}
 .rbv-ui-hidden .rbv-chrome *{pointer-events:none}
 
-.rbv summary.rbv-btn {
-    font-size: 16px;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-weight: normal;
-    padding: 8px 10px;
-}
 .rbv-btn{display:inline-block;border:1px solid var(--border,rgba(255,255,255,.16));background:rgba(30,41,59,.88);color:var(--text-primary,#f1f5f9);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:600;cursor:pointer;line-height:1.2}
 .rbv-btn:hover{border-color:var(--accent,#6597f5)}
+.rbv-bar .rbv-icon-btn{display:inline-flex;flex:0 0 40px;align-items:center;justify-content:center;width:40px;height:40px;padding:0}
+.rbv-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rbv-btn-ghost{background:transparent}
 .rbv-btn[aria-pressed="true"]{border-color:var(--accent,#6597f5);background:rgba(101,151,245,.22)}
 .rbv-file{display:inline-flex;position:relative}
@@ -95,16 +91,21 @@ html.rbv-viewer-document,body.rbv-viewer-document{margin:0;height:100%;backgroun
 .rbv-mech-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;padding:8px;border-radius:7px;background:rgba(0,0,0,.2)}
 .rbv-mech-editor .rbv-actions{grid-column:1/-1}
 
-.rbv-settings-panel{gap:9px}
-.rbv-settings-panel label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#cbd5e1}
+.rbv-settings-panel{gap:8px}
+.rbv-settings-panel label{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#cbd5e1}
 .rbv-settings-panel select,.rbv-settings-panel input[type=number],.rbv-settings-panel input[type=color]{width:100%;min-width:0;background:var(--bg-input,#202938);color:var(--text-primary,#f1f5f9);border:1px solid var(--border,rgba(255,255,255,.14));border-radius:7px;padding:7px}
 .rbv-settings-panel .rbv-setting-check{flex-direction:row;align-items:center;gap:8px}
 .rbv-settings-panel .rbv-setting-check input{accent-color:var(--accent,#6597f5)}
 .rbv-setting-note{font-size:10px;color:var(--text-muted,#9ca3af);line-height:1.4;margin:0}
-
-.rbv-settings-panel label{display:flex;flex-direction:column;gap:6px}
-.rbv-settings-panel .rbv-setting-note + label,
-.rbv-settings-panel label + label{margin-top:8px}
+.rbv-setting-group{border:1px solid var(--border,rgba(255,255,255,.12));border-radius:8px;background:rgba(32,39,51,.55);padding:0 9px}
+.rbv-setting-group>summary{cursor:pointer;list-style:none;padding:9px 0;font-size:11px;font-weight:700;color:var(--text-primary,#f1f5f9)}
+.rbv-setting-group>summary::-webkit-details-marker{display:none}
+.rbv-setting-group>summary::after{content:"+";float:right;color:var(--text-muted,#9ca3af);font-size:14px;line-height:12px}
+.rbv-setting-group[open]>summary{border-bottom:1px solid var(--border,rgba(255,255,255,.1))}
+.rbv-setting-group[open]>summary::after{content:"-"}
+.rbv-setting-group-body{display:flex;flex-direction:column;gap:9px;padding:9px 0}
+.rbv-setting-color-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rbv-settings-panel>.rbv-btn{align-self:flex-start}
 
 /* ---- Pit Notes link ---- */
 .rbv-part-notes{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -132,6 +133,7 @@ html.rbv-viewer-document,body.rbv-viewer-document{margin:0;height:100%;backgroun
 .rbv-badge-pending{border-color:#6fa8ff;background:rgba(111,168,255,.18)}
 .rbv-badge-in-progress{border-color:#ffc933;background:rgba(255,201,51,.18)}
 .rbv-badge-flagged{border-color:#ff4d4d;background:rgba(255,77,77,.25)}
+.rbv-part-hidden{border-color:#f59e0b;background:rgba(245,158,11,.16)}
 .rbv-more{padding:4px 8px}
 .rbv-browser-detail{display:flex;flex-direction:column;gap:8px;margin-top:8px;min-width:0}
 .rbv-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
