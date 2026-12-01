@@ -31,7 +31,12 @@ const LIGHT_SCALE = Math.PI;
     showGrid: true,
     autoRotate: false,
     showAxes: false,
+    showMateConnectors: true,
     background: "#101722",
+    autoRotateResumeSeconds: 2,
+    explodedViewDistance: 0.6,
+    explodedViewLayout: "radial",
+    explodedViewPlane: "xy",
     controlsMode: "auto-hide",
     autoHideSeconds: 4,
   };
@@ -51,6 +56,7 @@ const LIGHT_SCALE = Math.PI;
   }
   function normalizeViewerSettings(value) {
     const settings = value && typeof value === "object" ? value : {};
+    const explodedViewDistance = Number(settings.explodedViewDistance);
     return {
       displayStyle: ["solid", "edges", "wireframe", "xray", "blueprint"].includes(settings.displayStyle) ? settings.displayStyle : DEFAULT_VIEWER_SETTINGS.displayStyle,
       lightingPreset: Object.prototype.hasOwnProperty.call(LIGHTING_PRESETS, settings.lightingPreset) ? settings.lightingPreset : DEFAULT_VIEWER_SETTINGS.lightingPreset,
@@ -64,7 +70,12 @@ const LIGHT_SCALE = Math.PI;
       showGrid: typeof settings.showGrid === "boolean" ? settings.showGrid : DEFAULT_VIEWER_SETTINGS.showGrid,
       autoRotate: typeof settings.autoRotate === "boolean" ? settings.autoRotate : DEFAULT_VIEWER_SETTINGS.autoRotate,
       showAxes: typeof settings.showAxes === "boolean" ? settings.showAxes : DEFAULT_VIEWER_SETTINGS.showAxes,
+      showMateConnectors: typeof settings.showMateConnectors === "boolean" ? settings.showMateConnectors : DEFAULT_VIEWER_SETTINGS.showMateConnectors,
       background: /^#[0-9a-f]{6}$/i.test(settings.background || "") ? settings.background : DEFAULT_VIEWER_SETTINGS.background,
+      autoRotateResumeSeconds: clamp(Number(settings.autoRotateResumeSeconds) || DEFAULT_VIEWER_SETTINGS.autoRotateResumeSeconds, 0.5, 10),
+      explodedViewDistance: Number.isFinite(explodedViewDistance) ? clamp(explodedViewDistance, 0, 3) : DEFAULT_VIEWER_SETTINGS.explodedViewDistance,
+      explodedViewLayout: ["radial", "plane"].includes(settings.explodedViewLayout) ? settings.explodedViewLayout : DEFAULT_VIEWER_SETTINGS.explodedViewLayout,
+      explodedViewPlane: ["xy", "xz", "yz"].includes(settings.explodedViewPlane) ? settings.explodedViewPlane : DEFAULT_VIEWER_SETTINGS.explodedViewPlane,
       controlsMode: ["auto-hide", "always show", "hidden"].includes(settings.controlsMode) ? settings.controlsMode : DEFAULT_VIEWER_SETTINGS.controlsMode,
       autoHideSeconds: clamp(Number(settings.autoHideSeconds) || DEFAULT_VIEWER_SETTINGS.autoHideSeconds, 1, 30),
     };
@@ -112,7 +123,9 @@ const LIGHT_SCALE = Math.PI;
     showGrid: readLegacySetting("viewerShowGrid", DEFAULT_VIEWER_SETTINGS.showGrid),
     autoRotate: readLegacySetting("viewerAutoRotate", DEFAULT_VIEWER_SETTINGS.autoRotate),
     showAxes: readLegacySetting("viewerShowAxes", DEFAULT_VIEWER_SETTINGS.showAxes),
+    showMateConnectors: DEFAULT_VIEWER_SETTINGS.showMateConnectors,
     background: readLegacySetting("viewerBackground", DEFAULT_VIEWER_SETTINGS.background),
+    autoRotateResumeSeconds: DEFAULT_VIEWER_SETTINGS.autoRotateResumeSeconds,
     controlsMode: readLegacySetting("viewerControlsMode", DEFAULT_VIEWER_SETTINGS.controlsMode),
     autoHideSeconds: readLegacySetting("viewerAutoHideSeconds", DEFAULT_VIEWER_SETTINGS.autoHideSeconds),
   });
@@ -135,7 +148,13 @@ const LIGHT_SCALE = Math.PI;
     $("rbvSettingShowGrid").checked = viewerSettings.showGrid;
     $("rbvSettingAutoRotate").checked = viewerSettings.autoRotate;
     $("rbvSettingShowAxes").checked = viewerSettings.showAxes;
+    $("rbvSettingShowMateConnectors").checked = viewerSettings.showMateConnectors;
     $("rbvSettingBackground").value = viewerSettings.background;
+    $("rbvSettingAutoRotateResumeSeconds").value = String(viewerSettings.autoRotateResumeSeconds);
+    $("rbvSettingExplodedViewDistance").value = String(viewerSettings.explodedViewDistance);
+    $("rbvSettingExplodedViewLayout").value = viewerSettings.explodedViewLayout;
+    $("rbvSettingExplodedViewPlane").value = viewerSettings.explodedViewPlane;
+    $("rbvSettingExplodedViewPlane").disabled = viewerSettings.explodedViewLayout !== "plane";
     $("rbvSettingControlsMode").value = viewerSettings.controlsMode;
     $("rbvSettingAutoHideSeconds").value = String(viewerSettings.autoHideSeconds);
     const modelBottomSelect = $("rbvModelBottom");
@@ -153,6 +172,23 @@ const LIGHT_SCALE = Math.PI;
     syncSettingsForm();
   }
   let settingsSaveTimer = 0;
+  let autoRotatePaused = false, autoRotateResumeTimer = 0, lastCameraInteractionAt = 0;
+  function scheduleAutoRotateResume() {
+    clearTimeout(autoRotateResumeTimer);
+    const remaining = Math.max(0, viewerSettings.autoRotateResumeSeconds * 1000 - (performance.now() - lastCameraInteractionAt));
+    autoRotateResumeTimer = setTimeout(() => {
+      autoRotateResumeTimer = 0;
+      autoRotatePaused = false;
+      lastAutoRotateFrame = 0;
+      if (viewerSettings.autoRotate) requestRender();
+    }, remaining);
+  }
+  function pauseAutoRotateForInteraction() {
+    if (!viewerSettings.autoRotate) return;
+    autoRotatePaused = true;
+    lastCameraInteractionAt = performance.now();
+    scheduleAutoRotateResume();
+  }
   function saveViewerSettings() {
     clearTimeout(settingsSaveTimer);
     settingsSaveTimer = setTimeout(async () => {
@@ -174,6 +210,7 @@ const LIGHT_SCALE = Math.PI;
     gridOn = viewerSettings.showGrid;
     if (scene && modelBox) ensureGrid();
     if (scene && modelBox) updateAxesHelper();
+    if (viewerSettings.showMateConnectors !== previous.showMateConnectors) setMateConnectorsVisible(viewerSettings.showMateConnectors);
     if (viewerSettings.displayStyle !== previous.displayStyle && currentMeshes.length) applyStyle(currentMeshes);
     if (renderer && viewerSettings.renderScale !== previous.renderScale) resize();
     if (viewerSettings.controlsMode !== previous.controlsMode || viewerSettings.autoHideSeconds !== previous.autoHideSeconds) {
@@ -186,6 +223,18 @@ const LIGHT_SCALE = Math.PI;
     if (viewerSettings.antialias !== previous.antialias && renderer) {
       setStatus("Antialiasing changes after you reload the card.");
     }
+    if (!viewerSettings.autoRotate) {
+      clearTimeout(autoRotateResumeTimer);
+      autoRotateResumeTimer = 0;
+      autoRotatePaused = false;
+    } else if (autoRotatePaused && viewerSettings.autoRotateResumeSeconds !== previous.autoRotateResumeSeconds) {
+      scheduleAutoRotateResume();
+    }
+    if (explodedViewActive && (
+      viewerSettings.explodedViewDistance !== previous.explodedViewDistance
+      || viewerSettings.explodedViewLayout !== previous.explodedViewLayout
+      || viewerSettings.explodedViewPlane !== previous.explodedViewPlane
+    )) refreshExplodedView();
     lastAutoRotateFrame = 0;
     if (renderer) requestRender();
   }
@@ -381,7 +430,7 @@ const LIGHT_SCALE = Math.PI;
 
   function renderNow() {
     if (!renderer) return;
-    if (viewerSettings.autoRotate && robotRoot) {
+    if (viewerSettings.autoRotate && !autoRotatePaused && robotRoot) {
       const now = performance.now();
       if (lastAutoRotateFrame) {
         yaw += Math.min(Math.max((now - lastAutoRotateFrame) / 1000, 0), 0.05) * 0.35;
@@ -393,7 +442,7 @@ const LIGHT_SCALE = Math.PI;
     updateCamera();
     if (markersDirty) refreshMarkerBoxes();
     renderer.render(scene, camera);
-    if (viewerSettings.autoRotate && robotRoot) requestRender();
+    if (viewerSettings.autoRotate && !autoRotatePaused && robotRoot) requestRender();
   }
   function requestRender() {
     if (!renderer || raf) return;
@@ -482,6 +531,7 @@ const LIGHT_SCALE = Math.PI;
       const p = pts.get(e.pointerId); if (!p) return;
       const nx = e.clientX, ny = e.clientY;
       if (pts.size === 1 && tap && tap.ok) { if (Math.hypot(nx - tap.x, ny - tap.y) <= 6) return; tap.ok = false; }
+      pauseAutoRotateForInteraction();
       autoFit = false;
       if (pts.size === 1) {
         const dx = nx - p.x, dy = ny - p.y;
@@ -505,6 +555,7 @@ const LIGHT_SCALE = Math.PI;
     canvas.addEventListener("lostpointercapture", end);
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
+      pauseAutoRotateForInteraction();
       autoFit = false;
       const unit = e.deltaMode === 1 ? 16 : 1;
       zoomBy(Math.exp(clamp(e.deltaY * unit, -200, 200) * 0.0015));
@@ -515,10 +566,27 @@ const LIGHT_SCALE = Math.PI;
 
   // ───────── Model state ─────────
   let nodeMap = new Map(), nodeList = [];
-  let mechanisms = [], presets = [], editingMechanismId = null;
+  let mechanisms = [], presets = [], editingMechanismId = null, activePresetIndex = -1;
+  let hiddenPartIds = new Set(), isolatedPartIds = new Set();
+  let explodedViewActive = false, explodedParts = [];
+  const partVisibilitySnapshot = new Map();
   const bases = new Map();      // mech.id → rest transform of its node (kept out of saved JSON)
   const mechUI = new Map();     // mech.id → { slider, out }
   let modelName = "", modelSize = 1, usingBundledExample = false;
+
+  function resetPartVisibility(render = false) {
+    partVisibilitySnapshot.forEach((visible, object) => { object.visible = visible; });
+    partVisibilitySnapshot.clear();
+    hiddenPartIds.clear();
+    isolatedPartIds.clear();
+    if (render && robotRoot) {
+      if (explodedViewActive) refreshExplodedView();
+      markersDirty = true;
+      renderBrowserList();
+      renderBrowserDetail();
+      requestRender();
+    }
+  }
 
   function collectNodes(rootObj) {
     nodeMap = new Map(); nodeList = [];
@@ -844,9 +912,12 @@ const LIGHT_SCALE = Math.PI;
       const sceneRoot = gltf.scene || (gltf.scenes && gltf.scenes[0]);
       if (!sceneRoot) throw new Error("No scene was found in this model.");
       const info = optimizeModel(sceneRoot);
+      if (explodedViewActive) disableExplodedView();
+      resetPartVisibility();
       if (persist && usingBundledExample) {
         mechanisms = [];
         presets = [];
+        activePresetIndex = -1;
         usingBundledExample = false;
       }
       const legacyPartIds = new Map(mechanisms
@@ -876,12 +947,15 @@ const LIGHT_SCALE = Math.PI;
       }
       bases.clear();
       robotRoot = sceneRoot;
+      $("rbvExplodedViewToggle").disabled = false;
       scene.add(robotRoot);
       (gltf.connectors || []).forEach((connector) => nodeMap.set(connector.id, connector.motion));
       modelSize = Math.max(info.box.getSize(new THREE.Vector3()).length() / 1.7, 1e-3);
       (gltf.connectorFrames || []).forEach((frame) => {
         const axes = new THREE.AxesHelper(modelSize * 0.045);
         axes.userData.rbvInternal = true;
+        axes.userData.rbvMateConnector = true;
+        axes.visible = viewerSettings.showMateConnectors;
         frame.add(axes);
       });
       mechanisms.filter((connector) => connector.source === "manual").forEach(attachManualConnector);
@@ -943,6 +1017,7 @@ const LIGHT_SCALE = Math.PI;
     if (mech.jointType === "fixed") return;
     const objs = mech._motion ? [mech._motion] : (mech.nodes || []).map((l) => nodeMap.get(l)).filter(Boolean);
     if (!objs.length) return;
+    removeExplodedOffsetsFromObjects(objs);
     let st = bases.get(mech.id);
     if (!st) {
       st = { items: [], pivot: null };
@@ -989,6 +1064,7 @@ const LIGHT_SCALE = Math.PI;
       M2.decompose(o.position, o.quaternion, o.scale);
     });
     objs.forEach((o) => o.updateMatrixWorld(true));
+    applyExplodedOffsetsToObjects(objs);
     if (!silent) requestRender();
   }
 
@@ -1008,6 +1084,8 @@ const LIGHT_SCALE = Math.PI;
     motion.userData.rbvInternal = true;
     const axes = new THREE.AxesHelper(modelSize * 0.045);
     axes.userData.rbvInternal = true;
+    axes.userData.rbvMateConnector = true;
+    axes.visible = viewerSettings.showMateConnectors;
     frame.add(axes, motion);
     parent.remove(part);
     parent.add(frame);
@@ -1024,6 +1102,13 @@ const LIGHT_SCALE = Math.PI;
     bases.delete(connector.id);
     robotRoot.updateMatrixWorld(true);
     return true;
+  }
+
+  function setMateConnectorsVisible(visible) {
+    if (!robotRoot) return;
+    robotRoot.traverse((object) => {
+      if (object.userData.rbvMateConnector) object.visible = visible;
+    });
   }
 
   function detachManualConnector(connector) {
@@ -1104,18 +1189,24 @@ const LIGHT_SCALE = Math.PI;
     return row;
   }
 
+  function applyPreset(index) {
+    const preset = presets[index];
+    if (!preset) return;
+    mechanisms.forEach((m) => { const v = preset.values && preset.values[m.id]; if (v !== undefined) setMechanismValue(m, v, true); });
+    activePresetIndex = index;
+    requestRender(); saveSetup(); setStatus("Pose: " + preset.name);
+  }
+
   function renderPresets() {
     const list = $("rbvPresetList");
     list.innerHTML = "";
+    $("rbvNextPose").disabled = presets.length === 0;
     if (!presets.length) { list.append(el("div", { class: "rbv-hint", text: "No saved poses yet. In Edit mode, set the sliders, name the pose, then Save pose." })); return; }
     presets.forEach((preset, index) => {
       const nameBox = el("strong", { text: preset.name });
       const row = el("div", { class: "rbv-preset-row" }, nameBox,
         el("div", null,
-          el("button", { type: "button", class: "rbv-btn", text: "Apply", onclick: () => {
-          mechanisms.forEach((m) => { const v = preset.values && preset.values[m.id]; if (v !== undefined) setMechanismValue(m, v, true); });
-          requestRender(); saveSetup(); setStatus("Pose: " + preset.name);
-          } }),
+          el("button", { type: "button", class: "rbv-btn", text: "Apply", onclick: () => applyPreset(index) }),
           el("button", { type: "button", class: "rbv-btn rbv-edit-only", text: "Rename", onclick: () => {
             const input = el("input", { type: "text", maxlength: 32, value: preset.name });
             nameBox.replaceWith(input); input.focus(); input.select();
@@ -1124,8 +1215,20 @@ const LIGHT_SCALE = Math.PI;
             input.addEventListener("keydown", (e) => { if (e.key === "Enter") finish(true); if (e.key === "Escape") finish(false); });
             input.addEventListener("blur", () => finish(true));
           } }),
-          el("button", { type: "button", class: "rbv-btn rbv-edit-only", text: "×", "aria-label": "Delete pose", onclick: () => { presets.splice(index, 1); renderPresets(); saveSetup(); } })));
+          el("button", { type: "button", class: "rbv-btn rbv-edit-only", text: "×", "aria-label": "Delete pose", onclick: () => {
+            if (activePresetIndex === index) activePresetIndex = -1;
+            else if (activePresetIndex > index) activePresetIndex--;
+            presets.splice(index, 1); renderPresets(); saveSetup();
+          } })));
       list.append(row);
+    });
+  }
+
+  function removeExplodedOffsetsFromObjects(objects) {
+    if (!explodedViewActive) return;
+    const changedObjects = new Set(objects);
+    explodedParts.forEach((item) => {
+      if (changedObjects.has(item.object)) item.object.position.copy(item.basePosition);
     });
   }
 
@@ -1194,6 +1297,7 @@ const LIGHT_SCALE = Math.PI;
       const savedConnectors = setup.version === 2 ? setup.connectors : setup.mechanisms;
       mechanisms = Array.isArray(savedConnectors) ? savedConnectors.map(normMech) : [];
       presets = Array.isArray(setup.presets) ? setup.presets : [];
+      activePresetIndex = -1;
     }
     modelBottom = normalizeModelBottom(setup && setup.modelBottom ? setup.modelBottom : modelBottom);
     const bottomSelect = $("rbvModelBottom");
@@ -1249,7 +1353,7 @@ const LIGHT_SCALE = Math.PI;
     const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     camera.updateMatrixWorld();
     const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera);
-    const hit = rc.intersectObject(robotRoot, true).find((h) => h.object.isMesh && !h.object.userData.rbvOverlay);
+    const hit = rc.intersectObject(robotRoot, true).find((h) => h.object.isMesh && !h.object.userData.rbvOverlay && isObjectVisible(h.object));
     if (!hit) return;
     for (let n = hit.object; n && n !== robotRoot.parent; n = n.parent) {
       const label = n.userData.rbvLabel;
@@ -1332,6 +1436,10 @@ const LIGHT_SCALE = Math.PI;
     revealed = true; applyUiState();
   }
   $("rbvSetupToggle").addEventListener("click", () => setDrawer(!drawerOpen));
+  $("rbvExplodedViewToggle").addEventListener("click", toggleExplodedView);
+  $("rbvNextPose").addEventListener("click", () => {
+    if (presets.length) applyPreset((activePresetIndex + 1) % presets.length);
+  });
   $("rbvSettingsToggle").addEventListener("click", () => setSettingsMenu(!settingsOpen));
   window.addEventListener("message", (event) => {
     if (
@@ -1357,7 +1465,12 @@ const LIGHT_SCALE = Math.PI;
   bindViewerSetting("rbvSettingShowGrid", "showGrid", "checkbox");
   bindViewerSetting("rbvSettingAutoRotate", "autoRotate", "checkbox");
   bindViewerSetting("rbvSettingShowAxes", "showAxes", "checkbox");
+  bindViewerSetting("rbvSettingShowMateConnectors", "showMateConnectors", "checkbox");
   bindViewerSetting("rbvSettingBackground", "background", "color");
+  bindViewerSetting("rbvSettingAutoRotateResumeSeconds", "autoRotateResumeSeconds", "number");
+  bindViewerSetting("rbvSettingExplodedViewDistance", "explodedViewDistance", "number");
+  bindViewerSetting("rbvSettingExplodedViewLayout", "explodedViewLayout", "select");
+  bindViewerSetting("rbvSettingExplodedViewPlane", "explodedViewPlane", "select");
   bindViewerSetting("rbvSettingControlsMode", "controlsMode", "select");
   bindViewerSetting("rbvSettingAutoHideSeconds", "autoHideSeconds", "number");
   $("rbvModelBottom").addEventListener("change", (event) => {
@@ -1448,6 +1561,7 @@ const LIGHT_SCALE = Math.PI;
         }
       });
       presets = Array.isArray(data.presets) ? data.presets : [];
+      activePresetIndex = -1;
       mechanisms.forEach((connector) => {
         if (connector.value) setMechanismValue(connector, connector.value, true);
       });
@@ -1467,6 +1581,183 @@ const LIGHT_SCALE = Math.PI;
     const part = nodeMap.get(partId);
     return part ? [part.userData.rbvVisuals || part] : [];
   };
+
+  function isPartHidden(partId) {
+    let object = nodeMap.get(partId);
+    if (!object) return false;
+    for (; object; object = object.parent) {
+      if (!object.visible) return true;
+      if (object === robotRoot) break;
+    }
+    return false;
+  }
+
+  function isObjectVisible(object) {
+    for (let current = object; current; current = current.parent) {
+      if (!current.visible) return false;
+      if (current === robotRoot) break;
+    }
+    return true;
+  }
+
+  function applyExplodedOffsetsToObjects(objects) {
+    if (!explodedViewActive) return;
+    const changedObjects = new Set(objects);
+    explodedParts.forEach((item) => {
+      if (!changedObjects.has(item.object)) return;
+      item.basePosition.copy(item.object.position);
+      item.object.position.add(item.offset);
+    });
+  }
+
+  function refreshExplodedView() {
+    if (!explodedViewActive || !robotRoot) return 0;
+    explodedParts.forEach((item) => item.object.position.copy(item.basePosition));
+    robotRoot.updateMatrixWorld(true);
+
+    const visibleBounds = new THREE.Box3();
+    const candidates = [];
+    nodeList.forEach((part) => {
+      const partNode = nodeMap.get(part.label);
+      const object = partNode && (partNode.userData.rbvVisuals || partNode);
+      if (!object || !isObjectVisible(object)) return;
+      const bounds = new THREE.Box3().setFromObject(object);
+      if (bounds.isEmpty()) return;
+      const worldPosition = object.getWorldPosition(new THREE.Vector3());
+      const parentInverse = object.parent ? object.parent.matrixWorld.clone().invert() : null;
+      visibleBounds.union(bounds);
+      candidates.push({ object, bounds, basePosition: object.position.clone(), worldPosition, parentInverse });
+    });
+    if (!candidates.length || visibleBounds.isEmpty()) {
+      explodedParts = [];
+      return 0;
+    }
+
+    const center = visibleBounds.getCenter(new THREE.Vector3());
+    const distance = modelSize * viewerSettings.explodedViewDistance;
+    explodedParts = candidates.map((item) => {
+      const worldOffset = item.bounds.getCenter(new THREE.Vector3()).sub(center);
+      if (viewerSettings.explodedViewLayout === "plane") {
+        if (viewerSettings.explodedViewPlane === "xy") worldOffset.z = 0;
+        else if (viewerSettings.explodedViewPlane === "xz") worldOffset.y = 0;
+        else worldOffset.x = 0;
+      }
+      if (worldOffset.lengthSq()) worldOffset.setLength(distance);
+      let offset = worldOffset;
+      if (item.parentInverse) {
+        const localStart = item.worldPosition.clone().applyMatrix4(item.parentInverse);
+        const localEnd = item.worldPosition.clone().add(worldOffset).applyMatrix4(item.parentInverse);
+        offset = localEnd.sub(localStart);
+      }
+      item.object.position.copy(item.basePosition).add(offset);
+      return { object: item.object, basePosition: item.basePosition, offset };
+    });
+    robotRoot.updateMatrixWorld(true);
+    markersDirty = true;
+    requestRender();
+    return explodedParts.length;
+  }
+
+  function disableExplodedView() {
+    explodedParts.forEach((item) => item.object.position.copy(item.basePosition));
+    explodedParts = [];
+    explodedViewActive = false;
+    $("rbvExplodedViewToggle").setAttribute("aria-pressed", "false");
+    requestRender();
+  }
+
+  function toggleExplodedView() {
+    if (explodedViewActive) {
+      disableExplodedView();
+      setStatus("Exploded view off");
+      return;
+    }
+    explodedViewActive = true;
+    if (!refreshExplodedView()) {
+      disableExplodedView();
+      setStatus("No visible parts to explode.", { error: true });
+      return;
+    }
+    $("rbvExplodedViewToggle").setAttribute("aria-pressed", "true");
+    setStatus("Exploded view on");
+  }
+
+  function applyPartVisibility() {
+    if (!robotRoot) return;
+    const hiddenRoots = new Set(Array.from(hiddenPartIds, (id) => nodeMap.get(id)).filter(Boolean));
+    let isolatedObjects = null;
+    const isolatedParts = Array.from(isolatedPartIds, (id) => nodeMap.get(id)).filter(Boolean);
+    if (isolatedParts.length) {
+      isolatedObjects = new Set();
+      isolatedParts.forEach((part) => {
+        part.traverse((object) => isolatedObjects.add(object));
+        for (let object = part; object; object = object.parent) {
+          isolatedObjects.add(object);
+          if (object === robotRoot) break;
+        }
+      });
+    }
+    robotRoot.traverse((object) => {
+      if (!partVisibilitySnapshot.has(object)) partVisibilitySnapshot.set(object, object.visible);
+      let hidden = false;
+      for (let ancestor = object; ancestor; ancestor = ancestor.parent) {
+        if (hiddenRoots.has(ancestor)) { hidden = true; break; }
+        if (ancestor === robotRoot) break;
+      }
+      object.visible = partVisibilitySnapshot.get(object) && !hidden && (!isolatedObjects || isolatedObjects.has(object));
+    });
+    if (explodedViewActive) refreshExplodedView();
+    markersDirty = true;
+    renderBrowserList();
+    renderBrowserDetail();
+    requestRender();
+  }
+
+  function hidePart(partId) {
+    if (!nodeMap.has(partId)) return;
+    isolatedPartIds.clear();
+    hiddenPartIds.add(partId);
+    applyPartVisibility();
+    setStatus("Hidden part: " + partId);
+  }
+
+  function isolatePart(partId) {
+    if (!nodeMap.has(partId)) return;
+    hiddenPartIds.clear();
+    isolatedPartIds = new Set([partId]);
+    applyPartVisibility();
+    setStatus("Isolated part: " + partId);
+  }
+
+  function showPart(partId) {
+    const part = nodeMap.get(partId);
+    if (!part) return;
+    if (isolatedPartIds.size) {
+      isolatedPartIds.add(partId);
+    } else {
+      for (const hiddenId of Array.from(hiddenPartIds)) {
+        const hiddenRoot = nodeMap.get(hiddenId);
+        if (hiddenRoot && (hiddenRoot === part || isAncestorOf(hiddenRoot, part))) hiddenPartIds.delete(hiddenId);
+      }
+    }
+    applyPartVisibility();
+    setStatus("Shown part: " + partId);
+  }
+
+  function togglePartVisibility(partId) {
+    if (isPartHidden(partId)) {
+      showPart(partId);
+      focusPart(partId, { openPanel: false });
+      return;
+    }
+    if (isolatedPartIds.has(partId) && isolatedPartIds.size > 1) {
+      isolatedPartIds.delete(partId);
+      applyPartVisibility();
+      setStatus("Hidden part: " + partId);
+      return;
+    }
+    hidePart(partId);
+  }
 
   function clearMarkers() {
     partMarkers.forEach((m) => { if (m.helper.parent) m.helper.parent.remove(m.helper); m.helper.geometry.dispose(); m.helper.material.dispose(); });
@@ -1495,10 +1786,10 @@ const LIGHT_SCALE = Math.PI;
   }
   function refreshMarkerBoxes() {
     markersDirty = false;
-    partMarkers.forEach((m) => {
+    partMarkers.forEach((m, partId) => {
       m.box.makeEmpty();
       m.objs.forEach((o) => m.box.expandByObject(o));
-      m.helper.visible = !m.box.isEmpty();
+      m.helper.visible = !m.box.isEmpty() && !isPartHidden(partId);
     });
   }
 
@@ -1542,6 +1833,7 @@ const LIGHT_SCALE = Math.PI;
       meta.append(mark);
     }
     if (row.open) meta.append(el("span", { class: "rbv-badge rbv-badge-" + row.state, title: row.open + " open · " + row.state, text: String(row.open) }));
+    if (isPartHidden(row.label)) meta.append(el("span", { class: "rbv-badge rbv-part-hidden", title: "Part is hidden", text: "hidden" }));
     return el("button", { type: "button", role: "option", class: "rbv-row" + (sel ? " selected" : ""), "aria-selected": String(sel), "data-part-id": row.label },
       el("span", { class: "rbv-row-name", text: row.label }), meta);
   }
@@ -1637,9 +1929,15 @@ const LIGHT_SCALE = Math.PI;
     const id = selectedPartId;
     detailKey = id ? "p:" + id : "";
     if (!id) { hint(nodeList.length ? "Pick a part from the list or tap it in the model." : ""); return; }
+    const showPartButton = el("button", {
+      type: "button",
+      class: "rbv-btn rbv-btn-ghost",
+      text: isPartHidden(id) ? "Show part" : "Hide part",
+      onclick: () => togglePartVisibility(id),
+    });
     box.append(el("div", { class: "rbv-detail-head" },
       el("div", { class: "rbv-mech-name", text: id }),
-      el("button", { type: "button", class: "rbv-btn rbv-btn-ghost", text: "Show", onclick: () => focusPart(id, { openPanel: false }) })));
+      showPartButton));
     const conns = connectorsForPart(mechanisms, id, DETAIL_CONNECTOR_CAP);
     if (conns.total) {
       const wrap = el("div", { class: "rbv-detail-section" }, el("div", { class: "rbv-detail-label", text: "Connectors" }));
@@ -1647,6 +1945,21 @@ const LIGHT_SCALE = Math.PI;
       if (conns.hiddenCount) wrap.append(el("div", { class: "rbv-hint", text: "+" + conns.hiddenCount + " more — see Connectors tab" }));
       box.append(wrap);
     }
+    const isolateButton = el("button", { type: "button", class: "rbv-btn rbv-btn-ghost", text: "Isolate part", onclick: () => isolatePart(id) });
+    isolateButton.disabled = isolatedPartIds.size === 1 && isolatedPartIds.has(id) && hiddenPartIds.size === 0;
+    const visibilityActions = [isolateButton];
+    if (hiddenPartIds.size || isolatedPartIds.size) {
+      visibilityActions.push(el("button", {
+        type: "button",
+        class: "rbv-btn rbv-btn-ghost",
+        text: "Show all parts",
+        onclick: () => {
+          resetPartVisibility(true);
+          setStatus("All parts shown");
+        },
+      }));
+    }
+    box.append(el("div", { class: "rbv-actions rbv-part-visibility-actions" }, ...visibilityActions));
     taskChipsBox = el("div", { class: "rbv-part-notes" });
     const input = el("input", { type: "text", class: "rbv-part-input", placeholder: "Note an issue on " + id + "…", "aria-label": "New task for " + id, maxlength: "120" });
     const add = () => {
@@ -1774,7 +2087,7 @@ const LIGHT_SCALE = Math.PI;
     camera.updateMatrixWorld();
     const rc = new THREE.Raycaster();
     rc.setFromCamera(ndc, camera);
-    const hit = rc.intersectObject(robotRoot, true).find((h) => h.object.isMesh && !h.object.userData.rbvOverlay);
+    const hit = rc.intersectObject(robotRoot, true).find((h) => h.object.isMesh && !h.object.userData.rbvOverlay && isObjectVisible(h.object));
     if (!hit) return;
     for (let n = hit.object; n && n !== robotRoot.parent; n = n.parent) {
       if (n.userData?.rbvPart && n.userData.rbvLabel) {
