@@ -159,7 +159,7 @@ export function setupCustomColorsEditor(modal) {
   const close = () => {
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
-    document.getElementById("openCustomColorsBtn").focus();
+    document.getElementById("openAppearanceEditorBtn").focus();
   };
   closeButton.addEventListener("click", close);
   modal.addEventListener("click", (event) => {

@@ -348,6 +348,16 @@
             />
           </div>
           <div class="settings-field">
+            <label for="motionEffects">Motion effects</label>
+            <input
+              type="checkbox"
+              id="motionEffects"
+              name="motionEffects"
+              checked
+              title="Enable smooth card movement and interaction feedback"
+            />
+          </div>
+          <div class="settings-field">
             <label for="autoHideTopBar">Auto-hide top bar</label>
             <input type="checkbox" id="autoHideTopBar" name="autoHideTopBar" />
           </div>
@@ -362,9 +372,9 @@
               value="5"
             />
           </div>
-          <button class="settings-appearance-btn" id="openCustomColorsBtn">
+          <button class="settings-appearance-btn" id="openAppearanceEditorBtn">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="6.8" r="1"/><circle cx="15.3" cy="7.7" r="1"/></svg>
-            <strong>Customize colors</strong>
+            <strong>Appearance editor</strong>
             <span class="settings-appearance-arrow" aria-hidden="true">›</span>
           </button>
         </div>
@@ -512,47 +522,165 @@
       >
         <header class="custom-colors-header">
           <div>
-            <h2 id="customColorsTitle">Customize Colors</h2>
-            <p>Choose an interface color to preview it across PitBeacon.</p>
+            <h2 id="customColorsTitle">Appearance editor</h2>
+            <p>Choose an overall website style and customize its colors.</p>
           </div>
           <button
             class="card-manager-close"
             id="customColorsClose"
-            aria-label="Close color editor"
+            aria-label="Close appearance editor"
           >
             ✕
           </button>
         </header>
-        <div class="custom-colors-body">
-          <label for="customColorVariable">Color to customize</label>
-          <div class="color-editor-controls">
-            <select id="customColorVariable">
-              <option value="--bg-base">Page background</option>
-              <option value="--bg-surface">Card and panel background</option>
-              <option value="--bg-raised">Raised surface</option>
-              <option value="--bg-input">Input background</option>
-              <option value="--accent">Accent</option>
-              <option value="--accent-hover">Accent hover</option>
-              <option value="--border">Borders</option>
-              <option value="--border-accent">Accent borders</option>
-              <option value="--text-primary">Primary text</option>
-              <option value="--text-muted">Muted text</option>
-              <option value="--text-dim">Dim text</option>
-            </select>
-            <input
-              type="color"
-              id="customColorPicker"
-              aria-label="Choose color"
-              value="#ffffff"
-            />
-            <output id="customColorHex" for="customColorPicker">#FFFFFF</output>
-            <button class="color-editor-reset" id="customColorReset">
-              Reset
-            </button>
+        <div
+          class="appearance-tabs"
+          role="tablist"
+          aria-label="Appearance settings"
+        >
+          <button
+            type="button"
+            class="appearance-tab active"
+            role="tab"
+            id="appearanceColorsTab"
+            aria-selected="true"
+            aria-controls="appearanceColorsPanel"
+            data-appearance-tab="colors"
+          >
+            Colors
+          </button>
+          <button
+            type="button"
+            class="appearance-tab"
+            role="tab"
+            id="appearanceSiteStyleTab"
+            aria-selected="false"
+            aria-controls="appearanceSiteStylePanel"
+            data-appearance-tab="site-style"
+          >
+            Website style
+          </button>
+        </div>
+        <div
+          class="appearance-panel"
+          id="appearanceColorsPanel"
+          role="tabpanel"
+          aria-labelledby="appearanceColorsTab"
+        >
+          <div class="custom-colors-body">
+            <label for="customColorVariable">Color to customize</label>
+            <div class="color-editor-controls">
+              <select id="customColorVariable">
+                <option value="--bg-base">Page background</option>
+                <option value="--bg-surface">Card and panel background</option>
+                <option value="--bg-raised">Raised surface</option>
+                <option value="--bg-input">Input background</option>
+                <option value="--accent">Accent</option>
+                <option value="--accent-hover">Accent hover</option>
+                <option value="--border">Borders</option>
+                <option value="--border-accent">Accent borders</option>
+                <option value="--text-primary">Primary text</option>
+                <option value="--text-muted">Muted text</option>
+                <option value="--text-dim">Dim text</option>
+              </select>
+              <input
+                type="color"
+                id="customColorPicker"
+                aria-label="Choose color"
+                value="#ffffff"
+              />
+              <output id="customColorHex" for="customColorPicker">#FFFFFF</output>
+              <button class="color-editor-reset" id="customColorReset">
+                Reset
+              </button>
+            </div>
+            <p class="custom-colors-hint">
+              Changes preview immediately and are saved in this browser.
+            </p>
           </div>
-          <p class="custom-colors-hint">
-            Changes preview immediately and are saved in this browser.
-          </p>
+        </div>
+        <div
+          class="appearance-panel"
+          id="appearanceSiteStylePanel"
+          role="tabpanel"
+          aria-labelledby="appearanceSiteStyleTab"
+          hidden
+        >
+          <div class="site-style-body">
+            <p class="site-style-intro">
+              These presets change the overall shape, density, and typography
+              of the interface. Your color choices stay separate.
+            </p>
+            <div
+              class="site-style-options"
+              role="group"
+              aria-label="Website style"
+            >
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="classic"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-classic"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Classic</strong>
+                <span class="site-style-description">
+                  The current balanced look
+                </span>
+              </button>
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="competition"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-competition"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Competition</strong>
+                <span class="site-style-description">
+                  Sharp edges and a compact scoreboard feel
+                </span>
+              </button>
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="broadcast"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-broadcast"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Broadcast</strong>
+                <span class="site-style-description">
+                  A bold, polished event-display look
+                </span>
+              </button>
+            </div>
+            <p class="custom-colors-hint">
+              Changes preview immediately and are saved in this browser.
+            </p>
+          </div>
         </div>
       </section>
     </div>

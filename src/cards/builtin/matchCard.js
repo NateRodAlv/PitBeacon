@@ -42,6 +42,16 @@ export function createMatchCard() {
 }
 
 function renderMatchCardContent(element, state, sdk) {
+    const editControls = element.querySelector(':scope > .card-edit-controls');
+    editControls?.remove();
+    try {
+        renderMatchCardBody(element, state, sdk);
+    } finally {
+        if (editControls) element.appendChild(editControls);
+    }
+}
+
+function renderMatchCardBody(element, state, sdk) {
     const matches = state.currentMatches || [];
     const teamNumber = sdk.getConfig('teamNumber');
     const currentTime = Math.floor(state.fullDate?.getTime() / 1000 || Date.now() / 1000);
@@ -131,34 +141,40 @@ function renderTeamAlliances(match, teamNumber) {
     const userInRed = redTeams.includes(String(teamNumber));
     const userInBlue = blueTeams.includes(String(teamNumber));
 
-    let html = '';
-
-    // Show user team first if they're in red
+    let redHtml = '';
     if (userInRed) {
-        html += `<div class="alliance-row user-team"><p class="red highlight">${teamNumber}</p></div>`;
-        // Show remaining red teams
+        redHtml += `<p class="red highlight">${teamNumber}</p>`;
         const remainingRed = redTeams.filter(t => t !== String(teamNumber));
         if (remainingRed.length) {
-            html += `<div class="alliance-row">${remainingRed.map(t => `<p class="red">${t}</p>`).join('')}</div>`;
+            redHtml += `<div class="alliance-row">${remainingRed.map(t => `<p class="red">${t}</p>`).join('')}</div>`;
         }
     } else {
-        // Show all red teams
-        html += `<div class="alliance-row">${redTeams.map(t => `<p class="red">${t}</p>`).join('')}</div>`;
+        redHtml = `<div class="alliance-row">${redTeams.map(t => `<p class="red">${t}</p>`).join('')}</div>`;
     }
 
-    // Show user team if they're in blue
+    let blueHtml = '';
     if (userInBlue) {
-        html += `<div class="alliance-row user-team"><p class="blue highlight">${teamNumber}</p></div>`;
+        blueHtml += `<p class="blue highlight">${teamNumber}</p>`;
         const remainingBlue = blueTeams.filter(t => t !== String(teamNumber));
         if (remainingBlue.length) {
-            html += `<div class="alliance-row">${remainingBlue.map(t => `<p class="blue">${t}</p>`).join('')}</div>`;
+            blueHtml += `<div class="alliance-row">${remainingBlue.map(t => `<p class="blue">${t}</p>`).join('')}</div>`;
         }
     } else {
-        // Show all blue teams
-        html += `<div class="alliance-row">${blueTeams.map(t => `<p class="blue">${t}</p>`).join('')}</div>`;
+        blueHtml = `<div class="alliance-row">${blueTeams.map(t => `<p class="blue">${t}</p>`).join('')}</div>`;
     }
 
-    return html;
+    return `
+        <div class="alliance-groups">
+            <div class="alliance-group alliance-red">
+                <span class="alliance-name">Red alliance</span>
+                ${redHtml}
+            </div>
+            <div class="alliance-group alliance-blue">
+                <span class="alliance-name">Blue alliance</span>
+                ${blueHtml}
+            </div>
+        </div>
+    `;
 }
 
 // Helper: Create an upcoming match card

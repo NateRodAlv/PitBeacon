@@ -22,7 +22,13 @@ import {
   saveCurrentAsProfile,
   switchToProfile,
 } from "./profiles.js";
-import { loadCustomColors, setupCustomColorsEditor, updateCustomColorPicker } from "./customColors.js";
+import {
+  loadCustomColors,
+  setupCustomColorsEditor,
+  updateCustomColorPicker,
+} from "./customColors.js";
+import { loadCardAppearance } from "./cardAppearance.js";
+import { loadSiteStyle, setupSiteStyleEditor } from "./siteStyles.js";
 import { updateTimeDisplay } from "./clock.js";
 import { OPEN_SETTINGS_EVENT } from "../ui/emptyState.js";
 import { updateNextMatchBanner } from "./nextMatchBanner.js";
@@ -30,6 +36,10 @@ import { loadOrientation, setPortraitMode } from "./orientation.js";
 import { clearApplicationData } from "../core/resetApplication.js";
 
 const $ = (id) => document.getElementById(id);
+
+function applyMotionPreference(enabled) {
+  document.documentElement.classList.toggle("motion-effects-disabled", !enabled);
+}
 
 function parseJson(key, fallback) {
   return readJson(key, fallback);
@@ -85,6 +95,10 @@ export function loadSettings() {
   config.showCardStatusDots = readString("showCardStatusDots") !== "false";
   $("showCardStatusDots").checked = config.showCardStatusDots;
 
+  config.motionEffects = readString("motionEffects") !== "false";
+  $("motionEffects").checked = config.motionEffects;
+  applyMotionPreference(config.motionEffects);
+
   config.autoHideTopBar = readString("autoHideTopBar") === "true";
   config.autoHideTopBarDelay = Math.min(
     300,
@@ -132,6 +146,8 @@ export function loadSettings() {
 
   refreshProfileUI();
   loadCustomColors();
+  loadCardAppearance();
+  loadSiteStyle();
 }
 
 function saveSettings() {
@@ -148,6 +164,7 @@ function saveSettings() {
   config.autoSwapInterval = Number.parseInt($("autoSwapInterval").value, 10) || 30;
   config.showNextMatchBanner = $("showNextMatchBanner").checked;
   config.showCardStatusDots = $("showCardStatusDots").checked;
+  config.motionEffects = $("motionEffects").checked;
   config.autoHideTopBar = $("autoHideTopBar").checked;
   config.autoHideTopBarDelay = Math.min(
     300,
@@ -177,6 +194,7 @@ function saveSettings() {
   writeString("matchAlarmSound", config.matchAlarmSound);
   writeString("showNextMatchBanner", config.showNextMatchBanner);
   writeString("showCardStatusDots", config.showCardStatusDots);
+  writeString("motionEffects", config.motionEffects);
   writeString("autoHideTopBar", config.autoHideTopBar);
   writeString("autoHideTopBarDelay", config.autoHideTopBarDelay);
   writeString("autoSwapEnabled", config.autoSwapEnabled);
@@ -186,6 +204,7 @@ function saveSettings() {
   else removeKey("testDate");
 
   document.documentElement.setAttribute("data-theme", config.theme);
+  applyMotionPreference(config.motionEffects);
   restartAutoSwap();
   setPortraitMode($("portraitMode").value);
   dataSources.updateConfig(config);
@@ -239,6 +258,7 @@ export function setupSettingsListeners() {
   });
 
   const setTopBarHidden = (hidden) => {
+    if (hidden && header.classList.contains("layout-editor-active")) return;
     if (header.classList.contains("hidden") === hidden) return;
     header.classList.toggle("hidden", hidden);
     const label = hidden ? "Show Top Bar" : "Hide Top Bar";
@@ -249,7 +269,11 @@ export function setupSettingsListeners() {
   const scheduleAutoHide = () => {
     clearTimeout(autoHideTimer);
     autoHideTimer = null;
-    if (!config.autoHideTopBar || header.classList.contains("hidden")) return;
+    if (
+      !config.autoHideTopBar ||
+      header.classList.contains("hidden") ||
+      header.classList.contains("layout-editor-active")
+    ) return;
     autoHideTimer = setTimeout(
       () => setTopBarHidden(true),
       config.autoHideTopBarDelay * 1000,
@@ -324,7 +348,8 @@ export function setupSettingsListeners() {
   scheduleAutoHide();
 
   setupCustomColorsEditor($("customColorsModal"));
-  $("openCustomColorsBtn")?.addEventListener("click", () => {
+  setupSiteStyleEditor($("customColorsModal"));
+  $("openAppearanceEditorBtn")?.addEventListener("click", () => {
     const modal = $("customColorsModal");
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
