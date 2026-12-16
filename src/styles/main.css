@@ -309,14 +309,29 @@ html {
 /* Profile switcher */
 
 .profile-switcher {
-  height: 80%;
-  width: 100%;
-  display: grid;
-  grid-template-rows: 2fr 2fr;
-  grid-template-columns: 2fr 2fr;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 1 auto;
   gap: 6px;
-  flex-wrap: wrap;
-  margin: 0 auto 0 1rem;
+  width: auto;
+  max-width: min(30vw, 340px);
+  min-width: 0;
+  max-height: 3.25rem;
+  margin: 0 auto 0 0.5rem;
+  padding: 4px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg-base) 58%, transparent);
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.profile-switcher::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 .vb-btn {
   padding: 6px 14px;
@@ -369,28 +384,42 @@ html {
 
 .profile-btn {
   font-family: "Rubik Variable", "Rubik", sans-serif;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   justify-content: space-between;
-  font-size: 0.65rem;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 150px;
+  min-height: 30px;
+  font-size: 0.68rem;
   font-weight: 500;
   color: var(--text-muted);
   background: var(--bg-raised);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 10px;
+  border-radius: 7px;
+  padding: 5px 8px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.profile-btn:hover {
-  background: var(--accent-hover);
+.profile-btn:hover,
+.profile-btn:focus-within {
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg-raised));
   color: var(--text-primary);
   border-color: var(--border-accent);
 }
 .profile-btn-active {
-  background: var(--border) !important;
-  color: #fff !important;
-  border-color: transparent !important;
+  background: color-mix(in srgb, var(--accent) 38%, var(--bg-raised)) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--accent-hover) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.profile-btn .proftoggle {
+  flex: 0 0 25px;
+  margin-left: 2px;
 }
 
 /* Settings */
@@ -2182,24 +2211,28 @@ input[type="checkbox"].flag-toggle:checked::after {
 .le-card-rail {
   display: flex;
   align-items: center;
+  align-self: stretch;
   gap: 5px;
   flex: 0 1 auto;
   min-width: 64px;
   max-width: min(28vw, 280px);
   height: 44px;
+  min-height: 44px;
+  padding: 0;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  /* Keep the rail's contents vertically centered: native horizontal
-     scrollbars reserve space at the bottom and make the cards look raised. */
-  scrollbar-width: none;
+  scrollbar-width: none !important;
   -ms-overflow-style: none;
-  touch-action: none;
+  touch-action: pan-x;
 }
-.le-card-rail::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+.le-card-rail::-webkit-scrollbar,
+.le-card-rail::-webkit-scrollbar-track,
+.le-card-rail::-webkit-scrollbar-thumb {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 .le-card-rail-entry {
   display: flex;
