@@ -20,6 +20,12 @@ html:not([data-appearance-style]) {
     margin-top: 4px;
   }
 
+  /* Card content scrolls vertically only; the card boundary clips both axes. */
+  .pit-notes {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
   /* Roomy: match details beside the alliances. */
   @container pb-card (min-width: 520px) {
     :is(.match-card, .upcomingmatch-card) {
