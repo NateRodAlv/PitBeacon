@@ -21,6 +21,7 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
     frame: 0,
     lastTime: 0,
     pauseUntil: 0,
+    starting: true,
     position: 0,
     speed: scrollSpeed,
   };
@@ -30,6 +31,12 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
     if (!target.isConnected || target._cardAutoScroll !== state) {
       target._cardAutoScroll = null;
       return;
+    }
+
+    if (state.starting) {
+      state.starting = false;
+      state.pauseUntil = time + 2000;
+      state.lastTime = time;
     }
 
     if (state.pauseUntil && time >= state.pauseUntil) {
@@ -58,7 +65,7 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
         );
         target[offset] = state.position;
         if (state.position >= maxScroll - 1) {
-          state.pauseUntil = time + 1200;
+          state.pauseUntil = time + 2000;
         }
       }
       state.lastTime = time;
