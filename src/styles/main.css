@@ -1596,6 +1596,22 @@ input[type="checkbox"].flag-toggle:checked::after {
   height: 100%;
   font-family: "Rubik Variable", "Rubik", sans-serif;
 }
+
+/* Keep the Team Stats refresh control and its header out of the way until hover. */
+@media (hover: hover) and (pointer: fine) {
+  #card-stats-card .stats-shell > .pit-header {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 140ms ease, visibility 140ms ease;
+  }
+  #card-stats-card:hover .stats-shell > .pit-header,
+  #card-stats-card:focus-within .stats-shell > .pit-header {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
 .stats-body {
   flex: 1;
   overflow-y: auto;
