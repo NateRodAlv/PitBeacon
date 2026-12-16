@@ -201,4 +201,17 @@ html:not([data-appearance-style]) {
       font-size: 0.76rem;
     }
   }
+
+  .profile-switcher { gap: 4px 6px; }
+  .profile-btn {
+    background: var(--bg-raised);
+    border-color: var(--border);
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+  }
+  .profile-btn-active {
+    background: var(--bg-input) !important;
+    border-color: var(--accent) !important;
+    box-shadow: inset 3px 0 var(--accent);
+  }
 }
