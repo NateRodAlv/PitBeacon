@@ -53,12 +53,11 @@ export function createWebcastCard() {
         }
 
         const container = document.createElement('div');
-        container.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        container.className = 'webcast-list';
 
         for (const webcast of todaysWebcasts) {
             const card = document.createElement('div');
             card.className = 'webcast-card';
-            card.style.cssText = 'border-radius:8px;border:1px solid var(--border-accent);overflow:hidden;';
 
             let iframe = iframeCache.get(webcast.url);
             if (!iframe) {
@@ -68,7 +67,6 @@ export function createWebcastCard() {
                 iframe.height = '225';
                 iframe.frameborder = '0';
                 iframe.allowfullscreen = true;
-                iframe.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;';
                 iframeCache.set(webcast.url, iframe);
             }
 

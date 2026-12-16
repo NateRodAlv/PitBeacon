@@ -22,11 +22,16 @@ function appendRow(container, label, value, accent = false) {
   container.appendChild(row);
 }
 
+// Each section is its own box so themes can arrange them in rows or columns.
 function appendSection(container, title) {
+  const section = document.createElement("section");
+  section.className = "stats-section";
   const heading = document.createElement("h3");
   heading.className = "stats-section-title";
   heading.textContent = title;
-  container.appendChild(heading);
+  section.appendChild(heading);
+  container.appendChild(section);
+  return section;
 }
 
 function setMessage(container, message, isError = false) {
@@ -61,7 +66,10 @@ function renderSeason(container, data, teamNumber, year) {
   season.className = "stats-year";
   season.textContent = String(data.year || year);
   heading.append(team, season);
-  container.appendChild(heading);
+  const hero = document.createElement("div");
+  hero.className = "stats-hero";
+  hero.appendChild(heading);
+  container.appendChild(hero);
 
   const primary = document.createElement("div");
   primary.className = "stats-primary";
@@ -72,13 +80,13 @@ function renderSeason(container, data, teamNumber, year) {
   primaryValue.className = "stats-primary-value";
   primaryValue.textContent = formatValue(data.xp);
   primary.append(primaryLabel, primaryValue);
-  container.appendChild(primary);
+  hero.appendChild(primary);
 
-  appendSection(container, "Season ranking");
-  appendRow(container, "Normalized xP", formatValue(data.normXp));
-  appendRow(container, "Match13 rank", data.rank ? `#${data.rank}` : "–", true);
+  const ranking = appendSection(container, "Season ranking");
+  appendRow(ranking, "Normalized xP", formatValue(data.normXp));
+  appendRow(ranking, "Match13 rank", data.rank ? `#${data.rank}` : "–", true);
   appendRow(
-    container,
+    ranking,
     "Percentile",
     typeof data.percentile === "number"
       ? `${formatValue(data.percentile)}%`
@@ -86,21 +94,21 @@ function renderSeason(container, data, teamNumber, year) {
     true,
   );
 
-  appendSection(container, "Expected scoring");
-  appendRow(container, "Autonomous", formatValue(data.xAuto));
-  appendRow(container, "Teleoperated", formatValue(data.xTele));
-  appendRow(container, "Endgame", formatValue(data.xEnd));
+  const scoring = appendSection(container, "Expected scoring");
+  appendRow(scoring, "Autonomous", formatValue(data.xAuto));
+  appendRow(scoring, "Teleoperated", formatValue(data.xTele));
+  appendRow(scoring, "Endgame", formatValue(data.xEnd));
 
-  appendSection(container, "Comparison ratings");
-  appendRow(container, "EPA", formatValue(data.epa));
-  appendRow(container, "OPR", formatValue(data.opr));
-  appendRow(container, "DPR", formatValue(data.dpr));
+  const ratings = appendSection(container, "Comparison ratings");
+  appendRow(ratings, "EPA", formatValue(data.epa));
+  appendRow(ratings, "OPR", formatValue(data.opr));
+  appendRow(ratings, "DPR", formatValue(data.dpr));
 
   const components = Object.entries(data.components || {});
   if (components.length) {
-    appendSection(container, "Estimated game pieces");
+    const pieces = appendSection(container, "Estimated game pieces");
     for (const [name, value] of components) {
-      appendRow(container, name, formatValue(value));
+      appendRow(pieces, name, formatValue(value));
     }
   }
 

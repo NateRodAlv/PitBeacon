@@ -2022,46 +2022,44 @@ input[type="checkbox"].flag-toggle:checked::after {
   border-radius: 1px;
 }
 .site-style-preview-competition .site-style-preview-header {
-  height: 15px;
-  border-bottom-width: 2px;
-}
-.site-style-preview-competition .site-style-preview-card {
-  border-width: 2px;
-}
-.site-style-preview-competition .site-style-preview-card i {
-  height: 4px;
+  border-bottom: 0;
+  background: repeating-linear-gradient(-55deg, var(--accent-hover) 0 8px, var(--bg-raised) 8px 13px);
 }
 .site-style-preview-competition .site-style-preview-card {
   display: grid;
-  grid-template-columns: 0.7fr 1fr;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 4px;
+  padding: 4px;
+}
+.site-style-preview-competition .site-style-preview-card i {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  transform: skewX(-8deg);
 }
 .site-style-preview-competition .site-style-preview-card i:first-child {
-  grid-row: 1 / -1;
-  width: 100%;
-  height: auto;
+  background: rgb(215, 38, 56);
 }
-.site-style-preview-competition .site-style-preview-card i:not(:first-child) {
-  width: 100%;
+.site-style-preview-competition .site-style-preview-card i:nth-child(2) {
+  height: 8px;
+  align-self: center;
+  background: rgb(245, 196, 0);
+}
+.site-style-preview-competition .site-style-preview-card i:last-child {
+  background: rgb(32, 96, 220);
 }
 .site-style-preview-broadcast {
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px var(--border-accent);
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 10% 20%, var(--accent-hover), transparent 65%),
+    radial-gradient(circle at 95% 90%, rgb(150 60 150 / 55%), transparent 60%),
+    var(--bg-base);
 }
 .site-style-preview-broadcast .site-style-preview-header,
 .site-style-preview-broadcast .site-style-preview-card {
   border-radius: 8px;
-}
-.site-style-preview-broadcast .site-style-preview-card {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 25%);
-}
-.site-style-preview-broadcast .site-style-preview-card i:first-child {
-  grid-row: span 2;
-  width: 80%;
-  height: 100%;
+  background: color-mix(in srgb, var(--bg-surface) 50%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 @media (max-width: 560px) {
   .site-style-options {
@@ -4573,43 +4571,6 @@ html.rotate-ccw body {
   color: white;
 }
 
-/* Portrait card views: use the extra height instead of stretching wide */
-
-/* Match cards: info on the left, alliances on the right, so more matches fit */
-html.portrait-layout .match-card,
-html.portrait-layout .upcomingmatch-card {
-  flex-direction: row;
-  align-items: stretch;
-  gap: 12px;
-  padding: 10px 12px;
-}
-html.portrait-layout .match-card .upcoming-basicinfo,
-html.portrait-layout .upcomingmatch-card .upcoming-basicinfo {
-  flex: 0 0 42%;
-  justify-content: center;
-}
-html.portrait-layout .match-card .upcoming-teams,
-html.portrait-layout .upcomingmatch-card .upcoming-teams {
-  flex: 1;
-  min-width: 0;
-  padding-top: 0;
-  padding-left: 12px;
-  border-top: none;
-  border-left: 1px solid var(--border);
-  justify-content: center;
-}
-
-/* Stats: full-width cards flow the rows into two columns */
-html.portrait-layout .card-container[data-pspan="2"] .stats-body {
-  column-count: 2;
-  column-gap: 20px;
-}
-html.portrait-layout .card-container[data-pspan="2"] .stats-primary,
-html.portrait-layout .card-container[data-pspan="2"] .stats-row,
-html.portrait-layout .card-container[data-pspan="2"] .stats-team-heading {
-  break-inside: avoid;
-}
-
 /* User-controlled styling is applied to built-in card surfaces only. */
 .pb-custom-card-scope[data-card-kind="builtin"]:is(#card-leaderboard-card, #card-stats-card) {
   border-radius: calc(8px * var(--pb-card-radius-scale));
@@ -4650,443 +4611,6 @@ html.portrait-layout .card-container[data-pspan="2"] .stats-team-heading {
 #cardStylePreviewCard[data-preview-card-id="stats-card"] {
   border-radius: calc(8px * var(--pb-card-radius-scale));
   border-width: var(--pb-card-border-width);
-}
-
-/* Site-wide design presets */
-html[data-appearance-style="competition"] .header {
-  border-bottom: 2px solid var(--accent);
-}
-html[data-appearance-style="competition"] :is(
-  .settingscontainer,
-  .settings-title,
-  .settingsdiv,
-  .custom-colors-shell,
-  .docs-shell,
-  .le-shell,
-  .cards-shell
-) {
-  border-radius: 2px;
-}
-html[data-appearance-style="competition"] :is(
-  .settingscontainer button,
-  .custom-colors-shell button,
-  .le-shell button,
-  .cards-shell button,
-  .settingscontainer input:not([type="checkbox"]),
-  .settingscontainer select,
-  .custom-colors-shell select
-) {
-  border-radius: 2px;
-}
-html[data-appearance-style="competition"] :is(
-  .match-title,
-  .pit-title,
-  .stats-section-title,
-  .settings-section-title
-) {
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-html[data-appearance-style="competition"] .pb-custom-card-scope[data-card-kind="builtin"]:is(
-  #card-leaderboard-card,
-  #card-stats-card
-),
-html[data-appearance-style="competition"] .pb-custom-card-scope[data-card-kind="builtin"] :is(
-  .match-card,
-  .upcomingmatch-card,
-  .webcast-card,
-  .pit-notes,
-  .pit-card,
-  .checkin-row,
-  .robot-viewer-frame,
-  .fallback-card
-) {
-  border-radius: 2px !important;
-}
-html[data-appearance-style="competition"] .pb-custom-card-scope[data-card-kind="builtin"] :is(
-  .match-card,
-  .upcomingmatch-card,
-  .webcast-card,
-  .pit-notes,
-  .robot-viewer-frame
-) {
-  border-width: 2px;
-}
-html[data-appearance-style="competition"] .pb-custom-card-scope[data-card-kind="builtin"] :is(
-  .match-card,
-  .upcomingmatch-card
-) {
-  box-shadow: inset 3px 0 var(--accent);
-}
-
-html[data-appearance-style="broadcast"] :is(
-  .settingscontainer,
-  .custom-colors-shell,
-  .docs-shell,
-  .le-shell,
-  .cards-shell
-) {
-  border-radius: 16px;
-  box-shadow: 0 12px 36px rgb(0 0 0 / 35%), 0 0 0 1px var(--border-accent);
-}
-html[data-appearance-style="broadcast"] .settingsdiv {
-  border-radius: 12px;
-}
-html[data-appearance-style="broadcast"] :is(
-  .settingscontainer button,
-  .custom-colors-shell button,
-  .le-shell button,
-  .cards-shell button,
-  .settingscontainer input:not([type="checkbox"]),
-  .settingscontainer select,
-  .custom-colors-shell select
-) {
-  border-radius: 10px;
-}
-html[data-appearance-style="broadcast"] :is(
-  .match-title,
-  .pit-title,
-  .stats-section-title,
-  .settings-section-title
-) {
-  font-weight: 700;
-  letter-spacing: 0.025em;
-}
-html[data-appearance-style="broadcast"] .time-display {
-  font-family: "Courier New", monospace;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-}
-html[data-appearance-style="broadcast"] .pb-custom-card-scope[data-card-kind="builtin"]:is(
-  #card-leaderboard-card,
-  #card-stats-card
-),
-html[data-appearance-style="broadcast"] .pb-custom-card-scope[data-card-kind="builtin"] :is(
-  .match-card,
-  .upcomingmatch-card,
-  .webcast-card,
-  .pit-notes,
-  .pit-card,
-  .checkin-row,
-  .robot-viewer-frame,
-  .fallback-card
-) {
-  border-radius: 12px !important;
-}
-html[data-appearance-style="broadcast"] .pb-custom-card-scope[data-card-kind="builtin"] :is(
-  .match-card,
-  .upcomingmatch-card,
-  .webcast-card
-) {
-  box-shadow: 0 5px 16px rgb(0 0 0 / 24%), 0 0 0 1px var(--border-accent);
-}
-
-/* Competition preset: compact match tiles and dense score/stat dashboards. */
-html[data-appearance-style="competition"] #card-match-card {
-  container: competition-match-queue / inline-size;
-}
-html[data-appearance-style="competition"] #card-match-card .match-card,
-html[data-appearance-style="competition"] #card-match-card .upcomingmatch-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  align-items: stretch;
-  gap: 10px;
-}
-html[data-appearance-style="competition"] #card-match-card .upcoming-basicinfo {
-  justify-content: center;
-  padding-right: 10px;
-  border-right: 1px solid var(--border);
-}
-html[data-appearance-style="competition"] #card-match-card .upcoming-teams {
-  justify-content: center;
-  padding-top: 0;
-  border-top: 0;
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-group {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-  padding: 5px;
-  background: var(--bg-base);
-  border-left: 3px solid transparent;
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-red {
-  border-left-color: rgb(200 80 80);
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-blue {
-  border-left-color: rgb(80 80 200);
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-name {
-  display: block;
-  color: var(--text-dim);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-html[data-appearance-style="competition"] #card-match-card .alliance-row p {
-  min-height: 28px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-html[data-appearance-style="competition"] #card-match-card .countdown-warning,
-html[data-appearance-style="competition"] #card-match-card .countdown-urgent {
-  padding: 5px 7px;
-  background: var(--bg-base);
-  border-left: 3px solid currentColor;
-}
-@container competition-match-queue (min-width: 960px) {
-  html[data-appearance-style="competition"] #card-match-card > div {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 8px !important;
-  }
-}
-@container competition-match-queue (max-width: 440px) {
-  html[data-appearance-style="competition"] #card-match-card .match-card,
-  html[data-appearance-style="competition"] #card-match-card .upcomingmatch-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  html[data-appearance-style="competition"] #card-match-card .upcoming-basicinfo {
-    padding: 0 0 7px;
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-}
-html[data-appearance-style="competition"] #card-leaderboard-card .leaderboard-table {
-  border-collapse: separate;
-  border-spacing: 0 5px;
-}
-html[data-appearance-style="competition"] #card-leaderboard-card .leaderboard-table tbody tr {
-  background: var(--bg-base);
-}
-html[data-appearance-style="competition"] #card-leaderboard-card .leaderboard-table tbody td {
-  border-bottom: 0;
-}
-html[data-appearance-style="competition"] #card-leaderboard-card .leaderboard-table tbody td:first-child {
-  width: 52px;
-  color: var(--accent);
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-html[data-appearance-style="competition"] #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-html[data-appearance-style="competition"] #card-stats-card,
-html[data-appearance-style="competition"] #card-pit-notes-card {
-  container-type: inline-size;
-}
-html[data-appearance-style="competition"] #card-stats-card .stats-section-title {
-  padding-left: 7px;
-  border-left: 3px solid var(--accent);
-}
-@container (min-width: 420px) {
-  html[data-appearance-style="competition"] #card-stats-card .stats-body {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    column-gap: 12px;
-  }
-  html[data-appearance-style="competition"] #card-stats-card .stats-team-heading,
-  html[data-appearance-style="competition"] #card-stats-card .stats-primary,
-  html[data-appearance-style="competition"] #card-stats-card .stats-section-title,
-  html[data-appearance-style="competition"] #card-stats-card .stats-footer {
-    grid-column: 1 / -1;
-  }
-  html[data-appearance-style="competition"] #card-stats-card .stats-row {
-    min-width: 0;
-    padding: 7px 8px;
-    background: var(--bg-base);
-    border: 0;
-  }
-  html[data-appearance-style="competition"] #card-pit-notes-card .pit-body {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    align-content: start;
-    gap: 8px;
-  }
-}
-html[data-appearance-style="competition"] #card-webcast-card .webcast-card {
-  border-top: 3px solid var(--accent);
-}
-html[data-appearance-style="competition"] #card-robot-viewer-card .robot-viewer-frame {
-  min-height: 300px;
-  background: #080b10;
-  box-shadow: inset 0 0 0 1px var(--border-accent);
-}
-
-/* Broadcast preset: stage-style matchups and a split navigation/work area. */
-html[data-appearance-style="broadcast"] #card-match-card {
-  container: broadcast-match-queue / inline-size;
-}
-html[data-appearance-style="broadcast"] #card-match-card .match-card,
-html[data-appearance-style="broadcast"] #card-match-card .upcomingmatch-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 12px;
-  padding: 16px;
-  border-top: 3px solid var(--accent);
-  background: linear-gradient(135deg, var(--bg-raised), var(--bg-surface));
-}
-html[data-appearance-style="broadcast"] #card-match-card .upcoming-basicinfo {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: 8px;
-}
-html[data-appearance-style="broadcast"] #card-match-card .match-title {
-  grid-column: 1 / -1;
-  font-size: 1.15rem;
-}
-html[data-appearance-style="broadcast"] #card-match-card .upcoming-basicinfo p {
-  padding: 6px 8px;
-  background: var(--bg-base);
-}
-html[data-appearance-style="broadcast"] #card-match-card .upcoming-teams {
-  align-self: center;
-  padding: 0;
-  border: 0;
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-group {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  background: var(--bg-base);
-  border: 1px solid var(--border);
-  border-top: 3px solid transparent;
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-red {
-  border-top-color: rgb(200 80 80);
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-blue {
-  border-top-color: rgb(80 80 200);
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-name {
-  display: block;
-  color: var(--text-dim);
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-align: center;
-  text-transform: uppercase;
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-row {
-  flex-direction: column;
-}
-html[data-appearance-style="broadcast"] #card-match-card .alliance-row p {
-  min-height: 26px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-@container broadcast-match-queue (max-width: 500px) {
-  html[data-appearance-style="broadcast"] #card-match-card .match-card,
-  html[data-appearance-style="broadcast"] #card-match-card .upcomingmatch-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-html[data-appearance-style="broadcast"] #card-leaderboard-card .leaderboard-table tbody tr {
-  background: var(--bg-raised);
-}
-html[data-appearance-style="broadcast"] #card-leaderboard-card .leaderboard-table tbody td {
-  padding: 10px 8px;
-}
-html[data-appearance-style="broadcast"] #card-leaderboard-card .leaderboard-table tbody td:first-child {
-  color: var(--accent);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-html[data-appearance-style="broadcast"] #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
-  color: var(--text-primary);
-  font-size: 1rem;
-  font-weight: 700;
-}
-html[data-appearance-style="broadcast"] #card-stats-card,
-html[data-appearance-style="broadcast"] #card-pit-notes-card {
-  container-type: inline-size;
-}
-@container (min-width: 480px) {
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-body {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: start;
-    gap: 5px 10px;
-  }
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-team-heading,
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-primary,
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-section-title,
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-footer {
-    grid-column: 1 / -1;
-  }
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-primary {
-    padding: 14px;
-    background: linear-gradient(120deg, var(--bg-raised), var(--bg-base));
-    border-color: var(--border-accent);
-  }
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-primary-value {
-    font-size: 2.4rem;
-  }
-  html[data-appearance-style="broadcast"] #card-stats-card .stats-row {
-    padding: 8px;
-    background: var(--bg-base);
-    border: 0;
-    border-radius: 6px;
-  }
-  html[data-appearance-style="broadcast"] #card-pit-notes-card .pit-notes {
-    display: grid;
-    grid-template-columns: minmax(100px, 0.75fr) minmax(0, 2fr);
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 8px;
-    overflow: hidden;
-  }
-  html[data-appearance-style="broadcast"] #card-pit-notes-card .pit-notes-tabs {
-    grid-column: 1;
-    grid-row: 1 / 3;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    margin: 0;
-    padding-right: 7px;
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-  }
-  html[data-appearance-style="broadcast"] #card-pit-notes-card .pit-header {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  html[data-appearance-style="broadcast"] #card-pit-notes-card .pit-body {
-    grid-column: 2;
-    grid-row: 2;
-    min-height: 0;
-  }
-}
-html[data-appearance-style="broadcast"] #card-webcast-card .webcast-card {
-  padding: 8px;
-  background: var(--bg-base);
-}
-html[data-appearance-style="broadcast"] #card-webcast-card .webcast-card iframe {
-  border-radius: 8px;
-}
-html[data-appearance-style="broadcast"] #card-robot-viewer-card .robot-viewer-frame {
-  min-height: 240px;
-  background: radial-gradient(ellipse at center, #202a3a, #101722 72%);
-  box-shadow: inset 0 0 40px rgb(0 0 0 / 35%);
 }
 
 /* Keep the modal root as a transparent viewport host for card settings dialogs. */

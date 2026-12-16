@@ -1,0 +1,140 @@
+/* Classic: quiet and balanced. Wide cards turn into simple left-to-right
+   strips and columns. */
+
+html:not([data-appearance-style]) {
+  .header {
+    box-shadow: 0 1px 12px rgb(0 0 0 / 14%);
+  }
+  :is(.match-card, .upcomingmatch-card, #card-leaderboard-card, #card-stats-card, .pit-notes) {
+    box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+  }
+  .match-card {
+    box-shadow: inset 3px 0 var(--accent-hover), 0 2px 10px rgb(0 0 0 / 14%);
+  }
+  .stats-section + .stats-section {
+    margin-top: 4px;
+  }
+
+  /* Roomy: match details beside the alliances. */
+  @container pb-card (min-width: 520px) {
+    :is(.match-card, .upcomingmatch-card) {
+      flex-direction: row;
+      gap: 14px;
+    }
+    .upcoming-basicinfo {
+      flex: 0 0 42%;
+      justify-content: center;
+    }
+    .upcoming-teams {
+      flex: 1;
+      min-width: 0;
+      justify-content: center;
+      padding: 0 0 0 14px;
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+    #card-stats-card .stats-body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      column-gap: 20px;
+    }
+    #card-stats-card :is(.stats-hero, .stats-footer, .stats-message, .stats-error, .empty-state) {
+      grid-column: 1 / -1;
+    }
+    #card-pit-notes-card .pit-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      align-content: start;
+    }
+    #card-pit-notes-card .pit-body > :is(.parts-grid, .empty-state) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container pb-card (min-aspect-ratio: 9/5) and (min-width: 480px) {
+    /* Matches: a timeline read left to right. */
+    .match-list {
+      flex-direction: row;
+      height: 100cqh;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      flex: 0 0 min(280px, 86cqw);
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      overflow: auto;
+    }
+    .match-list .upcoming-basicinfo {
+      flex: none;
+      gap: 2px;
+    }
+    .match-list .upcoming-teams {
+      flex: none;
+      padding: 6px 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+    .match-list .match-title {
+      margin: 0;
+    }
+
+    /* Leaderboard: ranks fill a column, then continue to the right. */
+    #card-leaderboard-card .leaderboard-table {
+      display: block;
+      height: 100cqh;
+    }
+    #card-leaderboard-card .leaderboard-table thead {
+      display: none;
+    }
+    #card-leaderboard-card .leaderboard-table tbody {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(auto-fill, 34px);
+      grid-auto-columns: 210px;
+      column-gap: 18px;
+      height: 100%;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      display: grid;
+      grid-template-columns: 0.7fr 1fr 1.2fr;
+      align-items: center;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Team stats: scroll sideways through the sections. */
+    #card-stats-card .stats-body {
+      display: flex;
+      gap: 18px;
+      overflow: auto hidden;
+    }
+    #card-stats-card :is(.stats-hero, .stats-section, .stats-footer) {
+      flex: 0 0 200px;
+      min-height: 0;
+      margin: 0;
+      overflow-y: auto;
+    }
+    #card-stats-card .stats-section-title {
+      margin-top: 0;
+    }
+    #card-stats-card .stats-footer {
+      flex-basis: 130px;
+      align-self: center;
+    }
+    #card-stats-card :is(.stats-message, .stats-error, .empty-state) {
+      flex: 1;
+    }
+
+    .webcast-list {
+      flex-direction: row;
+      height: 100cqh;
+    }
+    .webcast-list .webcast-card {
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      align-self: center;
+    }
+  }
+}

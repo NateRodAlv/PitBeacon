@@ -76,7 +76,7 @@ function renderMatchCardBody(element, state, sdk) {
             }
 
             const container = document.createElement('div');
-            container.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:4px 0;';
+            container.className = 'match-list';
 
             let foundActive = false;
             const bufferBefore = 300; // 5 minutes before

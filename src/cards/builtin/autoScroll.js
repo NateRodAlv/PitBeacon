@@ -28,17 +28,24 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
 
     if (state.pauseUntil && time >= state.pauseUntil) {
       target.scrollTop = 0;
+      target.scrollLeft = 0;
       state.pauseUntil = 0;
       state.lastTime = time;
     } else if (!state.pauseUntil && state.lastTime) {
-      const maxScroll = target.scrollHeight - target.clientHeight;
+      // Themes may lay a card out sideways, so follow whichever way it overflows.
+      const maxDown = target.scrollHeight - target.clientHeight;
+      const sideways = maxDown <= 1;
+      const maxScroll = sideways
+        ? target.scrollWidth - target.clientWidth
+        : maxDown;
+      const offset = sideways ? "scrollLeft" : "scrollTop";
       if (maxScroll > 0) {
         const elapsed = Math.min(time - state.lastTime, 50);
-        target.scrollTop = Math.min(
+        target[offset] = Math.min(
           maxScroll,
-          target.scrollTop + elapsed * state.speed / 1000,
+          target[offset] + elapsed * state.speed / 1000,
         );
-        if (target.scrollTop >= maxScroll - 1) {
+        if (target[offset] >= maxScroll - 1) {
           state.pauseUntil = time + 1200;
         }
       }
@@ -51,4 +58,40 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
   };
 
   state.frame = requestAnimationFrame(step);
+}
+
+// A mouse wheel only scrolls vertically by default. When the element under the
+// pointer can only move sideways, turn the wheel into horizontal scrolling.
+export function installSidewaysWheel(root) {
+  root?.addEventListener(
+    "wheel",
+    (event) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+        return;
+      }
+      for (
+        let node = event.target;
+        node && node !== root;
+        node = node.parentElement
+      ) {
+        const style = getComputedStyle(node);
+        const scrolls = (value) => value === "auto" || value === "scroll";
+        if (
+          node.scrollHeight > node.clientHeight + 1 &&
+          scrolls(style.overflowY)
+        ) {
+          return;
+        }
+        if (
+          node.scrollWidth > node.clientWidth + 1 &&
+          scrolls(style.overflowX)
+        ) {
+          node.scrollLeft += event.deltaY;
+          event.preventDefault();
+          return;
+        }
+      }
+    },
+    { passive: false },
+  );
 }

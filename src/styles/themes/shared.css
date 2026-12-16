@@ -1,0 +1,36 @@
+/* Foundations shared by every website style.
+   Each built-in card is a size container, so styles can rearrange a card based
+   on its own shape (not the screen's). Shapes used by all three styles:
+     wide  - short and long: (min-aspect-ratio: 9/5) and (min-width: 480px)
+     slim  - narrow column:  (max-width: 360px) */
+
+html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
+  container: pb-card / size;
+  overscroll-behavior: contain;
+}
+
+.match-list,
+.webcast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.match-list {
+  padding: 4px 0;
+}
+.stats-section .stats-row:last-child {
+  border-bottom: none;
+}
+.stats-value,
+.leaderboard-table td,
+.upcoming-basicinfo p {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Countdown colors must win over the general match-card paragraph color. */
+.upcoming-basicinfo p.countdown-warning {
+  color: color-mix(in srgb, var(--status-warn) 70%, var(--text-primary));
+}
+.upcoming-basicinfo p.countdown-urgent {
+  color: var(--status-bad);
+}

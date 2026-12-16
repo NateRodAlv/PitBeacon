@@ -2,6 +2,13 @@
 // this file only registers the built-in cards and starts the app in order.
 
 import "./styles/main.css";
+import "./styles/themes/shared.css";
+import "./styles/themes/classic.css";
+import "./styles/themes/competition.css";
+import "./styles/themes/broadcast.css";
+import "@fontsource/barlow-condensed/600.css";
+import "@fontsource/barlow-condensed/700-italic.css";
+import "@fontsource/barlow-condensed/800-italic.css";
 import "./ui/floatingModal.css";
 import "./viewer/viewer.css";
 import "@fontsource-variable/rubik";
@@ -15,6 +22,7 @@ import { createLeaderboardCard } from "./cards/builtin/leaderboardCard.js";
 import { createPitNotesCard } from "./cards/builtin/pitNotesCard.js";
 import { createRobotViewerCard } from "./cards/builtin/robotViewerCard.js";
 import { createStatsCard } from "./cards/builtin/statsCard.js";
+import { installSidewaysWheel } from "./cards/builtin/autoScroll.js";
 import { installNotificationBridge } from "./core/notifications.js";
 import { startClock } from "./app/clock.js";
 import { installTeamDataBridge, restoreSnapshot, startPolling } from "./app/polling.js";
@@ -68,6 +76,7 @@ function start() {
   loadSettings();
   setupSettingsListeners();
   setupHeader();
+  installSidewaysWheel(document.getElementById("container"));
   initOrientation();
   updateEasterEggToggle();
   initCardsModal();

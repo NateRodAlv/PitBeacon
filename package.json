@@ -29,6 +29,7 @@
   "dependencies": {
     "@fontsource-variable/quicksand": "^5.3.0",
     "@fontsource-variable/rubik": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "codemirror": "^5.65.21",
     "marked": "^18.2.0",
     "three": "^0.187.0"

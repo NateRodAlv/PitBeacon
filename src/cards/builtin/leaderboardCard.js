@@ -43,6 +43,7 @@ export function createLeaderboardCard() {
 
             // Create wrapper with background
             const wrapper = document.createElement('div');
+            wrapper.className = 'leaderboard-wrap';
 
             const table = document.createElement('table');
             table.className = 'leaderboard-table';

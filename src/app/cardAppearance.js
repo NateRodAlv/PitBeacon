@@ -21,11 +21,11 @@ const CARD_TYPES = [
 ];
 const CARD_CSS_CLASSES = {
   "match-card": [
-    "match-card", "upcomingmatch-card", "match-title", "countdown-warning",
+    "match-list", "match-card", "upcomingmatch-card", "match-title", "countdown-warning",
     "countdown-urgent", "upcoming-basicinfo", "upcoming-teams", "alliance-row",
     "user-team", "red", "blue", "highlight",
   ],
-  "leaderboard-card": ["leaderboard-table", "my-team"],
+  "leaderboard-card": ["leaderboard-wrap", "leaderboard-table", "my-team"],
   "pit-notes-card": [
     "pit-notes", "pit-notes-tabs", "pit-notes-tab", "pit-notes-count",
     "pit-notes-flag", "pit-header", "pit-title", "pit-add-btn", "pit-body",
@@ -46,11 +46,11 @@ const CARD_CSS_CLASSES = {
   "stats-card": [
     "stats-shell", "stats-body", "stats-message", "stats-error",
     "stats-team-heading", "stats-year", "stats-primary", "stats-primary-value",
-    "stats-section-title", "stats-row", "stats-label", "stats-value",
+    "stats-section-title", "stats-hero", "stats-section", "stats-row", "stats-label", "stats-value",
     "stats-accent", "stats-footer", "stats-link", "pit-header", "pit-title",
     "pit-add-btn",
   ],
-  "webcast-card": ["webcast-card"],
+  "webcast-card": ["webcast-list", "webcast-card"],
 };
 
 function createDefaultCardAppearance() {
