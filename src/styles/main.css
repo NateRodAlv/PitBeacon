@@ -2243,9 +2243,34 @@ input[type="checkbox"].flag-toggle:checked::after {
   opacity: 0.72;
   cursor: pointer;
 }
+.le-card-rail-button:not(.in-layout) {
+  position: relative;
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+}
+.le-card-rail-button:not(.in-layout):hover,
+.le-card-rail-button:not(.in-layout):focus-visible {
+  z-index: 2;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border-color: var(--border-accent);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 22%), 0 0 0 1px var(--border-accent);
+  transform: translateY(-2px);
+}
+.le-card-rail-button:not(.in-layout):active {
+  transform: scale(0.98);
+}
 .le-card-rail-button.le-card-source-dragging {
-  opacity: 0.45;
+  opacity: 0.58;
+  color: var(--text-primary);
+  background: var(--bg-input);
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 28%), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
   cursor: grabbing;
+  transform: scale(1.04);
 }
 .le-card-rail-entry .le-card-rail-settings {
   flex: 0 0 22px;
