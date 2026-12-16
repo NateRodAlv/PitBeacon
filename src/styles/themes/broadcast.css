@@ -70,6 +70,12 @@ html[data-appearance-style="broadcast"] {
     font-weight: 500;
   }
 
+  /* Card content scrolls vertically only unless a ticker below opts in. */
+  .pit-notes {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
   /* ── Matches ── */
   :is(.match-card, .upcomingmatch-card) {
     padding: 16px 18px;
@@ -258,6 +264,8 @@ html[data-appearance-style="broadcast"] {
       align-content: center;
       gap: 8px;
       padding: 8px 12px;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     .match-list > :first-child {
       grid-column: 1;
