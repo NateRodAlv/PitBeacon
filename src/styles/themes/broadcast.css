@@ -493,4 +493,20 @@ html[data-appearance-style="broadcast"] {
     --glass: var(--bg-surface);
     --glass-blur: none;
   }
+
+  .profile-switcher { gap: 4px 6px; }
+  .profile-btn {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+    border-color: var(--glass-edge);
+    border-radius: 9px;
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px) saturate(135%);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%);
+  }
+  .profile-btn-active {
+    background: color-mix(in srgb, var(--accent) 38%, var(--bg-surface)) !important;
+    border-color: color-mix(in srgb, var(--accent-hover) 75%, var(--glass-edge)) !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent), 0 3px 12px rgb(0 0 0 / 20%);
+  }
 }
