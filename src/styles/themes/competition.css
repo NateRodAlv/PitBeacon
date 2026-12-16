@@ -505,4 +505,23 @@ html[data-appearance-style="competition"] {
       font-size: 0.58rem;
     }
   }
+
+  .profile-switcher { gap: 3px 5px; }
+  .profile-btn {
+    font-family: var(--comp-font);
+    font-style: italic;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    background: var(--bg-raised);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 6px 100%);
+  }
+  .profile-btn-active {
+    color: #fff !important;
+    background: var(--accent) !important;
+    border-color: var(--accent-hover) !important;
+    box-shadow: none;
+  }
 }
