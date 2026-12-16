@@ -21,6 +21,7 @@ import {
   saveCurrentAsProfile,
   saveActiveProfileLayout,
   switchToProfile,
+  deleteLayoutProfile,
 } from "./profiles.js";
 import {
   findOpenPosition,
@@ -108,6 +109,16 @@ function renderProfileActions(shell, modal) {
   }
 
   const saveButton = shell.querySelector("#leSaveProfile");
+  const deleteButton = shell.querySelector("#leDeleteProfile");
+  const activeProfile = config.activeProfileName || "Default";
+  deleteButton.disabled = activeProfile === "Default";
+  deleteButton.addEventListener("click", () => {
+    const name = config.activeProfileName || "Default";
+    if (name === "Default") return;
+    if (!window.confirm(`Delete the "${name}" profile? This cannot be undone.`)) return;
+    if (deleteLayoutProfile(name)) refreshLayoutEditor(modal);
+  });
+
   saveButton.addEventListener("click", () => {
     const enteredName = window.prompt(
       "Save this layout as a profile:",
@@ -219,7 +230,8 @@ export function renderLayoutEditor(modal) {
                 <div class="le-profile-actions" id="leProfileActions" role="group" aria-label="Layout profiles">
                     
                 </div>
-                <button class="le-profile-save" id="leSaveProfile" type="button" aria-label="Save current layout as a profile" title="Save profile">${icon("plus", 14)}</button>
+                <button class="le-profile-save" id="leSaveProfile" type="button" aria-label="Add layout profile" title="Add layout profile">${icon("plus", 14)}</button>
+                <button class="le-profile-save le-profile-delete" id="leDeleteProfile" type="button" aria-label="Delete active layout profile" title="Delete active profile">${icon("trash-2", 14)}</button>
                 </div>
                 <div class="le-group le-group-cards">
                 <span class="le-group-label" aria-hidden="true">Cards</span>
