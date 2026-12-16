@@ -266,9 +266,17 @@ render(config, container) {
      * rows; narrow ones pair up side by side. Returns { layout, rows }.
      */
     _buildPortraitLayout(entries, gridCols, gridRows) {
-        const sorted = entries.slice().sort(
-            (a, b) => a[1].y - b[1].y || a[1].x - b[1].x
-        );
+        // Keep the source row order, but place the larger cards first within
+        // each row. This prevents a narrow card on the left from occupying the
+        // only slot before a full-width card from the same landscape row is
+        // considered, which used to push otherwise-related cards far apart.
+        const sorted = entries.slice().sort((a, b) => {
+            const rowDelta = a[1].y - b[1].y;
+            if (rowDelta) return rowDelta;
+            const areaA = (a[1].width / gridCols) * (a[1].height / gridRows);
+            const areaB = (b[1].width / gridCols) * (b[1].height / gridRows);
+            return areaB - areaA || a[1].x - b[1].x;
+        });
         const occupied = [];
         const fits = (r, c, w, h) => {
             if (c + w > PORTRAIT_COLS) return false;
