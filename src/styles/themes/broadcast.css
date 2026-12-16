@@ -41,6 +41,29 @@ html[data-appearance-style="broadcast"] {
   .settingsdiv {
     border-radius: 14px;
   }
+
+  /* Keep the draggable card palette legible against the glass header. */
+  .le-card-rail .le-card-rail-button:not(.in-layout) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+    border-color: var(--glass-edge);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 12%);
+  }
+  .le-card-rail .le-card-rail-button:not(.in-layout):hover,
+  .le-card-rail .le-card-rail-button:not(.in-layout):focus-visible {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent) 28%, var(--bg-surface));
+    border-color: color-mix(in srgb, var(--accent-hover) 72%, var(--text-primary));
+    box-shadow: 0 8px 22px rgb(0 0 0 / 30%), 0 0 0 1px var(--accent-hover);
+  }
+  .le-card-rail .le-card-rail-button.le-card-source-dragging {
+    opacity: 0.72;
+    background: color-mix(in srgb, var(--accent) 42%, var(--bg-surface));
+    border-color: var(--accent-hover);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 36%), 0 0 0 2px var(--accent-hover);
+  }
   :is(.settingscontainer, .custom-colors-shell, .le-shell, .cards-shell) :is(button, select, input:not([type="checkbox"])) {
     border-radius: 10px;
   }
