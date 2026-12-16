@@ -31,6 +31,23 @@ export function saveCurrentAsProfile(name) {
   displayMessage(`Profile "${name}" saved!`, "message");
 }
 
+export function deleteLayoutProfile(name) {
+  if (!name || name === "Default" || !config.layoutProfiles?.[name]) return false;
+
+  delete config.layoutProfiles[name];
+  localStorage.setItem("layoutProfiles", JSON.stringify(config.layoutProfiles));
+
+  if ((config.activeProfileName || "Default") === name) {
+    switchToProfile("Default");
+  } else {
+    refreshProfileUI();
+  }
+
+  restartAutoSwap();
+  displayMessage(`Profile "${name}" deleted.`, "message");
+  return true;
+}
+
 export function saveActiveProfileLayout() {
   const name = config.activeProfileName || "Default";
   const snapshot = captureCurrentLayoutSnapshot();
