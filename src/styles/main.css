@@ -4754,80 +4754,6 @@ html.rotate-ccw body {
   }
 }
 
-.header.layout-editor-active {
-  position: relative;
-  z-index: 999;
-  height: 4.5rem;
-  min-height: 4.5rem;
-  flex-wrap: nowrap;
-  overflow: visible;
-  padding: 0 18px;
-}
-.header.layout-editor-active > :not(.le-header-shell) {
-  display: none !important;
-}
-.header.layout-editor-active .le-header-shell {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  max-height: none;
-  overflow: visible;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.header.layout-editor-active .le-header {
-  align-items: center;
-  height: 100%;
-  min-height: 0;
-  flex-wrap: nowrap;
-  gap: 16px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-}
-.header.layout-editor-active .le-header-copy {
-  flex: 0 0 auto;
-  padding: 0;
-}
-.header.layout-editor-active .le-title {
-  white-space: nowrap;
-}
-.header.layout-editor-active .le-description {
-  display: none;
-}
-.header.layout-editor-active .le-header-actions {
-  min-width: 0;
-  flex: 1 1 auto;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 0;
-  overflow-x: auto;
-}
-.header.layout-editor-active .le-header-actions > .le-action-btn,
-.header.layout-editor-active .le-close-btn {
-  width: auto;
-  min-height: 34px;
-  flex: 0 0 auto;
-  padding: 7px 10px;
-  text-align: center;
-  white-space: nowrap;
-}
-.header.layout-editor-active .le-close-btn {
-  position: static;
-  height: 34px;
-  color: var(--text-primary);
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
 .le-popover[hidden] {
   display: none !important;
 }
@@ -4925,30 +4851,6 @@ html.rotate-ccw body {
 }
 body.layout-editor-open #hideTopBtn {
   display: none;
-}
-
-@media (max-width: 600px) {
-  .header.layout-editor-active {
-    height: 4.5rem !important;
-    min-height: 4.5rem;
-    padding: 0 14px;
-  }
-  .header.layout-editor-active .le-header {
-    gap: 10px;
-  }
-  .header.layout-editor-active .le-title {
-    font-size: 0.9rem;
-  }
-  .header.layout-editor-active .le-header-actions {
-    justify-content: flex-start;
-    gap: 5px;
-  }
-  .header.layout-editor-active .le-header-actions > .le-action-btn,
-  .header.layout-editor-active .le-close-btn {
-    min-height: 32px;
-    padding: 6px 8px;
-    font-size: 0.7rem;
-  }
 }
 
 html:not(.motion-effects-disabled) #container .card-container:not(.dragging):not(.resizing) {

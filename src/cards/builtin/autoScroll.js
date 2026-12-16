@@ -17,7 +17,13 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
     return;
   }
 
-  const state = { frame: 0, lastTime: 0, pauseUntil: 0, speed: scrollSpeed };
+  const state = {
+    frame: 0,
+    lastTime: 0,
+    pauseUntil: 0,
+    position: 0,
+    speed: scrollSpeed,
+  };
   target._cardAutoScroll = state;
 
   const step = (time) => {
@@ -29,23 +35,29 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
     if (state.pauseUntil && time >= state.pauseUntil) {
       target.scrollTop = 0;
       target.scrollLeft = 0;
+      state.position = 0;
       state.pauseUntil = 0;
       state.lastTime = time;
     } else if (!state.pauseUntil && state.lastTime) {
       // Themes may lay a card out sideways, so follow whichever way it overflows.
       const maxDown = target.scrollHeight - target.clientHeight;
-      const sideways = maxDown <= 1;
-      const maxScroll = sideways
-        ? target.scrollWidth - target.clientWidth
-        : maxDown;
+      const maxRight = target.scrollWidth - target.clientWidth;
+      const sideways = maxRight > maxDown;
+      const maxScroll = sideways ? maxRight : maxDown;
       const offset = sideways ? "scrollLeft" : "scrollTop";
       if (maxScroll > 0) {
         const elapsed = Math.min(time - state.lastTime, 50);
-        target[offset] = Math.min(
+        // Browsers may round scroll offsets to whole pixels, so track the exact
+        // position here. Resync if someone scrolled by hand.
+        if (Math.abs(target[offset] - state.position) > 2) {
+          state.position = target[offset];
+        }
+        state.position = Math.min(
           maxScroll,
-          target[offset] + elapsed * state.speed / 1000,
+          state.position + elapsed * state.speed / 1000,
         );
-        if (target[offset] >= maxScroll - 1) {
+        target[offset] = state.position;
+        if (state.position >= maxScroll - 1) {
           state.pauseUntil = time + 1200;
         }
       }

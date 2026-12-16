@@ -209,25 +209,31 @@ export function renderLayoutEditor(modal) {
   shell.innerHTML = `
         <header class="le-header">
             <div class="le-header-copy">
-                <h2 class="le-title" id="leTitle">Layout editor</h2>
+                <h2 class="le-title" id="leTitle">Edit layout</h2>
                 <p class="le-description">Drag cards on the display to arrange them.</p>
             </div>
             <div class="le-header-actions">
+                <div class="le-group le-group-profiles">
+                <span class="le-group-label" aria-hidden="true">Profile</span>
                 <div class="le-profile-actions" id="leProfileActions" role="group" aria-label="Layout profiles">
                     
                 </div>
                 <button class="le-profile-save" id="leSaveProfile" type="button" aria-label="Save current layout as a profile" title="Save profile">${icon("plus", 14)}</button>
+                </div>
+                <div class="le-group le-group-cards">
+                <span class="le-group-label" aria-hidden="true">Cards</span>
                 <div class="le-card-rail" id="leCardRail" role="group" aria-label="Available cards">
+                </div>
                 </div>
                 <div class="le-grid-actions" role="group" aria-label="Grid size and layout actions">
                     <div class="le-grid-stepper" role="group" aria-label="Columns">
-                        <span title="Columns">C</span>
+                        <span title="Columns">Cols</span>
                         <button class="le-grid-step-button" id="leColsDown" type="button" aria-label="Decrease columns">−</button>
                         <output id="leGridColsValue">${cols}</output>
                         <button class="le-grid-step-button" id="leColsUp" type="button" aria-label="Increase columns">+</button>
                     </div>
                     <div class="le-grid-stepper" role="group" aria-label="Rows">
-                        <span title="Rows">R</span>
+                        <span title="Rows">Rows</span>
                         <button class="le-grid-step-button" id="leRowsDown" type="button" aria-label="Decrease rows">−</button>
                         <output id="leGridRowsValue">${rows}</output>
                         <button class="le-grid-step-button" id="leRowsUp" type="button" aria-label="Increase rows">+</button>

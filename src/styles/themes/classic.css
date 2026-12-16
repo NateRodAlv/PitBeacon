@@ -52,7 +52,7 @@ html:not([data-appearance-style]) {
     }
   }
 
-  @container pb-card (min-aspect-ratio: 9/5) and (min-width: 480px) {
+  @container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
     /* Matches: a timeline read left to right. */
     .match-list {
       flex-direction: row;
@@ -135,6 +135,56 @@ html:not([data-appearance-style]) {
     .webcast-list .webcast-card {
       width: min(100cqw, calc(100cqh * 16 / 9));
       align-self: center;
+    }
+  }
+
+  /* Compressed: the card is too short or too narrow for the full design. */
+  @container pb-card (max-height: 230px) or (max-width: 300px) {
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) .upcoming-basicinfo {
+      flex: none;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) .upcoming-teams {
+      flex: none;
+      padding: 4px 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--border);
+    }
+    .match-list .alliance-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .match-list .alliance-group {
+      display: flex;
+    }
+    #card-stats-card .stats-team-heading {
+      margin: 0 0 4px;
+      padding: 0;
+      border: 0;
+    }
+    #card-stats-card .stats-primary {
+      margin: 0;
+      padding: 4px 6px;
+    }
+    #card-stats-card .stats-primary-value {
+      font-size: 1.3rem;
+    }
+    #card-stats-card .stats-hero,
+    #card-stats-card .stats-section {
+      flex-basis: 160px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody {
+      grid-template-rows: repeat(auto-fill, 24px);
+      grid-auto-columns: 170px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td {
+      padding: 2px 4px;
+      font-size: 0.76rem;
     }
   }
 }

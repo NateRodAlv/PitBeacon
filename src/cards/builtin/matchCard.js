@@ -1,5 +1,6 @@
 // src/cards/builtin/matchCard.js
 import { emptyInfoFor, renderEmptyState } from '../../ui/emptyState.js';
+import { setCardAutoScroll } from './autoScroll.js';
 import { icon } from '../../lib/icons.js';
 
 export function createMatchCard() {
@@ -9,6 +10,21 @@ export function createMatchCard() {
         icon: 'tournament',
         builtin: true,
         statusSource: 'tba',
+        settings: {
+            autoScroll: {
+                type: 'checkbox',
+                label: 'Auto-scroll matches',
+                default: false,
+            },
+            autoScrollSpeed: {
+                type: 'number',
+                label: 'Scroll speed',
+                default: 30,
+                min: 5,
+                max: 120,
+                step: 1,
+            },
+        },
         render: (element, state, sdk) => {
 
             if (!element._matchCardInitialized) {
@@ -46,6 +62,11 @@ function renderMatchCardContent(element, state, sdk) {
     editControls?.remove();
     try {
         renderMatchCardBody(element, state, sdk);
+        const settings = sdk.getCardSettings?.('match-card', {
+            autoScroll: false,
+            autoScrollSpeed: 30,
+        });
+        setCardAutoScroll(element, settings?.autoScroll, settings?.autoScrollSpeed);
     } finally {
         if (editControls) element.appendChild(editControls);
     }

@@ -1,0 +1,263 @@
+/* The layout editor bar, which takes over the header while editing. */
+
+.header.layout-editor-active {
+  position: relative;
+  z-index: 999;
+  height: 4.5rem;
+  min-height: 4.5rem;
+  flex-wrap: nowrap;
+  overflow: visible;
+  padding: 0 14px;
+  border-bottom: 2px solid var(--accent-hover);
+}
+.header.layout-editor-active > :not(.le-header-shell) {
+  display: none !important;
+}
+.header.layout-editor-active .le-header-shell {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-height: none;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.header.layout-editor-active .le-header {
+  height: 100%;
+  min-height: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.header.layout-editor-active .le-header-copy {
+  flex: 0 0 auto;
+  gap: 1px;
+  padding: 0;
+}
+.header.layout-editor-active .le-title {
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.header.layout-editor-active .le-description {
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+.header.layout-editor-active .le-header-actions {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Right-align while there is room; never clip the first tray when there isn't. */
+.header.layout-editor-active .le-header-actions > :first-child {
+  margin-left: auto;
+}
+
+/* Each set of controls sits in its own tray. */
+.header.layout-editor-active :is(.le-group, .le-grid-actions) {
+  display: flex;
+  height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 7px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.header.layout-editor-active .le-group-cards {
+  min-width: 190px;
+  flex: 0 1 auto;
+}
+.le-group-label {
+  padding-left: 3px;
+  color: var(--text-dim);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.header.layout-editor-active .le-profile-actions {
+  height: 100%;
+  max-width: 220px;
+  scrollbar-width: none;
+}
+.header.layout-editor-active .le-card-rail {
+  height: 100%;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 auto;
+  gap: 6px;
+  scrollbar-width: thin;
+}
+.header.layout-editor-active :is(.le-profile-button, .le-profile-save) {
+  height: 32px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
+.header.layout-editor-active .le-profile-button.active {
+  color: #fff;
+  background: var(--accent);
+}
+.header.layout-editor-active .le-profile-save {
+  width: 32px;
+  border: 1px dashed var(--text-dim);
+}
+
+/* Card chips: solid when on the display, dashed when available to add. */
+.header.layout-editor-active .le-card-rail-entry {
+  height: 34px;
+  gap: 0;
+  border: 1px dashed var(--text-dim);
+  border-radius: 9px;
+}
+.header.layout-editor-active .le-card-rail-entry:has(.in-layout) {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 1px solid var(--accent-hover);
+}
+.header.layout-editor-active .le-card-rail .le-card-rail-button {
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 9px;
+  color: var(--text-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  opacity: 1;
+}
+.header.layout-editor-active .le-card-rail-button:not(.in-layout) {
+  color: var(--text-muted);
+}
+.header.layout-editor-active .le-card-rail-button .le-card-icon {
+  color: currentColor;
+}
+.header.layout-editor-active .le-card-rail-entry .le-card-rail-settings {
+  height: 32px;
+  flex-basis: 28px;
+  width: 28px;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0 8px 8px 0;
+}
+.header.layout-editor-active :is(.le-card-rail-button, .le-card-rail-settings, .le-profile-button, .le-profile-save):hover {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+}
+.header.layout-editor-active .le-profile-button.active:hover {
+  background-color: var(--accent-hover);
+  color: #fff;
+}
+
+.header.layout-editor-active .le-grid-stepper {
+  gap: 2px;
+  background: transparent;
+  border: 0;
+}
+.header.layout-editor-active .le-grid-stepper output {
+  min-width: 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.header.layout-editor-active :is(.le-grid-step-button, .le-grid-action-button) {
+  width: 30px;
+  height: 32px;
+  min-height: 32px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.header.layout-editor-active .le-grid-action-button {
+  background: transparent;
+  border-color: transparent;
+}
+.header.layout-editor-active .le-grid-action-button:hover {
+  background: var(--bg-input);
+}
+
+.header.layout-editor-active .le-close-btn {
+  position: static;
+  width: auto;
+  height: 40px;
+  flex: 0 0 auto;
+  padding: 0 20px;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent-hover);
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.header.layout-editor-active .le-close-btn:hover {
+  background: var(--accent-hover);
+}
+
+@media (max-width: 1100px) {
+  .header.layout-editor-active .le-description,
+  .le-group-label {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .header.layout-editor-active .le-header-copy {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .header.layout-editor-active {
+    height: 4.5rem !important;
+    padding: 0 8px;
+  }
+  .header.layout-editor-active .le-header {
+    gap: 6px;
+  }
+  .header.layout-editor-active .le-group-cards {
+    flex: 0 0 210px;
+  }
+  .header.layout-editor-active .le-close-btn {
+    padding: 0 12px;
+  }
+}
+
+/* Style flavours. */
+html[data-appearance-style="competition"] .header.layout-editor-active {
+  border-bottom: 5px solid;
+}
+html[data-appearance-style="competition"] .header.layout-editor-active :is(.le-group, .le-grid-actions, .le-card-rail-entry, button) {
+  border-radius: 2px;
+}
+html[data-appearance-style="competition"] .header.layout-editor-active :is(.le-title, .le-close-btn) {
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+html[data-appearance-style="broadcast"] .header.layout-editor-active {
+  border-bottom: 1px solid var(--glass-edge);
+}
+html[data-appearance-style="broadcast"] .header.layout-editor-active :is(.le-group, .le-grid-actions) {
+  background: var(--glass-tile);
+  border-color: var(--glass-edge);
+  border-radius: 999px;
+}
+html[data-appearance-style="broadcast"] .header.layout-editor-active :is(.le-card-rail-entry, .le-profile-button, .le-profile-save, .le-close-btn) {
+  border-radius: 999px;
+}

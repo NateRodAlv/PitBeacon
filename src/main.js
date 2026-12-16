@@ -2,6 +2,7 @@
 // this file only registers the built-in cards and starts the app in order.
 
 import "./styles/main.css";
+import "./styles/editorBar.css";
 import "./styles/themes/shared.css";
 import "./styles/themes/classic.css";
 import "./styles/themes/competition.css";

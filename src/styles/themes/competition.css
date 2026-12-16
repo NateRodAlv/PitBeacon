@@ -270,7 +270,7 @@ html[data-appearance-style="competition"] {
     }
   }
 
-  @container pb-card (min-aspect-ratio: 9/5) and (min-width: 480px) {
+  @container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
     /* Matches: the next match is the scoreboard, the rest form a ticker. */
     .match-list {
       flex-direction: row;
@@ -415,6 +415,79 @@ html[data-appearance-style="competition"] {
     .webcast-list .webcast-card {
       width: min(100cqw, calc(100cqh * 16 / 9));
       align-self: center;
+    }
+  }
+
+  /* Compressed: the card is too short or too narrow for the full design. */
+  @container pb-card (max-height: 230px) or (max-width: 300px) {
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      display: grid;
+      flex: 0 0 min(230px, 100cqw);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "info" "red" "blue";
+      grid-template-rows: none;
+      align-content: start;
+      gap: 3px;
+      padding: 5px 6px;
+    }
+    .upcoming-teams,
+    .alliance-groups {
+      display: contents;
+    }
+    .match-list .upcoming-basicinfo {
+      grid-area: info;
+    }
+    .match-list .alliance-red {
+      grid-area: red;
+      padding: 2px;
+    }
+    .match-list .alliance-blue {
+      grid-area: blue;
+      padding: 2px;
+    }
+    .match-list .alliance-group p:is(.red, .blue) {
+      font-size: 0.95rem;
+    }
+    .match-list .upcoming-basicinfo :is(.countdown-warning, .countdown-urgent) {
+      font-size: 1.05rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      flex-basis: 74px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      font-size: clamp(1.1rem, 24cqh, 2.2rem);
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2),
+    #card-leaderboard-card .leaderboard-table tbody td {
+      font-size: 1rem;
+    }
+    #card-stats-card .stats-team-heading strong {
+      font-size: 1.05rem;
+    }
+    #card-stats-card .stats-primary {
+      padding: 6px 4px 2px;
+      margin: 0;
+    }
+    #card-stats-card .stats-primary .stats-label {
+      display: none;
+    }
+    #card-stats-card .stats-primary-value {
+      font-size: 2rem;
+    }
+    #card-stats-card .stats-hero {
+      flex-basis: 110px;
+    }
+    #card-stats-card .stats-section {
+      grid-auto-columns: 78px;
+    }
+    #card-stats-card .stats-row {
+      padding: 2px;
+    }
+    #card-stats-card .stats-value {
+      font-size: 1.15rem;
+    }
+    #card-stats-card .stats-label {
+      font-size: 0.58rem;
     }
   }
 }
