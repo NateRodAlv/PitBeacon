@@ -60,6 +60,12 @@ html[data-appearance-style="competition"] {
     border-top: 4px solid var(--accent-hover);
   }
 
+  /* Card content scrolls vertically only unless a ticker below opts in. */
+  .pit-notes {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
   /* ── Matches ── */
   :is(.match-card, .upcomingmatch-card) {
     background: var(--bg-surface);
