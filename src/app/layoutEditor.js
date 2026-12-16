@@ -19,6 +19,7 @@ import {
 import { icon } from "../lib/icons.js";
 import {
   saveCurrentAsProfile,
+  saveActiveProfileLayout,
   switchToProfile,
 } from "./profiles.js";
 import {
@@ -281,6 +282,7 @@ export function renderLayoutEditor(modal) {
     grid.style.setProperty("--grid-rows", newRows);
     localStorage.setItem("gridCols", newCols);
     localStorage.setItem("gridRows", newRows);
+    saveActiveProfileLayout();
     colsValue.textContent = String(newCols);
     rowsValue.textContent = String(newRows);
     colsDown.disabled = newCols <= 2;
@@ -377,6 +379,7 @@ export function renderLayoutEditor(modal) {
         config.layout[cardId] = position;
       }
       localStorage.setItem("layout", JSON.stringify(config.layout));
+      saveActiveProfileLayout();
       renderLayout();
       animateCardDrop(cardId);
       refreshLayoutEditor(modal);
@@ -441,6 +444,7 @@ export function renderLayoutEditor(modal) {
           localStorage.setItem("gridCols", config.gridCols);
           localStorage.setItem("gridRows", config.gridRows);
           localStorage.setItem("layout", JSON.stringify(config.layout));
+          saveActiveProfileLayout();
           localStorage.setItem(
             "hiddenCards",
             JSON.stringify(config.hiddenSections),
@@ -468,6 +472,7 @@ export function renderLayoutEditor(modal) {
     ["gridCols", "gridRows", "gridSize"].forEach((key) => localStorage.setItem(key, "3"));
     localStorage.setItem("layout", JSON.stringify(config.layout));
     localStorage.setItem("hiddenCards", JSON.stringify(config.hiddenSections));
+    saveActiveProfileLayout();
     renderLayout();
     displayMessage("Layout reset to default", "message");
     refreshLayoutEditor(modal);
@@ -603,6 +608,7 @@ export function setupCardDrag(grid) {
       if (item.contains(document.activeElement)) document.activeElement.blur();
       if (layoutChanged) {
         localStorage.setItem("layout", JSON.stringify(config.layout));
+        saveActiveProfileLayout();
         getChangedCardIds(startLayout, config.layout).forEach(animateCardDrop);
       }
     };
@@ -733,6 +739,7 @@ function setupCardSourceDrag(rail, grid) {
       const previousRects = captureCardRects(grid);
       updateLayoutObject(config.layout, proposedLayout);
       localStorage.setItem("layout", JSON.stringify(config.layout));
+      saveActiveProfileLayout();
       renderLayout();
       animateLayoutMovement(previousRects, grid, cardId);
       animateCardDrop(cardId);
@@ -806,7 +813,10 @@ export function setupCardResize(grid) {
     const onUp = () => {
       item.classList.remove("resizing");
       if (item.contains(document.activeElement)) document.activeElement.blur();
-      if (resized) localStorage.setItem("layout", JSON.stringify(config.layout));
+      if (resized) {
+        localStorage.setItem("layout", JSON.stringify(config.layout));
+        saveActiveProfileLayout();
+      }
     };
 
     layoutEditorState.cancelPointer?.();
@@ -1073,6 +1083,7 @@ function setupCardRemove(grid) {
     event.stopPropagation();
     delete config.layout[button.dataset.cardId];
     localStorage.setItem("layout", JSON.stringify(config.layout));
+    saveActiveProfileLayout();
     renderLayout();
     refreshLayoutEditor(layoutEditorState.modal);
   });
