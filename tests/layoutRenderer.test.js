@@ -22,7 +22,9 @@ describe("LayoutRenderer card status dots", () => {
     const layout = { "test-card": { x: 0, y: 0, width: 1, height: 1 } };
 
     renderer.render({ layout }, container);
-    expect(container.querySelector("#card-test-card").style.overflow).toBe("hidden");
+    expect(
+      container.querySelector("#card-test-card").style.overflow,
+    ).toBe("hidden");
     expect(container.style.overflow).toBe("auto");
     expect(container.querySelector(".card-status-dot")).not.toBeNull();
 
