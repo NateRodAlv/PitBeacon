@@ -2,6 +2,11 @@
    solid alliance colors. Wide cards become scoreboards and tickers. */
 
 html[data-appearance-style="competition"] {
+  /* Match cards scroll on the axis used by their current arrangement. */
+  .match-list {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
   --comp-font: "Barlow Condensed", "Rubik Variable", sans-serif;
   --comp-gold: rgb(245, 196, 0);
   --comp-stripes: repeating-linear-gradient(-55deg, var(--accent-hover) 0 10px, transparent 10px 16px);
@@ -274,6 +279,8 @@ html[data-appearance-style="competition"] {
     /* Matches: the next match is the scoreboard, the rest form a ticker. */
     .match-list {
       flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
       height: 100cqh;
     }
     .match-list > :is(.match-card, .upcomingmatch-card) {
@@ -283,7 +290,8 @@ html[data-appearance-style="competition"] {
       grid-template-areas: "info info" "red blue";
       grid-template-rows: auto minmax(min-content, 1fr);
       gap: 6px;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     .match-list > .match-card {
       flex-basis: min(620px, 100cqw);
@@ -395,7 +403,8 @@ html[data-appearance-style="competition"] {
       grid-auto-flow: column;
       grid-auto-columns: min(250px, 80cqw);
       align-items: start;
-      overflow: auto;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
     #card-pit-notes-card .pit-body > .parts-grid {
       grid-column: auto;

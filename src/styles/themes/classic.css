@@ -11,6 +11,11 @@ html:not([data-appearance-style]) {
   .match-card {
     box-shadow: inset 3px 0 var(--accent-hover), 0 2px 10px rgb(0 0 0 / 14%);
   }
+  /* Default match stack scrolls vertically; wide timelines scroll horizontally. */
+  .match-list {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
   .stats-section + .stats-section {
     margin-top: 4px;
   }
@@ -56,6 +61,8 @@ html:not([data-appearance-style]) {
     /* Matches: a timeline read left to right. */
     .match-list {
       flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
       height: 100cqh;
     }
     .match-list > :is(.match-card, .upcomingmatch-card) {
@@ -63,7 +70,8 @@ html:not([data-appearance-style]) {
       flex-direction: column;
       gap: 6px;
       padding: 10px 12px;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     .match-list .upcoming-basicinfo {
       flex: none;

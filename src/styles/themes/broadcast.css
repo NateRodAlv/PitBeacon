@@ -2,6 +2,11 @@
    edges, lots of air. Wide cards become bento grids and side rails. */
 
 html[data-appearance-style="broadcast"] {
+  /* Default match stack is vertical; wide bento layouts scroll sideways. */
+  .match-list {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
   --glass: color-mix(in srgb, var(--bg-surface) 52%, transparent);
   --glass-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --glass-edge: color-mix(in srgb, var(--text-primary) 13%, transparent);
@@ -235,6 +240,8 @@ html[data-appearance-style="broadcast"] {
     /* Matches: a bento. The next match is large, later ones queue beside it. */
     .match-list {
       display: grid;
+      overflow-x: auto;
+      overflow-y: hidden;
       grid-auto-flow: column;
       grid-template-rows: repeat(2, minmax(0, 1fr));
       grid-template-columns: min(460px, 100cqw);
@@ -245,7 +252,8 @@ html[data-appearance-style="broadcast"] {
     .match-list > :is(.match-card, .upcomingmatch-card) {
       display: grid;
       min-height: 0;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       align-content: center;
       gap: 8px;
@@ -442,7 +450,8 @@ html[data-appearance-style="broadcast"] {
     }
     .match-list > :is(.match-card, .upcomingmatch-card) {
       flex: 0 0 min(250px, 90cqw);
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
   }
 }

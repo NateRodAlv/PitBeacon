@@ -111,7 +111,8 @@ render(config, container) {
             element = document.createElement('div');
             element.id = `card-${cardId}`;
             element.className = 'card-container';
-            element.style.overflow = 'auto';
+            // Keep the card viewport clipped; each theme opts intentional scroll regions in.
+            element.style.overflow = 'hidden';
             element.style.minHeight = '0';
             // Card containers have their own background via CSS
             container.appendChild(element);
