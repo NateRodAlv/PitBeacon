@@ -150,10 +150,6 @@ export function createStatsCard() {
       if (!element._statsCardInitialized) {
         element.innerHTML = `
           <div class="stats-shell">
-            <div class="pit-header">
-              <span class="pit-title"><i class="ti ti-chart-bar"></i> Team Stats</span>
-              <button class="pit-add-btn" type="button">↻ Refresh</button>
-            </div>
             <div class="stats-body"></div>
           </div>
         `;
