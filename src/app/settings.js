@@ -25,10 +25,11 @@ import {
 import {
   loadCustomColors,
   setupCustomColorsEditor,
+  syncBroadcastColorOptions,
   updateCustomColorPicker,
 } from "./customColors.js";
 import { loadCardAppearance } from "./cardAppearance.js";
-import { loadSiteStyle, setupSiteStyleEditor } from "./siteStyles.js";
+import { getSiteStyle, loadSiteStyle, setupSiteStyleEditor } from "./siteStyles.js";
 import { updateTimeDisplay } from "./clock.js";
 import { OPEN_SETTINGS_EVENT } from "../ui/emptyState.js";
 import { updateNextMatchBanner } from "./nextMatchBanner.js";
@@ -349,6 +350,11 @@ export function setupSettingsListeners() {
 
   setupCustomColorsEditor($("customColorsModal"));
   setupSiteStyleEditor($("customColorsModal"));
+  syncBroadcastColorOptions($("customColorsModal"), getSiteStyle());
+  window.addEventListener("pitbeacon:site-style", (event) => {
+    syncBroadcastColorOptions($("customColorsModal"), event.detail);
+    updateCustomColorPicker();
+  });
   $("openAppearanceEditorBtn")?.addEventListener("click", () => {
     const modal = $("customColorsModal");
     modal.classList.add("active");

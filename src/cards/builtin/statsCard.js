@@ -1,5 +1,6 @@
 import { setCardAutoScroll } from "./autoScroll.js";
 import { renderEmptyInfo } from "../../ui/emptyState.js";
+import { computeEventStats } from "../../core/teamStats.js";
 
 function formatValue(value, digits = 1) {
   if (typeof value !== "number" || !Number.isFinite(value)) return "–";
@@ -55,7 +56,7 @@ function reportStatus(element, state, lastUpdate = null) {
   window.dispatchEvent(new CustomEvent("pitbeacon:card-status"));
 }
 
-function renderSeason(container, data, teamNumber, year) {
+function renderSeason(container, data, teamNumber, year, eventSections = []) {
   container.replaceChildren();
 
   const heading = document.createElement("div");
@@ -81,6 +82,13 @@ function renderSeason(container, data, teamNumber, year) {
   primaryValue.textContent = formatValue(data.xp);
   primary.append(primaryLabel, primaryValue);
   hero.appendChild(primary);
+
+  for (const section of eventSections) {
+    const box = appendSection(container, section.title);
+    for (const entry of section.rows) {
+      appendRow(box, entry.label, entry.value, entry.accent);
+    }
+  }
 
   const ranking = appendSection(container, "Season ranking");
   appendRow(ranking, "Normalized xP", formatValue(data.normXp));
@@ -145,6 +153,11 @@ export function createStatsCard() {
         max: 120,
         step: 1,
       },
+      showEventStats: {
+        type: "checkbox",
+        label: "Show event standing and scoring",
+        default: true,
+      },
     },
     render: async (element, state, sdk) => {
       if (!element._statsCardInitialized) {
@@ -161,7 +174,17 @@ export function createStatsCard() {
       const cardSettings = sdk.getCardSettings("stats-card", {
         autoScroll: false,
         autoScrollSpeed: 30,
+        showEventStats: true,
       });
+      const eventSections = () =>
+        cardSettings.showEventStats === false
+          ? []
+          : computeEventStats({
+              matches: state.currentMatches,
+              rankings: state.currentRankings,
+              summary: state.currentTeamSummaryData?.teamSummary,
+              teamNumber,
+            });
       setCardAutoScroll(
         body,
         cardSettings.autoScroll,
@@ -242,7 +265,10 @@ export function createStatsCard() {
           if (!responseData || typeof responseData !== "object" || Array.isArray(responseData)) {
             throw new Error("Match13 returned an invalid team stats response.");
           }
-          renderSeason(body, responseData, teamNumber, year);
+          element._statsSeason = responseData;
+          const sections = eventSections();
+          element._statsSectionsKey = JSON.stringify(sections);
+          renderSeason(body, responseData, teamNumber, year, sections);
           reportStatus(element, "fresh", Date.now());
           setCardAutoScroll(
             body,
@@ -261,7 +287,21 @@ export function createStatsCard() {
       const loadKey = `${teamNumber}:${year}:${match13ApiKey}:${match13ProxyUrl}`;
       if (element._statsLoadKey !== loadKey) {
         element._statsLoadKey = loadKey;
+        element._statsSeason = null;
         await loadData();
+        return;
+      }
+
+      // Event standing and scoring change as matches finish, so redraw the card
+      // from the loaded season data when they do (and only then, so a scrolling
+      // card is not disturbed).
+      if (element._statsSeason) {
+        const sections = eventSections();
+        const sectionsKey = JSON.stringify(sections);
+        if (sectionsKey !== element._statsSectionsKey) {
+          element._statsSectionsKey = sectionsKey;
+          renderSeason(body, element._statsSeason, teamNumber, year, sections);
+        }
       }
     },
   };

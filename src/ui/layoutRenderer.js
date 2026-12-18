@@ -1,5 +1,6 @@
 // src/ui/layoutRenderer.js
 import { icon } from "../lib/icons.js";
+import { getCardSettingsDefinition } from "../app/cardSettings.js";
 
 const PORTRAIT_COLS = 2;
 const PORTRAIT_MIN_ROW_PX = 160;
@@ -244,6 +245,22 @@ render(config, container) {
             removeButton.textContent = "×";
             controls.append(dragButton, removeButton);
             element.appendChild(controls);
+        }
+        // A settings button sits between Move and Remove for cards that have settings.
+        const def = this._registry.get(cardId);
+        const hasSettings = !!def && Object.keys(getCardSettingsDefinition(def)).length > 0;
+        let settingsButton = controls.querySelector(":scope > .card-edit-settings");
+        if (hasSettings && !settingsButton) {
+            settingsButton = document.createElement("button");
+            settingsButton.className = "card-edit-settings";
+            settingsButton.type = "button";
+            settingsButton.dataset.cardId = cardId;
+            settingsButton.setAttribute("aria-label", `${def.label} settings`);
+            settingsButton.title = `${def.label} settings`;
+            settingsButton.innerHTML = icon("settings", 14);
+            controls.insertBefore(settingsButton, controls.querySelector(".card-edit-remove"));
+        } else if (!hasSettings && settingsButton) {
+            settingsButton.remove();
         }
         if (!resizeHandle) {
             resizeHandle = document.createElement("span");

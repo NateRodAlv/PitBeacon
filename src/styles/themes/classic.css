@@ -93,7 +93,8 @@ html:not([data-appearance-style]) {
       margin: 0;
     }
 
-    /* Leaderboard: ranks fill a column, then continue to the right. */
+    /* Leaderboard: ranks fill a column, then continue to the right. Each row
+       reads "#rank  team  record" so no header is needed. */
     #card-leaderboard-card .leaderboard-table {
       display: block;
       height: 100cqh;
@@ -104,19 +105,56 @@ html:not([data-appearance-style]) {
     #card-leaderboard-card .leaderboard-table tbody {
       display: grid;
       grid-auto-flow: column;
-      grid-template-rows: repeat(auto-fill, 34px);
-      grid-auto-columns: 210px;
-      column-gap: 18px;
+      grid-template-rows: repeat(auto-fill, 36px);
+      grid-auto-columns: 216px;
+      column-gap: 22px;
       height: 100%;
     }
     #card-leaderboard-card .leaderboard-table tbody tr {
       display: grid;
-      grid-template-columns: 0.7fr 1fr 1.2fr;
+      grid-template-columns: 2.6rem minmax(0, 1fr) auto;
       align-items: center;
-    }
-    #card-leaderboard-card .leaderboard-table tbody td {
-      padding: 6px 4px;
+      column-gap: 10px;
+      padding: 0 8px;
       border-bottom: 1px solid var(--border);
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr:last-child {
+      border-bottom: 1px solid var(--border);
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr td,
+    #card-leaderboard-card .leaderboard-table tbody tr:hover td,
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+      padding: 0;
+      text-align: left;
+      background: transparent !important;
+      border: 0;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      color: var(--text-dim);
+      font-size: 0.8em;
+      font-weight: 500;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child::before {
+      content: "#";
+      opacity: 0.7;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:last-child {
+      font-size: 0.92em;
+      text-align: right;
+    }
+    /* Our team: a soft band with an accent edge, like the match cards. */
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team {
+      background: color-mix(in srgb, var(--accent) 32%, transparent);
+      border-bottom-color: transparent;
+      border-radius: 5px;
+      box-shadow: inset 3px 0 var(--accent-hover);
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+      color: var(--text-primary) !important;
     }
 
     /* Team stats: scroll sideways through the sections. */
@@ -192,13 +230,30 @@ html:not([data-appearance-style]) {
     #card-stats-card .stats-section {
       flex-basis: 160px;
     }
-    #card-leaderboard-card .leaderboard-table tbody {
-      grid-template-rows: repeat(auto-fill, 24px);
-      grid-auto-columns: 170px;
+    #card-leaderboard-card .leaderboard-table thead th {
+      padding: 3px 6px 4px;
+      font-size: 0.6rem;
     }
     #card-leaderboard-card .leaderboard-table tbody td {
-      padding: 2px 4px;
-      font-size: 0.76rem;
+      padding: 3px 6px;
+      font-size: 0.78rem;
+    }
+  }
+
+  /* Wide and short: smaller rows so more of the field fits. */
+  @container pb-card (max-height: 230px) and (min-aspect-ratio: 4/3) and (min-width: 380px) {
+    #card-leaderboard-card .leaderboard-table tbody {
+      grid-template-rows: repeat(auto-fill, 26px);
+      grid-auto-columns: 178px;
+      column-gap: 16px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+      column-gap: 6px;
+      padding: 0 6px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr td {
+      font-size: 0.78rem;
     }
   }
 

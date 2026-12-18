@@ -19,6 +19,7 @@ function applySiteStyle(style, persist = true) {
     document.documentElement.dataset.appearanceStyle = style;
   }
   activeSiteStyle = style;
+  window.dispatchEvent(new CustomEvent("pitbeacon:site-style", { detail: style }));
   return activeSiteStyle;
 }
 

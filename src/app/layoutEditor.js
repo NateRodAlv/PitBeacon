@@ -208,6 +208,45 @@ function setupHorizontalWheel(scroller) {
   );
 }
 
+// Opens the settings window for one card. Used by the card rail in the editor
+// bar and by the settings button on each card in the grid.
+function openCardSettings(cardId, opener, modal) {
+  const card = registry.get(cardId);
+  if (!card) return;
+
+  const settings = getCardSettingsDefinition(card);
+  if (!Object.keys(settings).length) return;
+  const content = document.createElement("div");
+  content.className = "le-card-settings-content";
+
+  const hint = document.createElement("p");
+  hint.className = "le-card-settings-hint";
+  hint.textContent = "Changes are saved automatically and apply immediately.";
+  content.appendChild(hint);
+
+  const values = getCardSettingValues(card);
+  renderCardSettingsControls(content, card, values, (nextValues) => {
+    card.settingsValues = nextValues;
+    if (card.developer && config.developerCards[card.id]) {
+      config.developerCards[card.id].settingsValues = nextValues;
+      localStorage.setItem(
+        "developerCards",
+        JSON.stringify(config.developerCards),
+      );
+    }
+    renderer.updateCards(stateManager.getState());
+  });
+  openFloatingModal({
+    parent: modal,
+    id: `layout-card-settings:${card.id}`,
+    title: `${card.label} settings`,
+    content,
+    opener: opener?.isConnected ? opener : null,
+    width: 460,
+    height: 380,
+  });
+}
+
 export function renderLayoutEditor(modal) {
   const cols = config.gridCols || 3;
   const rows = config.gridRows || 3;
@@ -331,40 +370,7 @@ export function renderLayoutEditor(modal) {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const card = registry.get(button.dataset.cardId);
-      if (!card) return;
-
-      const settings = getCardSettingsDefinition(card);
-      if (!Object.keys(settings).length) return;
-      const content = document.createElement("div");
-      content.className = "le-card-settings-content";
-
-      const hint = document.createElement("p");
-      hint.className = "le-card-settings-hint";
-      hint.textContent = "Changes are saved automatically and apply immediately.";
-      content.appendChild(hint);
-
-      const values = getCardSettingValues(card);
-      renderCardSettingsControls(content, card, values, (nextValues) => {
-        card.settingsValues = nextValues;
-        if (card.developer && config.developerCards[card.id]) {
-          config.developerCards[card.id].settingsValues = nextValues;
-          localStorage.setItem(
-            "developerCards",
-            JSON.stringify(config.developerCards),
-          );
-        }
-        renderer.updateCards(stateManager.getState());
-      });
-      openFloatingModal({
-        parent: modal,
-        id: `layout-card-settings:${card.id}`,
-        title: `${card.label} settings`,
-        content,
-        opener: button,
-        width: 460,
-        height: 380,
-      });
+      openCardSettings(button.dataset.cardId, button, modal);
     });
   });
 
@@ -399,6 +405,7 @@ export function renderLayoutEditor(modal) {
   });
 
   setupCardRemove(grid);
+  setupCardSettings(grid);
   setupCardDrag(grid);
   setupCardResize(grid);
 
@@ -525,6 +532,7 @@ export function closeLayoutEditor() {
 const dragGrids = new WeakSet();
 const resizeGrids = new WeakSet();
 const removeGrids = new WeakSet();
+const settingsGrids = new WeakSet();
 
 export function setupCardDrag(grid) {
   if (!grid || dragGrids.has(grid)) return;
@@ -535,7 +543,7 @@ export function setupCardDrag(grid) {
     if (!layoutEditorState.modal) return;
     const item = e.target.closest(".card-container");
     if (!item) return;
-    if (e.target.closest(".card-edit-remove, .card-edit-resize-handle")) return;
+    if (e.target.closest(".card-edit-remove, .card-edit-settings, .card-edit-resize-handle")) return;
     const dragHandle = e.target.closest(".card-edit-drag");
     if (
       !dragHandle &&
@@ -1098,6 +1106,20 @@ function setupCardRemove(grid) {
     saveActiveProfileLayout();
     renderLayout();
     refreshLayoutEditor(layoutEditorState.modal);
+  });
+}
+
+function setupCardSettings(grid) {
+  if (!grid || settingsGrids.has(grid)) return;
+  settingsGrids.add(grid);
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest(".card-edit-settings");
+    if (!button || !layoutEditorState.modal) return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Cards rebuild their contents as they update, which can replace this
+    // button, so the window is not tied to it for returning focus.
+    openCardSettings(button.dataset.cardId, null, layoutEditorState.modal);
   });
 }
 

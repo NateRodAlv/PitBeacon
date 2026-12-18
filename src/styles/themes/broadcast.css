@@ -13,12 +13,18 @@ html[data-appearance-style="broadcast"] {
   --glass-blur: blur(18px) saturate(150%);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 22%);
 
+  /* The three glows behind the glass. People can change them in the appearance
+     editor, which sets these properties on <html>. */
+  --broadcast-glow-1: var(--accent-hover);
+  --broadcast-glow-2: rgb(30, 140, 170);
+  --broadcast-glow-3: rgb(150, 60, 150);
+
   /* The glass needs some colour behind it to be visible. */
   body {
     background:
-      radial-gradient(60vmax 50vmax at 8% 12%, color-mix(in srgb, var(--accent-hover) 75%, transparent), transparent 70%),
-      radial-gradient(55vmax 45vmax at 95% 30%, rgb(30 140 170 / 32%), transparent 70%),
-      radial-gradient(60vmax 45vmax at 55% 108%, rgb(150 60 150 / 30%), transparent 70%),
+      radial-gradient(60vmax 50vmax at 8% 12%, color-mix(in srgb, var(--broadcast-glow-1) 75%, transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 95% 30%, color-mix(in srgb, var(--broadcast-glow-2) 32%, transparent), transparent 70%),
+      radial-gradient(60vmax 45vmax at 55% 108%, color-mix(in srgb, var(--broadcast-glow-3) 30%, transparent), transparent 70%),
       var(--bg-base);
     background-attachment: fixed;
     min-height: 100vh;
@@ -297,7 +303,7 @@ html[data-appearance-style="broadcast"] {
     .match-list > :only-child {
       width: 100cqw;
     }
-    .match-list > :not(:first-child) :is(.alliance-name, .upcoming-basicinfo p:nth-of-type(2)) {
+    .match-list > :not(:first-child) :is(.alliance-name, .upcoming-basicinfo .match-time) {
       display: none;
     }
     .match-list > :not(:first-child) .match-title {
@@ -315,7 +321,8 @@ html[data-appearance-style="broadcast"] {
       font-size: 0.75rem;
     }
 
-    /* Leaderboard: a wall of tiles. */
+    /* Leaderboard: a wall of tiles. Rank sits in a badge, the team number leads
+       and the record sits underneath. */
     #card-leaderboard-card .leaderboard-table {
       display: block;
       height: 100cqh;
@@ -326,33 +333,64 @@ html[data-appearance-style="broadcast"] {
     #card-leaderboard-card .leaderboard-table tbody {
       display: grid;
       grid-auto-flow: column;
-      grid-template-rows: repeat(auto-fill, 52px);
-      grid-auto-columns: 132px;
+      grid-template-rows: repeat(auto-fill, 56px);
+      grid-auto-columns: 148px;
       gap: 8px;
       height: 100%;
     }
     #card-leaderboard-card .leaderboard-table tbody tr {
       display: grid;
       grid-template-columns: auto 1fr;
-      column-gap: 8px;
-      align-items: baseline;
-      padding: 8px 12px;
+      grid-template-areas:
+        "rank team"
+        "rank record";
+      column-gap: 10px;
+      row-gap: 1px;
+      align-items: center;
+      padding: 6px 12px 6px 8px;
       background: var(--glass-tile);
       border: 1px solid var(--glass-edge);
       border-radius: 14px;
     }
     #card-leaderboard-card .leaderboard-table tbody tr.my-team {
-      background: color-mix(in srgb, var(--accent-hover) 70%, transparent);
+      background: color-mix(in srgb, var(--accent-hover) 62%, transparent);
+      border-color: color-mix(in srgb, var(--accent-hover) 80%, var(--text-primary));
     }
-    #card-leaderboard-card .leaderboard-table tbody td {
+    #card-leaderboard-card .leaderboard-table tbody tr td,
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
       padding: 0;
       text-align: left;
       background: transparent !important;
       border-radius: 0;
     }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      grid-area: rank;
+      display: grid;
+      place-items: center;
+      min-width: 2.2em;
+      height: 2.2em;
+      padding: 0 6px;
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td:first-child {
+      background: color-mix(in srgb, var(--text-primary) 22%, transparent) !important;
+      border-radius: 999px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
+      grid-area: team;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
     #card-leaderboard-card .leaderboard-table tbody td:last-child {
-      grid-column: 1 / -1;
-      font-size: 0.75rem;
+      grid-area: record;
+      font-size: 0.74rem;
+      line-height: 1.15;
     }
 
     /* Team stats: headline pinned on the left, panels slide past. */
@@ -440,19 +478,32 @@ html[data-appearance-style="broadcast"] {
       grid-template-columns: minmax(0, 1fr);
       gap: 3px;
     }
+    /* One pill per alliance, with its teams side by side inside it. */
     .match-list .alliance-group {
+      flex-direction: row;
+      align-items: center;
       padding: 2px 4px;
       border-radius: 999px;
     }
-    #card-leaderboard-card .leaderboard-table tbody {
-      grid-template-rows: repeat(auto-fill, 38px);
-      grid-auto-columns: 116px;
-      gap: 5px;
+    .match-list .alliance-row {
+      flex: 2;
+      flex-flow: row nowrap;
+      gap: 2px;
     }
-    #card-leaderboard-card .leaderboard-table tbody tr {
-      padding: 3px 8px;
-      border-radius: 10px;
-      font-size: 0.74rem;
+    .match-list .alliance-group > p {
+      flex: 1;
+    }
+    /* Narrow or short but not wide: a tighter list of pills. */
+    #card-leaderboard-card .leaderboard-table {
+      border-spacing: 0 3px;
+    }
+    #card-leaderboard-card .leaderboard-table thead th {
+      padding: 2px 6px 4px;
+      font-size: 0.6rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td {
+      padding: 4px 6px;
+      font-size: 0.78rem;
     }
     #card-stats-card .stats-primary {
       margin: 0;
@@ -475,6 +526,30 @@ html[data-appearance-style="broadcast"] {
   }
 
   @container pb-card (max-height: 230px) and (min-aspect-ratio: 4/3) and (min-width: 380px) {
+    /* Wide and short: one line per tile, so more of the field fits. */
+    #card-leaderboard-card .leaderboard-table tbody {
+      grid-template-rows: repeat(auto-fill, 30px);
+      grid-auto-columns: 158px;
+      gap: 5px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "rank team record";
+      column-gap: 8px;
+      padding: 2px 10px 2px 4px;
+      border-radius: 999px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      min-width: 1.9em;
+      height: 1.9em;
+      font-size: 0.72rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
+      font-size: 0.82rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:last-child {
+      font-size: 0.7rem;
+    }
     .match-list {
       flex-direction: row;
       height: 100cqh;

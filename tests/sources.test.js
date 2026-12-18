@@ -62,6 +62,32 @@ describe("DataSourceManager", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("loads event predictions and keeps working when they are unavailable", async () => {
+    route([
+      ["/events/2027", () => json([event])],
+      ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
+      ["/rankings", () => json({ rankings: [] })],
+      [
+        "/predictions",
+        () => json({ match_predictions: { qual: { "2027mitry_qm1": { red: { score: 70 }, blue: { score: 55 }, winning_alliance: "red", prob: 0.8 } } } }),
+      ],
+    ]);
+    const withPredictions = await sources.fetchAll();
+    expect(withPredictions.predictions["2027mitry_qm1"].winner).toBe("red");
+
+    // A failing predictions request must not mark the rest of the data stale.
+    sources.clearCache();
+    route([
+      ["/events/2027", () => json([event])],
+      ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
+      ["/rankings", () => json({ rankings: [] })],
+      ["/predictions", () => json({}, { status: 500 })],
+    ]);
+    const without = await sources.fetchAll();
+    expect(without.predictions).toBeNull();
+    expect(without.stale).toBe(false);
+  });
+
   it("refreshes on every round instead of serving the first response forever", async () => {
     let matches = [{ key: "m1", predicted_time: 100 }];
     route([

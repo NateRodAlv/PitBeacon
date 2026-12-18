@@ -18,6 +18,7 @@ async function refresh() {
       currentMatches: result.matches,
       currentEventData: result.eventData,
       currentRankings: result.rankings,
+      currentPredictions: result.predictions,
       currentTeamSummaryData: summary,
       dataStatus: { stale: result.stale, lastUpdate: result.fetchedAt, source: "live" },
     });
@@ -29,6 +30,7 @@ async function refresh() {
         matches: result.matches,
         eventData: result.eventData,
         rankings: result.rankings,
+        predictions: result.predictions,
         teamSummary: summary,
       });
     }
@@ -57,6 +59,7 @@ export async function restoreSnapshot() {
     currentMatches: snapshot.matches,
     currentEventData: snapshot.eventData,
     currentRankings: snapshot.rankings,
+    currentPredictions: snapshot.predictions ?? null,
     currentTeamSummaryData: snapshot.teamSummary,
     dataStatus: { stale: true, lastUpdate: snapshot.savedAt, source: "cache" },
   });

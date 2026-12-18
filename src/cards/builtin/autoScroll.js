@@ -1,3 +1,7 @@
+// How long a card rests at the top before scrolling and at the bottom before
+// jumping back to the top.
+export const AUTO_SCROLL_PAUSE_MS = 2000;
+
 export function setCardAutoScroll(target, enabled, speed = 30) {
   const current = target._cardAutoScroll;
   if (!enabled) {
@@ -17,11 +21,14 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
     return;
   }
 
+  // The scroll rests for a moment at the top before it starts, and again at the
+  // bottom before it jumps back to the top.
   const state = {
     frame: 0,
     lastTime: 0,
-    pauseUntil: 0,
-    starting: true,
+    // "top" waits at the start, "scrolling" moves, "bottom" waits at the end.
+    phase: "top",
+    phaseUntil: 0,
     position: 0,
     speed: scrollSpeed,
   };
@@ -33,26 +40,16 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
       return;
     }
 
-    if (state.starting) {
-      state.starting = false;
-      state.pauseUntil = time + 2000;
-      state.lastTime = time;
-    }
+    if (!state.phaseUntil) state.phaseUntil = time + AUTO_SCROLL_PAUSE_MS;
 
-    if (state.pauseUntil && time >= state.pauseUntil) {
-      target.scrollTop = 0;
-      target.scrollLeft = 0;
-      state.position = 0;
-      state.pauseUntil = 0;
-      state.lastTime = time;
-    } else if (!state.pauseUntil && state.lastTime) {
+    if (state.phase === "scrolling") {
       // Themes may lay a card out sideways, so follow whichever way it overflows.
       const maxDown = target.scrollHeight - target.clientHeight;
       const maxRight = target.scrollWidth - target.clientWidth;
       const sideways = maxRight > maxDown;
       const maxScroll = sideways ? maxRight : maxDown;
       const offset = sideways ? "scrollLeft" : "scrollTop";
-      if (maxScroll > 0) {
+      if (maxScroll > 0 && state.lastTime) {
         const elapsed = Math.min(time - state.lastTime, 50);
         // Browsers may round scroll offsets to whole pixels, so track the exact
         // position here. Resync if someone scrolled by hand.
@@ -65,13 +62,23 @@ export function setCardAutoScroll(target, enabled, speed = 30) {
         );
         target[offset] = state.position;
         if (state.position >= maxScroll - 1) {
-          state.pauseUntil = time + 2000;
+          state.phase = "bottom";
+          state.phaseUntil = time + AUTO_SCROLL_PAUSE_MS;
         }
       }
-      state.lastTime = time;
-    } else {
-      state.lastTime = time;
+    } else if (time >= state.phaseUntil) {
+      if (state.phase === "bottom") {
+        // Back to the top, then wait there before scrolling again.
+        target.scrollTop = 0;
+        target.scrollLeft = 0;
+        state.position = 0;
+        state.phase = "top";
+        state.phaseUntil = time + AUTO_SCROLL_PAUSE_MS;
+      } else {
+        state.phase = "scrolling";
+      }
     }
+    state.lastTime = time;
 
     state.frame = requestAnimationFrame(step);
   };

@@ -1700,8 +1700,12 @@ input[type="checkbox"].flag-toggle:checked::after {
   font-family: "Rubik Variable", "Rubik", sans-serif;
 }
 .stats-accent {
-  color: var(--accent);
-  filter: brightness(1.4);
+  /* The accent alone is too dark on dark backgrounds to read as a number. */
+  color: color-mix(in srgb, var(--accent-hover) 55%, var(--text-primary));
+}
+.stats-primary .stats-label {
+  font-size: 0.72rem;
+  line-height: 1.25;
 }
 
 .stats-footer {
@@ -4780,6 +4784,13 @@ html.rotate-ccw body {
 .card-edit-controls button:hover,
 .card-edit-controls button:focus-visible {
   background: var(--accent);
+}
+.card-edit-controls .card-edit-settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  padding: 0;
 }
 .card-edit-controls .card-edit-remove {
   width: 28px;

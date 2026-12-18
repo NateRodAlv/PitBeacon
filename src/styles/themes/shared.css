@@ -35,13 +35,41 @@ html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
   color: var(--status-bad);
 }
 
+/* Predicted outcome for a match, coloured by how it looks for our team. */
+.upcoming-basicinfo p.match-prediction {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.match-prediction-score {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.upcoming-basicinfo p.match-prediction-win {
+  color: var(--status-ok);
+}
+.upcoming-basicinfo p.match-prediction-loss {
+  color: var(--status-bad);
+}
+.upcoming-basicinfo p.match-prediction-toss-up {
+  color: var(--status-warn);
+}
+.upcoming-basicinfo p.match-prediction-none {
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
 /* Compressed layout shared by every style: drop the extras, tighten the rest. */
 @container pb-card (max-height: 230px) or (max-width: 300px) {
   html .match-list {
     gap: 5px;
     padding: 0;
   }
-  html .upcoming-basicinfo p:nth-of-type(2),
+  html .upcoming-basicinfo .match-time,
   html .alliance-name,
   html .stats-year,
   html .stats-footer {
@@ -149,6 +177,9 @@ html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
   html #container .match-list .upcoming-basicinfo {
     flex: none;
     flex-wrap: nowrap;
+  }
+  html #container .match-list .upcoming-basicinfo p.match-prediction-none {
+    display: none;
   }
   html #container .match-list .upcoming-basicinfo p {
     font-size: 0.72rem;

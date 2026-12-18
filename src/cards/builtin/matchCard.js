@@ -2,6 +2,15 @@
 import { emptyInfoFor, renderEmptyState } from '../../ui/emptyState.js';
 import { setCardAutoScroll } from './autoScroll.js';
 import { icon } from '../../lib/icons.js';
+import { allianceOf } from '../../core/nextMatch.js';
+import { describePrediction } from '../../core/predictions.js';
+
+const DEFAULT_SETTINGS = {
+    autoScroll: false,
+    autoScrollSpeed: 30,
+    showMatchTime: true,
+    showPredictions: false,
+};
 
 export function createMatchCard() {
     return {
@@ -24,6 +33,16 @@ export function createMatchCard() {
                 max: 120,
                 step: 1,
             },
+            showMatchTime: {
+                type: 'checkbox',
+                label: 'Show match time',
+                default: true,
+            },
+            showPredictions: {
+                type: 'checkbox',
+                label: 'Show predicted match outcome',
+                default: false,
+            },
         },
         render: (element, state, sdk) => {
 
@@ -42,6 +61,8 @@ export function createMatchCard() {
                     // and only reruns render for reasons that matter to this card.
                     (latestState, sdkInstance) => ({
                         matches: latestState.currentMatches,
+                        predictions: latestState.currentPredictions,
+                        settings: cardSettingsFor(sdkInstance),
                         empty: emptyInfoFor('matches', latestState).reason,
                         teamNumber: sdkInstance.getConfig('teamNumber'),
                         // Rounding to the second (already the tick rate) keeps the
@@ -62,17 +83,23 @@ function renderMatchCardContent(element, state, sdk) {
     editControls?.remove();
     try {
         renderMatchCardBody(element, state, sdk);
-        const settings = sdk.getCardSettings?.('match-card', {
-            autoScroll: false,
-            autoScrollSpeed: 30,
-        });
+        const settings = cardSettingsFor(sdk);
         setCardAutoScroll(element, settings?.autoScroll, settings?.autoScrollSpeed);
     } finally {
         if (editControls) element.appendChild(editControls);
     }
 }
 
+function cardSettingsFor(sdk) {
+    return sdk.getCardSettings?.('match-card', DEFAULT_SETTINGS) ?? { ...DEFAULT_SETTINGS };
+}
+
 function renderMatchCardBody(element, state, sdk) {
+    const options = {
+        showMatchTime: cardSettingsFor(sdk).showMatchTime !== false,
+        showPredictions: cardSettingsFor(sdk).showPredictions === true,
+        predictions: state.currentPredictions || null,
+    };
     const matches = state.currentMatches || [];
     const teamNumber = sdk.getConfig('teamNumber');
     const currentTime = Math.floor(state.fullDate?.getTime() / 1000 || Date.now() / 1000);
@@ -124,8 +151,9 @@ function renderMatchCardBody(element, state, sdk) {
                         <div class="upcoming-basicinfo">
                             <h1 class="match-title">${icon("clock", 22)} Match Starting Soon!</h1>
                             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-                            <p>Est: ${new Date(matchStartTime * 1000).toLocaleTimeString()}</p>
+                            ${renderMatchTime(matchStartTime, options)}
                             <p class="${countdownClass}">Time Until: ${minutes}m ${seconds}s</p>
+                            ${renderPrediction(match, teamNumber, options)}
                         </div>
                         <div class="upcoming-teams">
                             ${renderTeamAlliances(match, teamNumber)}
@@ -135,7 +163,7 @@ function renderMatchCardBody(element, state, sdk) {
                     
                     for (let j = i + 1; j < teamMatches.length; j++) {
                         const upcoming = teamMatches[j];
-                        container.appendChild(createUpcomingCard(upcoming, currentTime, teamNumber));
+                        container.appendChild(createUpcomingCard(upcoming, currentTime, teamNumber, options));
                     }
                     break;
                 }
@@ -147,12 +175,39 @@ function renderMatchCardBody(element, state, sdk) {
                     renderEmptyState(container, 'noUpcoming', state);
                 } else {
                     futureMatches.forEach(match => {
-                        container.appendChild(createUpcomingCard(match, currentTime, teamNumber));
+                        container.appendChild(createUpcomingCard(match, currentTime, teamNumber, options));
                     });
                 }
             }
 
             element.appendChild(container);
+}
+
+// Helper: the estimated start time line, when the card is set to show it
+function renderMatchTime(startTime, options) {
+    if (!options.showMatchTime) return '';
+    const time = new Date(startTime * 1000).toLocaleTimeString([], {
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+    return `<p class="match-time">Est: ${time}</p>`;
+}
+
+// Helper: the predicted outcome line, when the card is set to show it
+function renderPrediction(match, teamNumber, options) {
+    if (!options.showPredictions) return '';
+    const alliance = allianceOf(match, teamNumber);
+    const prediction = describePrediction(options.predictions?.[match.key], alliance);
+    if (!prediction) {
+        return '<p class="match-prediction match-prediction-none">Prediction unavailable</p>';
+    }
+    const labels = { win: 'Predicted win', loss: 'Predicted loss', 'toss-up': 'Toss-up' };
+    const chance = prediction.chance === null ? '' : ` (${prediction.chance}%)`;
+    const score = prediction.ours === null || prediction.theirs === null
+        ? ''
+        : `<span class="match-prediction-score">${prediction.ours}–${prediction.theirs}</span>`;
+    return `<p class="match-prediction match-prediction-${prediction.outcome}">` +
+        `<span class="match-prediction-label">${labels[prediction.outcome]}${chance}</span>${score}</p>`;
 }
 
 // Helper: Render team alliances with user team highlighted
@@ -199,7 +254,7 @@ function renderTeamAlliances(match, teamNumber) {
 }
 
 // Helper: Create an upcoming match card
-function createUpcomingCard(match, currentTime, teamNumber) {
+function createUpcomingCard(match, currentTime, teamNumber, options) {
     const card = document.createElement('div');
     card.className = 'upcomingmatch-card';
     
@@ -211,8 +266,9 @@ function createUpcomingCard(match, currentTime, teamNumber) {
         <div class="upcoming-basicinfo">
             <h1 class="match-title">Upcoming Match</h1>
             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-            <p>Est: ${new Date(match.predicted_time * 1000).toLocaleTimeString()}</p>
+            ${renderMatchTime(match.predicted_time, options)}
             <p class="countdown-warning">Time Until: ${minutes}m ${seconds}s</p>
+            ${renderPrediction(match, teamNumber, options)}
         </div>
         <div class="upcoming-teams">
             ${renderTeamAlliances(match, teamNumber)}
