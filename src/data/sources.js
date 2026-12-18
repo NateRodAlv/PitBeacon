@@ -1,3 +1,4 @@
+import { flattenPredictions } from "../core/predictions.js";
 import { hasRealTbaKey, seasonFor } from "./tba.js";
 
 const TBA_API = "https://www.thebluealliance.com/api/v3";
@@ -94,8 +95,9 @@ export class DataSourceManager {
    * GET a TBA path. Revalidates with the stored ETag, and on any failure falls
    * back to the last good copy so cards keep showing data on a flaky connection.
    * Returns null when there is nothing to show (no key, 404, or never fetched).
+   * An optional request never marks the round as stale when it fails.
    */
-  async _tba(path) {
+  async _tba(path, { optional = false } = {}) {
     if (!this._hasRealApiKey()) return null;
     const url = `${TBA_API}${path}`;
     const entry = this._store.get(url);
@@ -120,7 +122,7 @@ export class DataSourceManager {
       return data;
     } catch (error) {
       console.warn(`TBA request failed (${path}):`, error);
-      this._round.failed = true;
+      if (!optional) this._round.failed = true;
       return entry ? entry.data : null;
     }
   }
@@ -145,18 +147,23 @@ export class DataSourceManager {
     let matches = null;
     let eventData = null;
     let rankings = null;
+    let predictions = null;
     if (event) {
       const team = this._config.teamNumber;
       matches = await this._tba(`/team/frc${team}/event/${event.key}/matches/simple`);
       if (matches) eventData = event;
       const rankingsResult = await this._tba(`/event/${event.key}/rankings`);
       rankings = rankingsResult?.rankings ?? null;
+      // Predictions only exist for some events, so a missing or failed one is fine.
+      const predictionsResult = await this._tba(`/event/${event.key}/predictions`, { optional: true });
+      predictions = predictionsResult ? flattenPredictions(predictionsResult) : null;
     }
 
     return {
       matches,
       eventData,
       rankings,
+      predictions,
       stale: this._round.failed,
       fetchedAt: this.lastSuccessAt,
     };

@@ -31,10 +31,40 @@ export function saveCurrentAsProfile(name) {
   displayMessage(`Profile "${name}" saved!`, "message");
 }
 
+export function deleteLayoutProfile(name) {
+  if (!name || name === "Default" || !config.layoutProfiles?.[name]) return false;
+
+  delete config.layoutProfiles[name];
+  localStorage.setItem("layoutProfiles", JSON.stringify(config.layoutProfiles));
+
+  if ((config.activeProfileName || "Default") === name) {
+    switchToProfile("Default");
+  } else {
+    refreshProfileUI();
+  }
+
+  restartAutoSwap();
+  displayMessage(`Profile "${name}" deleted.`, "message");
+  return true;
+}
+
+export function saveActiveProfileLayout() {
+  const name = config.activeProfileName || "Default";
+  const snapshot = captureCurrentLayoutSnapshot();
+  config.layoutProfiles[name] = snapshot;
+  localStorage.setItem("layoutProfiles", JSON.stringify(config.layoutProfiles));
+  localStorage.setItem("activeProfileName", name);
+  localStorage.setItem("gridCols", String(config.gridCols));
+  localStorage.setItem("gridRows", String(config.gridRows));
+  localStorage.setItem("layout", JSON.stringify(config.layout));
+  localStorage.setItem("hiddenCards", JSON.stringify(config.hiddenSections || []));
+  return snapshot;
+}
+
 export function switchToProfile(name) {
   let profile;
   if (name === "Default") {
-    profile = {
+    profile = config.layoutProfiles.Default || {
       gridCols: 3,
       gridRows: 3,
       layout: structuredClone(DEFAULT_LAYOUT),

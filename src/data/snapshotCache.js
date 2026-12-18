@@ -6,13 +6,14 @@ import { idb } from "../core/idb.js";
 const KEY = "latest";
 const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
-export async function saveSnapshot({ teamNumber, matches, eventData, rankings, teamSummary }) {
+export async function saveSnapshot({ teamNumber, matches, eventData, rankings, predictions, teamSummary }) {
   try {
     await idb.set("snapshots", KEY, {
       teamNumber: String(teamNumber),
       matches,
       eventData,
       rankings,
+      predictions,
       teamSummary,
       savedAt: Date.now(),
     });

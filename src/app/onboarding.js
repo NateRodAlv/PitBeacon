@@ -4,6 +4,7 @@
 import { config } from "./context.js";
 import { applyBasicSettings } from "./settings.js";
 import { saveCustomColors } from "./customColors.js";
+import { applySiteStyle, getSiteStyle } from "./siteStyles.js";
 import { hasRealTbaKey } from "../data/tba.js";
 import { readModelFiles, saveRobotModel, MODEL_EXTENSIONS } from "../data/robotModel.js";
 import { getNow, parseTestDate } from "../core/clock.js";
@@ -15,6 +16,12 @@ const WIZARD_KEY = "setupWizardDone"; // "true" (finished) or "skipped"
 const WELCOME_KEY = "welcomeDismissed2027";
 const TBA_API_BASE = "https://www.thebluealliance.com/api/v3";
 const TBA_STATUS_URL = `${TBA_API_BASE}/status`;
+
+const SITE_STYLE_CHOICES = [
+  { value: "classic", name: "Classic", text: "Clean and balanced" },
+  { value: "competition", name: "Competition", text: "Sports scoreboard with bold type" },
+  { value: "broadcast", name: "Broadcast", text: "Minimal frosted glass" },
+];
 
 const ACCENT_VARS = ["--accent", "--accent-hover", "--border-accent"];
 const ACCENTS = [
@@ -112,6 +119,9 @@ const WHATS_NEW = [
   ["Next-match banner", "A slim strip with your next match, the countdown and your alliance color. It turns urgent near the alert time."],
   ["Card status dots", "A dot in each card's corner shows data freshness. Hover it for the last update time."],
   ["New 3D viewer", "A new 3D Robot Viewer card to import and view your robot model, pin repair notes to parts, and see the robot in different poses. Export your model from CAD as a .glb, .gltf or .urdf file (with its mesh files) and load it in the card. .urdf files have mate connectors imported with them."],
+  ["New themes", "Three website themes: Classic, Competition (scoreboard) and Broadcast (frosted glass). Cards rearrange themselves to fit their shape in each. Pick one in the setup wizard or Settings > Appearance."],
+  ["Updated layout editor", "Drag cards from the palette, resize them on the grid, and preview the result as you edit."],
+  ["Smarter scrolling", "Scroll auto-scrolling cards by hand and they pause, then pick up again. The match card can also keep your next match pinned while the rest scrolls."],
   ["Helpful empty cards", "Cards with no data now say why and what to do next."],
 ];
 
@@ -160,7 +170,9 @@ export function openSetupWizard() {
     modelFiles: null,
     modelName: "",
     accent: 0,
+    siteStyle: getSiteStyle(),
   };
+  const originalSiteStyle = getSiteStyle();
   const original = Object.fromEntries(ACCENT_VARS.map((name) => [name, document.documentElement.style.getPropertyValue(name)]));
   let step = 0;
 
@@ -171,6 +183,7 @@ export function openSetupWizard() {
     maybeShowWelcome();
   };
   const skip = () => {
+    if (getSiteStyle() !== originalSiteStyle) applySiteStyle(originalSiteStyle, false);
     ACCENT_VARS.forEach((name) => {
       if (original[name]) document.documentElement.style.setProperty(name, original[name]);
       else document.documentElement.style.removeProperty(name);
@@ -179,8 +192,8 @@ export function openSetupWizard() {
   };
   const { dialog, close } = openDialog({ labelId: "wizardTitle", className: "setup-wizard", onDismiss: skip });
 
-  const STEPS = [stepTeam, stepModel, stepTestMode, stepLook];
-  const TITLES = ["Your team", "Robot model", "Test mode", "Look & feel"];
+  const STEPS = [stepTeam, stepModel, stepTestMode, stepTheme, stepLook];
+  const TITLES = ["Your team", "Robot model", "Test mode", "Theme", "Look & feel"];
 
   async function apply() {
     const team = draft.team.trim();
@@ -201,6 +214,11 @@ export function openSetupWizard() {
       }
     }
     saveCustomColors();
+    try {
+      applySiteStyle(draft.siteStyle);
+    } catch (error) {
+      console.warn("Could not save the theme from setup:", error);
+    }
     finish("true");
   }
 
@@ -519,6 +537,35 @@ export function openSetupWizard() {
       field("Attended event", eventsSelect),
       field("Event day", daySelect),
       result,
+    );
+  }
+
+  function stepTheme() {
+    const group = h("div", { class: "wizard-themes", role: "radiogroup", "aria-label": "Theme" });
+    const select = (value) => {
+      draft.siteStyle = value;
+      // Preview it right away; it is only saved when setup is finished.
+      applySiteStyle(value, false);
+      group.querySelectorAll("button").forEach((button) => button.setAttribute("aria-checked", String(button.dataset.siteStyle === value)));
+    };
+    SITE_STYLE_CHOICES.forEach(({ value, name, text }) => {
+      const button = h(
+        "button",
+        { type: "button", role: "radio", class: "site-style-option", "data-site-style": value, "aria-checked": String(value === draft.siteStyle) },
+        h("span", { class: `site-style-preview site-style-preview-${value}`, "aria-hidden": "true" },
+          h("span", { class: "site-style-preview-header" }),
+          h("span", { class: "site-style-preview-card" }, h("i"), h("i"), h("i"))),
+        h("strong", { text: name }),
+        h("span", { class: "site-style-description", text }),
+      );
+      button.addEventListener("click", () => select(value));
+      group.appendChild(button);
+    });
+    return h(
+      "div",
+      { class: "wizard-body" },
+      h("p", { class: "wizard-lead", text: "Choose how PitBeacon looks. Cards rearrange to suit their size in every theme. You can change it later in Settings > Appearance." }),
+      group,
     );
   }
 

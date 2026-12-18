@@ -1,0 +1,426 @@
+/* Fit: loaded after every style. It keeps card text inside its card at any
+   size, fills the empty space that wide and short layouts leave behind, and
+   holds the layouts for the next-match pin and for hand scrolling. Everything
+   here works the same in Classic, Competition and Broadcast, so a style only
+   has to provide its colours and shapes. */
+
+/* ── Text stays inside its card ─────────────────────────────────────────── */
+
+html #container :is(.match-card, .upcomingmatch-card) {
+  min-width: 0;
+}
+html #container .upcoming-basicinfo {
+  min-width: 0;
+}
+html #container .upcoming-basicinfo p {
+  overflow-wrap: anywhere;
+}
+/* "Time Until:" may wrap to its own line, but the time itself never splits. */
+.countdown-value {
+  white-space: nowrap;
+}
+html #container .upcoming-basicinfo p.match-prediction {
+  min-width: 0;
+}
+html #container .alliance-group p {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html #container .leaderboard-table :is(td, th) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html #container #card-stats-card .stats-team-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+html #container #card-stats-card .stats-team-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html #container #card-stats-card .stats-row {
+  min-width: 0;
+  gap: 8px;
+}
+/* A label wraps onto a second line instead of being cut off. */
+html #container #card-stats-card .stats-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+html #container #card-stats-card .stats-value {
+  flex: none;
+  max-width: 100%;
+  white-space: nowrap;
+}
+html #container #card-stats-card .stats-section-title {
+  overflow-wrap: anywhere;
+}
+html #container #card-stats-card :is(.stats-message, .stats-error) {
+  overflow-wrap: anywhere;
+}
+html #container .pit-notes :is(.pit-input, .pit-title, .checkin-text, .part-card-top) {
+  min-width: 0;
+}
+html #container .pit-notes :is(.checkin-text, .pit-card-fields) {
+  overflow-wrap: anywhere;
+}
+html #container .pit-notes-tab {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html #container .pit-card,
+html #container .checkin-row,
+html #container .part-card {
+  min-width: 0;
+}
+
+/* ── Parts that scroll ──────────────────────────────────────────────────────
+   The card itself is clipped, so the part inside it that holds the content is
+   what scrolls, by hand or by auto-scroll. */
+
+html #container .match-list {
+  height: 100cqh;
+  scroll-behavior: auto;
+}
+html #container #card-leaderboard-card .leaderboard-wrap {
+  height: 100cqh;
+  overflow: auto;
+}
+html #container #card-leaderboard-card .leaderboard-table thead th {
+  top: 0;
+}
+
+/* Wide layouts read sideways: the leaderboard fills the strip it scrolls in,
+   so a scrollbar never squeezes it into a second, vertical scroll. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html #container #card-leaderboard-card .leaderboard-wrap {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  html #container #card-leaderboard-card .leaderboard-table {
+    height: 100%;
+  }
+}
+
+/* ── Next match pinned while the rest scrolls ───────────────────────────── */
+
+html #container .match-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100cqh;
+  min-height: 0;
+}
+html #container .match-stage > .match-pinned {
+  flex: none;
+  min-width: 0;
+}
+html #container .match-stage > .match-pinned > * {
+  height: 100%;
+  margin: 0;
+}
+html #container .match-stage > .match-list {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+html #container .match-stage > .match-list > :is(.match-card, .upcomingmatch-card) {
+  flex: none;
+  width: auto;
+}
+
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html #container .match-stage {
+    flex-direction: row;
+    align-items: stretch;
+  }
+  html #container .match-stage > .match-pinned {
+    flex: 0 0 min(300px, 42cqw);
+  }
+  html #container .match-stage > .match-list {
+    flex: 1 1 0;
+    flex-direction: row;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  html #container .match-stage > .match-list > :is(.match-card, .upcomingmatch-card) {
+    flex: 0 0 min(280px, 78cqw);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+}
+
+/* The pinned match is a slightly more compact card, the same in every style. */
+html #container .match-compact {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 12px;
+  overflow: hidden;
+}
+html #container .match-compact .match-title {
+  margin: 0;
+  font-size: 0.92rem;
+}
+html #container .match-compact .match-title .pb-icon {
+  display: none;
+}
+html #container .match-compact .upcoming-basicinfo {
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 10px;
+}
+html #container .match-compact .upcoming-basicinfo .match-title {
+  flex-basis: 100%;
+  text-align: center;
+}
+html #container .match-compact .upcoming-basicinfo p {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+html #container .match-compact .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+  font-size: 0.95rem;
+}
+html #container .match-compact .upcoming-teams {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+}
+html #container .match-compact .alliance-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+html #container .match-compact .alliance-group {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 3px;
+  padding: 2px;
+}
+html #container .match-compact .alliance-name {
+  display: none;
+}
+html #container .match-compact .alliance-row {
+  display: flex;
+  flex: 2;
+  flex-flow: row nowrap;
+  gap: 3px;
+}
+html #container .match-compact .alliance-group p {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 1px 3px;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-align: center;
+  transform: none;
+}
+
+/* ── Compact alliances never lose which alliance they are ───────────────── *
+   Their labels are hidden when there is no room, so a coloured edge says it. */
+
+@container pb-card (max-height: 230px) or (max-width: 300px) {
+  html #container .alliance-name {
+    display: none;
+  }
+  html #container .match-list .alliance-red,
+  html #container .match-compact .alliance-red {
+    border-left: 3px solid var(--alliance-red);
+  }
+  html #container .match-list .alliance-blue,
+  html #container .match-compact .alliance-blue {
+    border-left: 3px solid var(--alliance-blue);
+  }
+  html #container .match-list .alliance-group {
+    min-width: 0;
+  }
+}
+html #container .match-compact .alliance-red {
+  border-left: 3px solid var(--alliance-red);
+}
+html #container .match-compact .alliance-blue {
+  border-left: 3px solid var(--alliance-blue);
+}
+
+/* ── Calmer motion ──────────────────────────────────────────────────────── */
+
+/* The last half minute pulses gently instead of flashing. */
+.countdown-urgent {
+  animation: pb-pulse 1.6s ease-in-out infinite;
+}
+@keyframes pb-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdown-urgent {
+    animation: none;
+  }
+}
+
+/* ── Wide cards use the height they have ────────────────────────────────────
+   A card that is wider than tall lays its content out in columns. Without
+   this, a few short rows sit at the top of a tall column and the rest stays
+   empty, so the columns stretch and their text grows with the card's height. */
+
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) and (min-height: 131px) {
+  /* Team stats in Classic and Broadcast. */
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-body {
+    align-items: stretch;
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: stretch;
+    overflow: hidden;
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-section-title {
+    flex: none;
+    font-size: clamp(0.62rem, 4.2cqh, 0.85rem);
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-section > .stats-row {
+    flex: 1 1 0;
+    min-height: 1.5em;
+    font-size: clamp(0.82rem, min(6.4cqh, 2.3cqw), 1.4rem);
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-hero {
+    overflow: hidden;
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-hero .stats-primary {
+    flex: 1;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-hero .stats-primary .stats-label {
+    font-size: clamp(0.7rem, 4.6cqh, 1rem);
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-hero .stats-primary-value {
+    font-size: clamp(2rem, 24cqh, 4.6rem);
+  }
+  html:not([data-appearance-style="competition"]) #container #card-stats-card .stats-team-heading strong {
+    font-size: clamp(1.1rem, 7cqh, 1.6rem);
+  }
+
+  /* Matches in Classic: each card spreads its details and alliances over its
+     full height. */
+  html:not([data-appearance-style]) #container .match-list > :is(.match-card, .upcomingmatch-card) {
+    justify-content: space-between;
+  }
+  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo {
+    justify-content: center;
+  }
+  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo .match-title {
+    font-size: clamp(1rem, 6.5cqh, 1.4rem);
+  }
+  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo p:not(.match-title) {
+    font-size: clamp(0.88rem, 5.2cqh, 1.15rem);
+  }
+  html:not([data-appearance-style]) #container .match-list .upcoming-teams {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+  }
+  html:not([data-appearance-style]) #container .match-list .alliance-groups {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+  }
+  html:not([data-appearance-style]) #container .match-list .alliance-group {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+  }
+  html:not([data-appearance-style]) #container .match-list .alliance-group > p,
+  html:not([data-appearance-style]) #container .match-list .alliance-row {
+    flex: 1;
+  }
+  html:not([data-appearance-style]) #container .match-list .alliance-group p {
+    font-size: clamp(0.85rem, 5.2cqh, 1.25rem);
+  }
+
+  /* Leaderboards in Classic and Broadcast: rows stretch to the card's height,
+     so the last row of tiles never leaves a gap. */
+  html:not([data-appearance-style="competition"]) #container #card-leaderboard-card .leaderboard-table tbody {
+    grid-template-rows: repeat(auto-fill, minmax(var(--lb-row, 36px), 1fr));
+  }
+  html[data-appearance-style="broadcast"] #container #card-leaderboard-card .leaderboard-table tbody {
+    --lb-row: 56px;
+  }
+}
+
+/* Competition tiles grow to fit their numbers instead of clipping them. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-section {
+    grid-auto-columns: minmax(96px, max-content);
+  }
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-row {
+    padding-inline: 8px;
+  }
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-label {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    text-align: center;
+  }
+}
+@container pb-card (max-aspect-ratio: 4/3) or (max-width: 379px) {
+  /* An odd tile at the end spans the row instead of leaving a hole. */
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-row:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) and (min-height: 131px) {
+  /* Competition tiles: the numbers and labels grow with the card's height. */
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-value {
+    font-size: clamp(1.4rem, min(9cqh, 3.4cqw), 3rem);
+  }
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-label {
+    font-size: clamp(0.62rem, 3cqh, 0.95rem);
+  }
+  html[data-appearance-style="competition"] #container #card-stats-card .stats-hero .stats-primary-value {
+    font-size: clamp(2.4rem, 20cqh, 5rem);
+  }
+
+  /* Competition match cards between 380 and 460px wide still need their
+     alliances handed to the card's grid. */
+  html[data-appearance-style="competition"] #container .match-list > :is(.match-card, .upcomingmatch-card) :is(.upcoming-teams, .alliance-groups) {
+    display: contents;
+  }
+
+  /* Broadcast: the smaller tiles beside the big card grow with the height. */
+  html[data-appearance-style="broadcast"] #container .match-list > :not(:first-child) .upcoming-basicinfo p {
+    font-size: clamp(0.8rem, 4.2cqh, 1.15rem);
+  }
+  html[data-appearance-style="broadcast"] #container .match-list > :not(:first-child) .alliance-group p {
+    font-size: clamp(0.78rem, 4cqh, 1.1rem);
+    padding-block: clamp(0px, 0.8cqh, 4px);
+  }
+}

@@ -1,0 +1,587 @@
+/* Broadcast: Classic's restraint on frosted glass. Soft light behind, thin
+   edges, lots of air. Wide cards become bento grids and side rails. */
+
+html[data-appearance-style="broadcast"] {
+  /* Default match stack is vertical; wide bento layouts scroll sideways. */
+  .match-list {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  --glass: color-mix(in srgb, var(--bg-surface) 52%, transparent);
+  --glass-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --glass-edge: color-mix(in srgb, var(--text-primary) 13%, transparent);
+  --glass-blur: blur(18px) saturate(150%);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 22%);
+
+  /* The three glows behind the glass. People can change them in the appearance
+     editor, which sets these properties on <html>. */
+  --broadcast-glow-1: var(--accent-hover);
+  --broadcast-glow-2: rgb(30, 140, 170);
+  --broadcast-glow-3: rgb(150, 60, 150);
+
+  /* The glass needs some colour behind it to be visible. */
+  body {
+    background:
+      radial-gradient(60vmax 50vmax at 8% 12%, color-mix(in srgb, var(--broadcast-glow-1) 75%, transparent), transparent 70%),
+      radial-gradient(55vmax 45vmax at 95% 30%, color-mix(in srgb, var(--broadcast-glow-2) 32%, transparent), transparent 70%),
+      radial-gradient(60vmax 45vmax at 55% 108%, color-mix(in srgb, var(--broadcast-glow-3) 30%, transparent), transparent 70%),
+      var(--bg-base);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  :is(.header, .nm-banner) {
+    background-color: var(--glass);
+    border-bottom-color: var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  :is(.settingscontainer, .custom-colors-shell, .docs-shell, .le-shell, .cards-shell) {
+    background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px;
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .settingsdiv {
+    border-radius: 14px;
+  }
+
+  /* Keep the draggable card palette legible against the glass header. */
+  .le-card-rail .le-card-rail-button:not(.in-layout) {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+    border-color: var(--glass-edge);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 12%);
+  }
+  .le-card-rail .le-card-rail-button:not(.in-layout):hover,
+  .le-card-rail .le-card-rail-button:not(.in-layout):focus-visible {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--accent) 28%, var(--bg-surface));
+    border-color: color-mix(in srgb, var(--accent-hover) 72%, var(--text-primary));
+    box-shadow: 0 8px 22px rgb(0 0 0 / 30%), 0 0 0 1px var(--accent-hover);
+  }
+  .le-card-rail .le-card-rail-button.le-card-source-dragging {
+    opacity: 0.72;
+    background: color-mix(in srgb, var(--accent) 42%, var(--bg-surface));
+    border-color: var(--accent-hover);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 36%), 0 0 0 2px var(--accent-hover);
+  }
+  :is(.settingscontainer, .custom-colors-shell, .le-shell, .cards-shell) :is(button, select, input:not([type="checkbox"])) {
+    border-radius: 10px;
+  }
+
+  :is(.match-card, .upcomingmatch-card, .webcast-card, .pit-notes, #card-leaderboard-card, #card-stats-card) {
+    background: var(--glass);
+    border-color: var(--glass-edge);
+    border-radius: calc(18px * var(--pb-card-radius-scale, 1));
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  :is(.pit-card, .checkin-row, .fallback-card, .stats-primary, .robot-viewer-frame) {
+    border-color: var(--glass-edge);
+    border-radius: calc(14px * var(--pb-card-radius-scale, 1));
+  }
+  :is(.pit-card, .checkin-row, .stats-primary) {
+    background: var(--glass-tile);
+  }
+  .match-card {
+    border-color: color-mix(in srgb, var(--accent-hover) 80%, var(--text-primary));
+    background: color-mix(in srgb, var(--accent) 34%, var(--glass));
+  }
+  .match-title,
+  .pit-title,
+  .stats-section-title {
+    font-weight: 500;
+  }
+
+  /* Card content scrolls vertically only unless a ticker below opts in. */
+  .pit-notes {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* ── Matches ── */
+  :is(.match-card, .upcomingmatch-card) {
+    padding: 16px 18px;
+    gap: 12px;
+  }
+  .upcoming-teams {
+    border-top: 0;
+    padding: 0;
+  }
+  .alliance-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .alliance-group {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    background: var(--glass-tile);
+    border-radius: 14px;
+  }
+  .alliance-name {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .alliance-red .alliance-name {
+    box-shadow: 0 2px var(--alliance-red);
+  }
+  .alliance-blue .alliance-name {
+    box-shadow: 0 2px var(--alliance-blue);
+  }
+  .alliance-row {
+    flex-direction: column;
+  }
+  .alliance-group p:is(.red, .blue) {
+    flex: none;
+    color: var(--text-primary) !important;
+    border: 0;
+    border-radius: 999px;
+    padding: 3px 8px;
+  }
+  .alliance-group p.red.highlight {
+    background: color-mix(in srgb, var(--alliance-red) 55%, transparent) !important;
+  }
+  .alliance-group p.blue.highlight {
+    background: color-mix(in srgb, var(--alliance-blue) 55%, transparent) !important;
+  }
+
+  /* ── Leaderboard: floating rows ── */
+  #card-leaderboard-card .leaderboard-table {
+    border-collapse: separate;
+    border-spacing: 0 5px;
+  }
+  #card-leaderboard-card .leaderboard-table thead th {
+    background: transparent;
+    border: 0;
+    position: static;
+  }
+  #card-leaderboard-card .leaderboard-table tbody td {
+    padding: 9px 8px;
+    background: var(--glass-tile);
+    border: 0;
+  }
+  #card-leaderboard-card .leaderboard-table tbody td:first-child {
+    border-radius: 999px 0 0 999px;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+  #card-leaderboard-card .leaderboard-table tbody td:last-child {
+    border-radius: 0 999px 999px 0;
+  }
+  #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+    background-color: color-mix(in srgb, var(--accent-hover) 70%, transparent) !important;
+    color: #fff !important;
+  }
+
+  /* ── Team stats: glass panels ── */
+  .stats-team-heading {
+    border-bottom-color: var(--glass-edge);
+  }
+  .stats-primary-value {
+    font-size: 2.8rem;
+    font-weight: 300;
+  }
+  .stats-section {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--glass-tile);
+    border-radius: 14px;
+  }
+  .stats-section-title {
+    margin-top: 0;
+  }
+  .stats-row {
+    border-bottom-color: var(--glass-edge);
+  }
+
+  .webcast-card {
+    padding: 8px;
+  }
+  .webcast-card iframe {
+    border-radius: calc(12px * var(--pb-card-radius-scale, 1));
+  }
+  .robot-viewer-frame {
+    box-shadow: var(--glass-shadow);
+  }
+
+  @container pb-card (min-width: 500px) {
+    #card-stats-card .stats-body {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      align-content: start;
+      gap: 8px;
+    }
+    #card-stats-card :is(.stats-hero, .stats-footer, .stats-message, .stats-error, .empty-state) {
+      grid-column: 1 / -1;
+    }
+    #card-stats-card .stats-section {
+      margin: 0;
+    }
+
+    #card-pit-notes-card .pit-notes {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.6fr) minmax(0, 2fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: 12px;
+      overflow: hidden;
+    }
+    #card-pit-notes-card .pit-notes-tabs {
+      grid-area: 1 / 1 / 3 / 2;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      margin: 0;
+      padding-right: 10px;
+      border-right: 1px solid var(--glass-edge);
+      overflow-y: auto;
+    }
+    #card-pit-notes-card .pit-header {
+      grid-area: 1 / 2;
+    }
+    #card-pit-notes-card .pit-body {
+      grid-area: 2 / 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      align-content: start;
+    }
+    #card-pit-notes-card .pit-body > :is(.parts-grid, .empty-state) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Roomy match cards: details as a column of facts, alliances beside them. */
+  @container pb-card (min-width: 520px) {
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: center;
+    }
+  }
+
+  @container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+    /* Matches: a bento. The next match is large, later ones queue beside it. */
+    .match-list {
+      display: grid;
+      overflow-x: auto;
+      overflow-y: hidden;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      grid-template-columns: min(460px, 100cqw);
+      grid-auto-columns: min(340px, 90cqw);
+      height: 100cqh;
+      padding: 0;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      display: grid;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .match-list > :first-child {
+      grid-column: 1;
+      grid-row: 1 / -1;
+    }
+    .match-list > :only-child {
+      width: 100cqw;
+    }
+    .match-list > :not(:first-child) :is(.alliance-name, .upcoming-basicinfo .match-time) {
+      display: none;
+    }
+    .match-list > :not(:first-child) .match-title {
+      display: none;
+    }
+    .match-list > :not(:first-child) .alliance-group {
+      padding: 3px;
+      gap: 0;
+    }
+    .match-list > :not(:first-child) .alliance-row {
+      gap: 0;
+    }
+    .match-list > :not(:first-child) .alliance-group p {
+      padding: 0 4px;
+      font-size: 0.75rem;
+    }
+
+    /* Leaderboard: a wall of tiles. Rank sits in a badge, the team number leads
+       and the record sits underneath. */
+    #card-leaderboard-card .leaderboard-table {
+      display: block;
+      height: 100cqh;
+    }
+    #card-leaderboard-card .leaderboard-table thead {
+      display: none;
+    }
+    #card-leaderboard-card .leaderboard-table tbody {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(auto-fill, 56px);
+      grid-auto-columns: 148px;
+      gap: 8px;
+      height: 100%;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "rank team"
+        "rank record";
+      column-gap: 10px;
+      row-gap: 1px;
+      align-items: center;
+      padding: 6px 12px 6px 8px;
+      background: var(--glass-tile);
+      border: 1px solid var(--glass-edge);
+      border-radius: 14px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team {
+      background: color-mix(in srgb, var(--accent-hover) 62%, transparent);
+      border-color: color-mix(in srgb, var(--accent-hover) 80%, var(--text-primary));
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr td,
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+      padding: 0;
+      text-align: left;
+      background: transparent !important;
+      border-radius: 0;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      grid-area: rank;
+      display: grid;
+      place-items: center;
+      min-width: 2.2em;
+      height: 2.2em;
+      padding: 0 6px;
+      color: var(--text-primary);
+      background: color-mix(in srgb, var(--text-primary) 10%, transparent) !important;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr.my-team td:first-child {
+      background: color-mix(in srgb, var(--text-primary) 22%, transparent) !important;
+      border-radius: 999px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
+      grid-area: team;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:last-child {
+      grid-area: record;
+      font-size: 0.74rem;
+      line-height: 1.15;
+    }
+
+    /* Team stats: headline pinned on the left, panels slide past. */
+    #card-stats-card .stats-body {
+      display: flex;
+      gap: 10px;
+      overflow: auto hidden;
+    }
+    #card-stats-card .stats-hero {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      flex: 0 0 210px;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0 8px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      overflow-y: auto;
+    }
+    #card-stats-card .stats-team-heading {
+      margin: 0;
+      padding: 8px 0;
+    }
+    #card-stats-card .stats-primary {
+      flex: 1;
+      justify-content: center;
+      margin: 6px 0;
+    }
+    #card-stats-card .stats-section {
+      flex: 0 0 210px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+    #card-stats-card .stats-footer {
+      flex: 0 0 130px;
+      align-self: center;
+    }
+    #card-stats-card :is(.stats-message, .stats-error, .empty-state) {
+      flex: 1;
+    }
+
+    /* Webcasts: main feed with the others stacked beside it. */
+    .webcast-list:has(> :nth-child(2)) {
+      display: grid;
+      grid-template-columns:
+        minmax(0, min(64cqw, calc((100cqh - 18px) * 16 / 9)))
+        minmax(0, min(32cqw, calc((50cqh - 18px) * 16 / 9)));
+      grid-auto-rows: min-content;
+      justify-content: center;
+    }
+    .webcast-list:has(> :nth-child(2)) > :first-child {
+      grid-row: span 3;
+    }
+    .webcast-list:not(:has(> :nth-child(2))) .webcast-card {
+      width: min(100cqw, calc(100cqh * 16 / 9));
+      align-self: center;
+    }
+  }
+
+  /* Compressed: the card is too short or too narrow for the full design. */
+  @container pb-card (max-height: 230px) or (max-width: 300px) {
+    :is(.match-card, .upcomingmatch-card, #card-leaderboard-card, #card-stats-card, .pit-notes) {
+      border-radius: calc(12px * var(--pb-card-radius-scale, 1));
+    }
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      align-items: stretch;
+      width: auto;
+      gap: 4px;
+      padding: 6px 10px;
+      overflow: visible;
+    }
+    .match-list .alliance-groups {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 3px;
+    }
+    /* One pill per alliance, with its teams side by side inside it. */
+    .match-list .alliance-group {
+      flex-direction: row;
+      align-items: center;
+      padding: 2px 4px;
+      border-radius: 999px;
+    }
+    .match-list .alliance-row {
+      flex: 2;
+      flex-flow: row nowrap;
+      gap: 2px;
+    }
+    .match-list .alliance-group > p {
+      flex: 1;
+    }
+    /* Narrow or short but not wide: a tighter list of pills. */
+    #card-leaderboard-card .leaderboard-table {
+      border-spacing: 0 3px;
+    }
+    #card-leaderboard-card .leaderboard-table thead th {
+      padding: 2px 6px 4px;
+      font-size: 0.6rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td {
+      padding: 4px 6px;
+      font-size: 0.78rem;
+    }
+    #card-stats-card .stats-primary {
+      margin: 0;
+      padding: 4px 8px;
+    }
+    #card-stats-card .stats-primary-value {
+      font-size: 1.6rem;
+    }
+    #card-stats-card .stats-team-heading {
+      margin: 0;
+      padding: 0 0 4px;
+    }
+    #card-stats-card .stats-section {
+      flex-basis: 160px;
+      padding: 4px 8px;
+    }
+    #card-stats-card .stats-hero {
+      flex-basis: 130px;
+    }
+  }
+
+  @container pb-card (max-height: 230px) and (min-aspect-ratio: 4/3) and (min-width: 380px) {
+    /* Wide and short: one line per tile, so more of the field fits. */
+    #card-leaderboard-card .leaderboard-table tbody {
+      grid-template-rows: repeat(auto-fill, 30px);
+      grid-auto-columns: 158px;
+      gap: 5px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody tr {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: "rank team record";
+      column-gap: 8px;
+      padding: 2px 10px 2px 4px;
+      border-radius: 999px;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:first-child {
+      min-width: 1.9em;
+      height: 1.9em;
+      font-size: 0.72rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:nth-child(2) {
+      font-size: 0.82rem;
+    }
+    #card-leaderboard-card .leaderboard-table tbody td:last-child {
+      font-size: 0.7rem;
+    }
+    .match-list {
+      flex-direction: row;
+      height: 100cqh;
+    }
+    .match-list > :is(.match-card, .upcomingmatch-card) {
+      flex: 0 0 min(250px, 90cqw);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+  }
+}
+
+/* Solid surfaces for people who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-appearance-style="broadcast"] {
+    --glass: var(--bg-surface);
+    --glass-blur: none;
+  }
+
+  .profile-switcher { gap: 4px 6px; }
+  .profile-btn {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+    border-color: var(--glass-edge);
+    border-radius: 9px;
+    -webkit-backdrop-filter: blur(10px) saturate(135%);
+    backdrop-filter: blur(10px) saturate(135%);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%);
+  }
+  .profile-btn-active {
+    background: color-mix(in srgb, var(--accent) 38%, var(--bg-surface)) !important;
+    border-color: color-mix(in srgb, var(--accent-hover) 75%, var(--glass-edge)) !important;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent), 0 3px 12px rgb(0 0 0 / 20%);
+  }
+}

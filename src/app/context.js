@@ -19,6 +19,7 @@ export const stateManager = new StateManager({
   currentMatches: null,
   currentEventData: null,
   currentRankings: null,
+  currentPredictions: null,
   currentTeamSummaryData: null,
   lastMatchAlertId: null,
   fullDate: new Date(),

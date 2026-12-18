@@ -1,8 +1,28 @@
 // src/ui/layoutRenderer.js
 import { icon } from "../lib/icons.js";
+import { getCardSettingsDefinition } from "../app/cardSettings.js";
 
 const PORTRAIT_COLS = 2;
 const PORTRAIT_MIN_ROW_PX = 160;
+
+function animateCardEntrance(element, config, index) {
+    if (
+        config.motionEffects === false ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ||
+        typeof element.animate !== 'function'
+    ) return;
+    element.animate(
+        [
+            { opacity: 0, transform: 'translateY(12px) scale(0.985)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+        ],
+        {
+            duration: 420,
+            delay: Math.min(index * 55, 275),
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        },
+    );
+}
 
 export class LayoutRenderer {
     constructor(registry, validator, stateManager, dataSources, sdk) {
@@ -12,6 +32,7 @@ export class LayoutRenderer {
         this._dataSources = dataSources;
         this._sdk = sdk;
         this._renderedCards = new Map();
+        this._layoutEditing = false;
         // Status dots live beside each card (not inside it) so cards can rebuild their own content freely.
         this._dots = new Map();
         
@@ -43,7 +64,7 @@ render(config, container) {
 
     // Portrait layout: reflow the saved landscape layout into a tall 2-column
     // grid. The saved layout/profiles are never modified.
-    const portrait = !!config.portraitLayout;
+    const portrait = !!config.portraitLayout && !this._layoutEditing;
     let portraitRows = 0;
     if (portrait) {
         const visible = Object.entries(validatedLayout).filter(
@@ -71,6 +92,7 @@ render(config, container) {
     container.style.background = 'transparent';
 
     const renderedIds = new Set();
+    let entranceIndex = 0;
     const state = this._state.getState();
 
     for (const [cardId, pos] of Object.entries(validatedLayout)) {
@@ -85,16 +107,20 @@ render(config, container) {
         renderedIds.add(cardId);
 
         let element = this._renderedCards.get(cardId);
+        const isNewCard = !element;
         if (!element) {
             element = document.createElement('div');
             element.id = `card-${cardId}`;
             element.className = 'card-container';
-            element.style.overflow = 'auto';
+            // Keep the card viewport clipped; each theme opts intentional scroll regions in.
+            element.style.overflow = 'hidden';
             element.style.minHeight = '0';
             // Card containers have their own background via CSS
             container.appendChild(element);
             this._renderedCards.set(cardId, element);
         }
+        element.classList.toggle('pb-custom-card-scope', !!def.builtin);
+        element.dataset.cardKind = def.builtin ? 'builtin' : 'custom';
 
         element.style.gridColumn = `${pos.x + 1} / span ${pos.width}`;
         element.style.gridRow = `${pos.y + 1} / span ${pos.height}`;
@@ -123,11 +149,18 @@ render(config, container) {
                 `;
             }
         }
+        this._syncEditControls(cardId, element);
+        if (isNewCard) animateCardEntrance(element, config, entranceIndex++);
     }
 
     // Remove cards that are no longer in the layout
     for (const [cardId, element] of this._renderedCards) {
         if (!renderedIds.has(cardId) && element.parentNode) {
+            element.parentElement
+                .querySelectorAll(".card-edit-resize-handle")
+                .forEach((handle) => {
+                    if (handle.dataset.cardId === cardId) handle.remove();
+                });
             element.remove();
             this._renderedCards.delete(cardId);
         }
@@ -170,6 +203,79 @@ render(config, container) {
         return [...this._dots.entries()];
     }
 
+    setLayoutEditing(enabled) {
+        this._layoutEditing = !!enabled;
+        for (const [cardId, element] of this._renderedCards) {
+            this._syncEditControls(cardId, element);
+        }
+    }
+
+    _syncEditControls(cardId, element) {
+        element.classList.toggle("layout-editing-card", this._layoutEditing);
+        let controls = element.querySelector(":scope > .card-edit-controls");
+        const grid = element.parentElement;
+        let resizeHandle = null;
+        for (const handle of grid?.querySelectorAll(".card-edit-resize-handle") || []) {
+            if (handle.dataset.cardId === cardId) {
+                resizeHandle = handle;
+                break;
+            }
+        }
+        if (!this._layoutEditing) {
+            controls?.remove();
+            resizeHandle?.remove();
+            return;
+        }
+
+        if (!controls) {
+            controls = document.createElement("div");
+            controls.className = "card-edit-controls";
+            const dragButton = document.createElement("button");
+            dragButton.className = "card-edit-drag";
+            dragButton.type = "button";
+            dragButton.setAttribute("aria-label", "Move card");
+            dragButton.title = "Drag to move";
+            dragButton.textContent = "Move";
+            const removeButton = document.createElement("button");
+            removeButton.className = "card-edit-remove";
+            removeButton.type = "button";
+            removeButton.dataset.cardId = cardId;
+            removeButton.setAttribute("aria-label", "Remove card");
+            removeButton.title = "Remove card";
+            removeButton.textContent = "×";
+            controls.append(dragButton, removeButton);
+            element.appendChild(controls);
+        }
+        // A settings button sits between Move and Remove for cards that have settings.
+        const def = this._registry.get(cardId);
+        const hasSettings = !!def && Object.keys(getCardSettingsDefinition(def)).length > 0;
+        let settingsButton = controls.querySelector(":scope > .card-edit-settings");
+        if (hasSettings && !settingsButton) {
+            settingsButton = document.createElement("button");
+            settingsButton.className = "card-edit-settings";
+            settingsButton.type = "button";
+            settingsButton.dataset.cardId = cardId;
+            settingsButton.setAttribute("aria-label", `${def.label} settings`);
+            settingsButton.title = `${def.label} settings`;
+            settingsButton.innerHTML = icon("settings", 14);
+            controls.insertBefore(settingsButton, controls.querySelector(".card-edit-remove"));
+        } else if (!hasSettings && settingsButton) {
+            settingsButton.remove();
+        }
+        if (!resizeHandle) {
+            resizeHandle = document.createElement("span");
+            resizeHandle.className = "card-edit-resize-handle";
+            resizeHandle.dataset.cardId = cardId;
+            resizeHandle.setAttribute("role", "presentation");
+            resizeHandle.setAttribute("aria-label", "Resize card");
+            grid?.appendChild(resizeHandle);
+        }
+        if (resizeHandle) {
+            resizeHandle.style.gridColumn = element.style.gridColumn;
+            resizeHandle.style.gridRow = element.style.gridRow;
+        }
+    }
+
     /**
      * Reflow a landscape layout into a PORTRAIT_COLS-wide grid.
      * Cards are placed in reading order (top-to-bottom, left-to-right).
@@ -177,9 +283,17 @@ render(config, container) {
      * rows; narrow ones pair up side by side. Returns { layout, rows }.
      */
     _buildPortraitLayout(entries, gridCols, gridRows) {
-        const sorted = entries.slice().sort(
-            (a, b) => a[1].y - b[1].y || a[1].x - b[1].x
-        );
+        // Keep the source row order, but place the larger cards first within
+        // each row. This prevents a narrow card on the left from occupying the
+        // only slot before a full-width card from the same landscape row is
+        // considered, which used to push otherwise-related cards far apart.
+        const sorted = entries.slice().sort((a, b) => {
+            const rowDelta = a[1].y - b[1].y;
+            if (rowDelta) return rowDelta;
+            const areaA = (a[1].width / gridCols) * (a[1].height / gridRows);
+            const areaB = (b[1].width / gridCols) * (b[1].height / gridRows);
+            return areaB - areaA || a[1].x - b[1].x;
+        });
         const occupied = [];
         const fits = (r, c, w, h) => {
             if (c + w > PORTRAIT_COLS) return false;
@@ -237,6 +351,7 @@ render(config, container) {
             } catch (err) {
                 console.error(`Error updating card "${cardId}":`, err);
             }
+            this._syncEditControls(cardId, element);
         }
     }
 

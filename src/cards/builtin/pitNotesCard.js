@@ -220,14 +220,6 @@ function mount(element, sdk, cardId) {
     <datalist id="${listId}"></datalist>
   </div>`;
   const root = element.querySelector(".pit-notes");
-  Object.assign(root.style, {
-    background: "var(--bg-surface)",
-    borderRadius: "8px",
-    border: "1px solid var(--border)",
-    padding: "10px 12px",
-    height: "100%",
-    overflow: "auto",
-  });
 
   function save(fn) {
     ctx.selfSaving = true;

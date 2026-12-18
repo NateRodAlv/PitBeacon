@@ -18,6 +18,7 @@ export const config = {
   matchAlertThreshold: 300,
   showNextMatchBanner: true,
   showCardStatusDots: true,
+  motionEffects: true,
   autoHideTopBar: false,
   autoHideTopBarDelay: 5,
   matchAlarmSound: "alarm1",

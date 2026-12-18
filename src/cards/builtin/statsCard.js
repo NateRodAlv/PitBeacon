@@ -1,5 +1,6 @@
 import { setCardAutoScroll } from "./autoScroll.js";
 import { renderEmptyInfo } from "../../ui/emptyState.js";
+import { computeEventStats } from "../../core/teamStats.js";
 
 function formatValue(value, digits = 1) {
   if (typeof value !== "number" || !Number.isFinite(value)) return "–";
@@ -22,11 +23,16 @@ function appendRow(container, label, value, accent = false) {
   container.appendChild(row);
 }
 
+// Each section is its own box so themes can arrange them in rows or columns.
 function appendSection(container, title) {
+  const section = document.createElement("section");
+  section.className = "stats-section";
   const heading = document.createElement("h3");
   heading.className = "stats-section-title";
   heading.textContent = title;
-  container.appendChild(heading);
+  section.appendChild(heading);
+  container.appendChild(section);
+  return section;
 }
 
 function setMessage(container, message, isError = false) {
@@ -50,7 +56,7 @@ function reportStatus(element, state, lastUpdate = null) {
   window.dispatchEvent(new CustomEvent("pitbeacon:card-status"));
 }
 
-function renderSeason(container, data, teamNumber, year) {
+function renderSeason(container, data, teamNumber, year, eventSections = []) {
   container.replaceChildren();
 
   const heading = document.createElement("div");
@@ -61,7 +67,10 @@ function renderSeason(container, data, teamNumber, year) {
   season.className = "stats-year";
   season.textContent = String(data.year || year);
   heading.append(team, season);
-  container.appendChild(heading);
+  const hero = document.createElement("div");
+  hero.className = "stats-hero";
+  hero.appendChild(heading);
+  container.appendChild(hero);
 
   const primary = document.createElement("div");
   primary.className = "stats-primary";
@@ -72,13 +81,20 @@ function renderSeason(container, data, teamNumber, year) {
   primaryValue.className = "stats-primary-value";
   primaryValue.textContent = formatValue(data.xp);
   primary.append(primaryLabel, primaryValue);
-  container.appendChild(primary);
+  hero.appendChild(primary);
 
-  appendSection(container, "Season ranking");
-  appendRow(container, "Normalized xP", formatValue(data.normXp));
-  appendRow(container, "Match13 rank", data.rank ? `#${data.rank}` : "–", true);
+  for (const section of eventSections) {
+    const box = appendSection(container, section.title);
+    for (const entry of section.rows) {
+      appendRow(box, entry.label, entry.value, entry.accent);
+    }
+  }
+
+  const ranking = appendSection(container, "Season ranking");
+  appendRow(ranking, "Normalized xP", formatValue(data.normXp));
+  appendRow(ranking, "Match13 rank", data.rank ? `#${data.rank}` : "–", true);
   appendRow(
-    container,
+    ranking,
     "Percentile",
     typeof data.percentile === "number"
       ? `${formatValue(data.percentile)}%`
@@ -86,21 +102,21 @@ function renderSeason(container, data, teamNumber, year) {
     true,
   );
 
-  appendSection(container, "Expected scoring");
-  appendRow(container, "Autonomous", formatValue(data.xAuto));
-  appendRow(container, "Teleoperated", formatValue(data.xTele));
-  appendRow(container, "Endgame", formatValue(data.xEnd));
+  const scoring = appendSection(container, "Expected scoring");
+  appendRow(scoring, "Autonomous", formatValue(data.xAuto));
+  appendRow(scoring, "Teleoperated", formatValue(data.xTele));
+  appendRow(scoring, "Endgame", formatValue(data.xEnd));
 
-  appendSection(container, "Comparison ratings");
-  appendRow(container, "EPA", formatValue(data.epa));
-  appendRow(container, "OPR", formatValue(data.opr));
-  appendRow(container, "DPR", formatValue(data.dpr));
+  const ratings = appendSection(container, "Comparison ratings");
+  appendRow(ratings, "EPA", formatValue(data.epa));
+  appendRow(ratings, "OPR", formatValue(data.opr));
+  appendRow(ratings, "DPR", formatValue(data.dpr));
 
   const components = Object.entries(data.components || {});
   if (components.length) {
-    appendSection(container, "Estimated game pieces");
+    const pieces = appendSection(container, "Estimated game pieces");
     for (const [name, value] of components) {
-      appendRow(container, name, formatValue(value));
+      appendRow(pieces, name, formatValue(value));
     }
   }
 
@@ -137,15 +153,16 @@ export function createStatsCard() {
         max: 120,
         step: 1,
       },
+      showEventStats: {
+        type: "checkbox",
+        label: "Show event standing and scoring",
+        default: true,
+      },
     },
     render: async (element, state, sdk) => {
       if (!element._statsCardInitialized) {
         element.innerHTML = `
           <div class="stats-shell">
-            <div class="pit-header">
-              <span class="pit-title"><i class="ti ti-chart-bar"></i> Team Stats</span>
-              <button class="pit-add-btn" type="button">↻ Refresh</button>
-            </div>
             <div class="stats-body"></div>
           </div>
         `;
@@ -153,12 +170,21 @@ export function createStatsCard() {
       }
 
       const body = element.querySelector(".stats-body");
-      const refreshButton = element.querySelector(".pit-add-btn");
       const teamNumber = String(sdk.getConfig("teamNumber") || "").trim();
       const cardSettings = sdk.getCardSettings("stats-card", {
         autoScroll: false,
         autoScrollSpeed: 30,
+        showEventStats: true,
       });
+      const eventSections = () =>
+        cardSettings.showEventStats === false
+          ? []
+          : computeEventStats({
+              matches: state.currentMatches,
+              rankings: state.currentRankings,
+              summary: state.currentTeamSummaryData?.teamSummary,
+              teamNumber,
+            });
       setCardAutoScroll(
         body,
         cardSettings.autoScroll,
@@ -199,7 +225,6 @@ export function createStatsCard() {
           return;
         }
 
-        refreshButton.disabled = true;
         setMessage(body, "Loading Match13 team stats…");
         try {
           const response = await fetch(
@@ -240,7 +265,10 @@ export function createStatsCard() {
           if (!responseData || typeof responseData !== "object" || Array.isArray(responseData)) {
             throw new Error("Match13 returned an invalid team stats response.");
           }
-          renderSeason(body, responseData, teamNumber, year);
+          element._statsSeason = responseData;
+          const sections = eventSections();
+          element._statsSectionsKey = JSON.stringify(sections);
+          renderSeason(body, responseData, teamNumber, year, sections);
           reportStatus(element, "fresh", Date.now());
           setCardAutoScroll(
             body,
@@ -253,16 +281,27 @@ export function createStatsCard() {
             : error.message || "An unexpected error occurred.";
           setMessage(body, message, true);
           reportStatus(element, "failed", element._cardStatus?.lastUpdate ?? null);
-        } finally {
-          refreshButton.disabled = false;
         }
       };
 
-      refreshButton.onclick = loadData;
       const loadKey = `${teamNumber}:${year}:${match13ApiKey}:${match13ProxyUrl}`;
       if (element._statsLoadKey !== loadKey) {
         element._statsLoadKey = loadKey;
+        element._statsSeason = null;
         await loadData();
+        return;
+      }
+
+      // Event standing and scoring change as matches finish, so redraw the card
+      // from the loaded season data when they do (and only then, so a scrolling
+      // card is not disturbed).
+      if (element._statsSeason) {
+        const sections = eventSections();
+        const sectionsKey = JSON.stringify(sections);
+        if (sectionsKey !== element._statsSectionsKey) {
+          element._statsSectionsKey = sectionsKey;
+          renderSeason(body, element._statsSeason, teamNumber, year, sections);
+        }
       }
     },
   };

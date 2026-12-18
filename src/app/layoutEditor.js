@@ -3,6 +3,11 @@ import { displayMessage } from "../core/notifications.js";
 import { DEFAULT_LAYOUT } from "../../config.js";
 import { getCustomColors } from "./customColors.js";
 import {
+  getCardAppearance,
+  normalizeCardAppearance,
+  saveCardAppearance,
+} from "./cardAppearance.js";
+import {
   getCardSettingValues,
   getCardSettingsDefinition,
   renderCardSettingsControls,
@@ -13,10 +18,16 @@ import {
 } from "../ui/floatingModal.js";
 import { icon } from "../lib/icons.js";
 import {
-  refreshProfileSelect,
   saveCurrentAsProfile,
+  saveActiveProfileLayout,
   switchToProfile,
+  deleteLayoutProfile,
 } from "./profiles.js";
+import {
+  findOpenPosition,
+  getOverlappingCardIds,
+  resolveCardMove,
+} from "./layoutPlacement.js";
 
 // Layout editor
 
@@ -24,17 +35,25 @@ import {
 let layoutEditorState = {
   modal: null,
   shell: null,
-  dragData: null,
-  resizeData: null,
+  cancelPointer: null,
 };
 
 export function openLayoutEditor() {
   const modal = document.getElementById("layoutEditorModal");
+  const header = document.getElementById("header");
+  if (!modal || !header || layoutEditorState.modal) return;
   // Clear existing content
   closeFloatingModals(modal);
   modal.innerHTML = "";
   modal.classList.add("active");
+  header.classList.add("layout-editor-active");
   layoutEditorState.modal = modal;
+  document.body.classList.add("layout-editor-open");
+  document
+    .getElementById("container")
+    ?.classList.add("layout-editing");
+  renderer.setLayoutEditing(true);
+  if (config.portraitLayout) renderLayout();
   renderLayoutEditor(modal);
 }
 
@@ -65,118 +84,247 @@ export function getCardIconMarkup(cardId, cardDef) {
   return `<span class="le-card-icon" data-icon-name="${iconName}" aria-hidden="true">${iconSvg}</span>`;
 }
 
+function renderProfileActions(shell, modal) {
+  const profileNames = [
+    "Default",
+    ...Object.keys(config.layoutProfiles || {}).filter((name) => name !== "Default"),
+  ];
+
+  for (const name of profileNames) {
+    const button = document.createElement("button");
+    button.className = `le-profile-button${name === (config.activeProfileName || "Default") ? " active" : ""}`;
+    button.type = "button";
+    button.textContent = name;
+    button.title = `Switch to ${name}`;
+    button.setAttribute("aria-label", `Switch to layout profile ${name}`);
+    button.setAttribute(
+      "aria-pressed",
+      String(name === (config.activeProfileName || "Default")),
+    );
+    button.addEventListener("click", () => {
+      switchToProfile(name);
+      refreshLayoutEditor(modal);
+    });
+    shell.querySelector("#leProfileActions").append(button);
+  }
+
+  const saveButton = shell.querySelector("#leSaveProfile");
+  const deleteButton = shell.querySelector("#leDeleteProfile");
+  const activeProfile = config.activeProfileName || "Default";
+  deleteButton.disabled = activeProfile === "Default";
+  deleteButton.addEventListener("click", () => {
+    const name = config.activeProfileName || "Default";
+    if (name === "Default") return;
+    if (!window.confirm(`Delete the "${name}" profile? This cannot be undone.`)) return;
+    if (deleteLayoutProfile(name)) refreshLayoutEditor(modal);
+  });
+
+  saveButton.addEventListener("click", () => {
+    const enteredName = window.prompt(
+      "Save this layout as a profile:",
+      config.activeProfileName === "Default" ? "" : config.activeProfileName,
+    );
+    if (enteredName === null) return;
+    const name = enteredName.trim();
+    if (!name) {
+      displayMessage("Enter a profile name to save.", "error");
+      return;
+    }
+    saveCurrentAsProfile(name);
+    refreshLayoutEditor(modal);
+  });
+}
+
+function renderCardRail(rail) {
+  if (!rail) return;
+  const cardIds = registry.listCards().filter((id) => id !== "__fallback__");
+  if (!cardIds.length) {
+    const empty = document.createElement("span");
+    empty.className = "le-card-rail-empty";
+    empty.textContent = "No cards";
+    rail.appendChild(empty);
+    return;
+  }
+
+  for (const cardId of cardIds) {
+    const def = registry.get(cardId);
+    const inLayout = config.layout[cardId] !== undefined;
+    const hasSettings =
+      Object.keys(getCardSettingsDefinition(def)).length > 0;
+    const entry = document.createElement("div");
+    entry.className = "le-card-rail-entry";
+
+    const cardButton = document.createElement("button");
+    cardButton.className = "le-card-source le-card-rail-button le-card-toggle";
+    cardButton.classList.add("le-action-btn");
+    cardButton.classList.add(inLayout ? "in-layout" : "le-action-primary");
+    if (inLayout) cardButton.classList.add("le-action-remove");
+    cardButton.type = "button";
+    cardButton.dataset.cardId = cardId;
+    cardButton.title = def.label;
+    cardButton.setAttribute(
+      "aria-label",
+      `${inLayout ? "Remove" : "Add"} ${def.label}`,
+    );
+    cardButton.setAttribute("aria-pressed", String(inLayout));
+    cardButton.innerHTML = getCardIconMarkup(cardId, def);
+
+    const label = document.createElement("span");
+    label.className = "le-card-rail-label";
+    label.textContent = def.label;
+    cardButton.appendChild(label);
+    entry.appendChild(cardButton);
+
+    if (hasSettings) {
+      const settingsButton = document.createElement("button");
+      settingsButton.className = "le-settings-btn le-card-rail-settings";
+      settingsButton.type = "button";
+      settingsButton.dataset.cardId = cardId;
+      settingsButton.setAttribute("aria-label", `Settings for ${def.label}`);
+      settingsButton.title = `Configure ${def.label}`;
+      settingsButton.innerHTML = icon("settings", 14);
+      entry.appendChild(settingsButton);
+    }
+
+    rail.appendChild(entry);
+  }
+}
+
+function setupHorizontalWheel(scroller) {
+  if (!scroller) return;
+  scroller.addEventListener(
+    "wheel",
+    (event) => {
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      const delta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
+      if (!delta) return;
+      scroller.scrollLeft += delta;
+      event.preventDefault();
+    },
+    { passive: false },
+  );
+}
+
+// Opens the settings window for one card. Used by the card rail in the editor
+// bar and by the settings button on each card in the grid.
+function openCardSettings(cardId, opener, modal) {
+  const card = registry.get(cardId);
+  if (!card) return;
+
+  const settings = getCardSettingsDefinition(card);
+  if (!Object.keys(settings).length) return;
+  const content = document.createElement("div");
+  content.className = "le-card-settings-content";
+
+  const hint = document.createElement("p");
+  hint.className = "le-card-settings-hint";
+  hint.textContent = "Changes are saved automatically and apply immediately.";
+  content.appendChild(hint);
+
+  const values = getCardSettingValues(card);
+  renderCardSettingsControls(content, card, values, (nextValues) => {
+    card.settingsValues = nextValues;
+    if (card.developer && config.developerCards[card.id]) {
+      config.developerCards[card.id].settingsValues = nextValues;
+      localStorage.setItem(
+        "developerCards",
+        JSON.stringify(config.developerCards),
+      );
+    }
+    renderer.updateCards(stateManager.getState());
+  });
+  openFloatingModal({
+    parent: modal,
+    id: `layout-card-settings:${card.id}`,
+    title: `${card.label} settings`,
+    content,
+    opener: opener?.isConnected ? opener : null,
+    width: 460,
+    height: 380,
+  });
+}
+
 export function renderLayoutEditor(modal) {
-  const cardIds = registry.listCards();
   const cols = config.gridCols || 3;
   const rows = config.gridRows || 3;
 
   // Create shell
   const shell = document.createElement("div");
-  shell.className = "le-shell";
+  shell.className = "le-shell le-header-shell";
   shell.id = "leShell";
-  shell.setAttribute("role", "dialog");
-  shell.setAttribute("aria-modal", "true");
+  shell.setAttribute("role", "region");
   shell.setAttribute("aria-labelledby", "leTitle");
   shell.innerHTML = `
         <header class="le-header">
             <div class="le-header-copy">
-                <h2 class="le-title" id="leTitle">Layout editor</h2>
-                <p class="le-description">Arrange the cards shown on your PitBeacon display.</p>
+                <h2 class="le-title" id="leTitle">Edit layout</h2>
+                <p class="le-description">Drag cards on the display to arrange them.</p>
             </div>
             <div class="le-header-actions">
-                <div class="le-profile-controls" role="group" aria-label="Layout profiles">
-                    <select id="leProfileSelect" aria-label="Active profile"></select>
-                    <input type="text" id="leProfileName" aria-label="Profile name" placeholder="Profile name">
-                    <button class="le-action-btn le-action-primary" id="leSaveProfile" type="button">Save profile</button>
+                <div class="le-group le-group-profiles">
+                <span class="le-group-label" aria-hidden="true">Profile</span>
+                <div class="le-profile-actions" id="leProfileActions" role="group" aria-label="Layout profiles">
+                    
                 </div>
-                <div class="le-controls" role="group" aria-label="Display grid size">
-                    <label for="leGridCols">Columns <input type="number" id="leGridCols" min="2" max="12" value="${cols}"></label>
-                    <label for="leGridRows">Rows <input type="number" id="leGridRows" min="2" max="12" value="${rows}"></label>
+                <button class="le-profile-save" id="leSaveProfile" type="button" aria-label="Add layout profile" title="Add layout profile">${icon("plus", 14)}</button>
+                <button class="le-profile-save le-profile-delete" id="leDeleteProfile" type="button" aria-label="Delete active layout profile" title="Delete active profile">${icon("trash-2", 14)}</button>
                 </div>
-                <button class="le-close-btn" id="leClose" type="button" aria-label="Close layout editor" title="Close">×</button>
+                <div class="le-group le-group-cards">
+                <span class="le-group-label" aria-hidden="true">Cards</span>
+                <div class="le-card-rail" id="leCardRail" role="group" aria-label="Available cards">
+                </div>
+                </div>
+                <div class="le-grid-actions" role="group" aria-label="Grid size and layout actions">
+                    <div class="le-grid-stepper" role="group" aria-label="Columns">
+                        <span title="Columns">Cols</span>
+                        <button class="le-grid-step-button" id="leColsDown" type="button" aria-label="Decrease columns">−</button>
+                        <output id="leGridColsValue">${cols}</output>
+                        <button class="le-grid-step-button" id="leColsUp" type="button" aria-label="Increase columns">+</button>
+                    </div>
+                    <div class="le-grid-stepper" role="group" aria-label="Rows">
+                        <span title="Rows">Rows</span>
+                        <button class="le-grid-step-button" id="leRowsDown" type="button" aria-label="Decrease rows">−</button>
+                        <output id="leGridRowsValue">${rows}</output>
+                        <button class="le-grid-step-button" id="leRowsUp" type="button" aria-label="Increase rows">+</button>
+                    </div>
+                    <button class="le-grid-action-button" id="leExport" type="button" aria-label="Export layout" title="Export layout">${icon("file", 14)}</button>
+                    <button class="le-grid-action-button" id="leImport" type="button" aria-label="Import layout" title="Import layout">${icon("upload", 14)}</button>
+                    <button class="le-grid-action-button" id="leReset" type="button" aria-label="Reset layout" title="Reset layout">${icon("reset", 14)}</button>
+                </div>
+                <button class="le-close-btn" id="leClose" type="button" aria-label="Close layout editor" title="Done editing">Done</button>
             </div>
         </header>
-        <div class="le-body">
-            <aside class="le-palette" aria-label="Available cards">
-                <div class="le-palette-heading">
-                    <h3 class="le-palette-title">Available cards</h3>
-                    <p class="le-palette-hint">Drag a card onto the preview to add it.</p>
-                </div>
-                <div class="le-palette-list" id="leCardList">
-                    ${cardIds
-                      .filter((id) => id !== "__fallback__")
-                      .map((id) => {
-                        const def = registry.get(id);
-                        const inLayout = config.layout[id] !== undefined;
-                        const hasSettings = Object.keys(getCardSettingsDefinition(def)).length > 0;
-                        return `<div class="le-palette-item ${inLayout ? "in-layout" : ""}" draggable="${!inLayout}" data-card-id="${id}">
-                            ${getCardIconMarkup(id, def)}
-                            <span class="le-card-label">${def.label}</span>
-                            ${hasSettings ? `<button class="le-settings-btn" type="button" data-card-id="${id}" aria-label="Settings for ${def.label}" title="Configure ${def.label}">${icon("settings", 14)}</button>` : ""}
-                            ${inLayout ? '<span class="le-added-badge">Added</span>' : ""}
-                        </div>`;
-                      })
-                      .join("")}
-                    ${cardIds.filter((id) => id !== "__fallback__").length === 0 ? '<div class="le-palette-empty">No cards available</div>' : ""}
-                </div>
-                <div class="le-actions">
-                    <h3 class="le-actions-title">Layout settings</h3>
-                    <button class="le-action-btn le-action-primary" id="leExport" type="button">Export layout</button>
-                    <button class="le-action-btn" id="leImport" type="button">Import layout</button>
-                    <button class="le-action-btn le-action-reset" id="leReset" type="button">Reset to default</button>
-                </div>
-            </aside>
-            <section class="le-canvas" aria-label="Display preview">
-                <div class="le-canvas-toolbar">
-                    <span class="le-canvas-label">Display preview</span>
-                    <span class="le-canvas-hint">Drag cards to move them · use a corner handle to resize</span>
-                </div>
-                <div class="layout-grid" id="leGrid" style="--grid-cols:${cols};--grid-rows:${rows};grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);">
-                    ${Object.entries(config.layout)
-                      .map(([id, pos]) => {
-                        const def = registry.get(id);
-                        if (!def) return "";
-                        return `<div class="layout-item" data-card-id="${id}" style="grid-column:${pos.x + 1}/span ${pos.width};grid-row:${pos.y + 1}/span ${pos.height};">
-                            <div class="layout-item-header">
-                                <span class="layout-item-title">${getCardIconMarkup(id, def)}<span class="le-card-label">${def.label}</span></span>
-                                ${Object.keys(getCardSettingsDefinition(def)).length ? `<button class="le-settings-btn" type="button" data-card-id="${id}" aria-label="Settings for ${def.label}" title="Configure ${def.label}">${icon("settings", 14)}</button>` : ""}
-                                <button class="le-remove-btn" type="button" data-card-id="${id}" aria-label="Remove ${def.label}" title="Remove card">×</button>
-                            </div>
-                            <div class="layout-item-hint">${pos.width} × ${pos.height} cells</div>
-                            <div class="resize-handle" aria-hidden="true"></div>
-                        </div>`;
-                      })
-                      .join("")}
-                </div>
-            </section>
-        </div>
     `;
-  modal.appendChild(shell);
+  const header = document.getElementById("header");
+  if (!header) {
+    throw new Error("Cannot render the layout editor without the site header.");
+  }
+  header.appendChild(shell);
   layoutEditorState.shell = shell;
-  refreshProfileSelect(shell.querySelector("#leProfileSelect"));
+  const profileActions = shell.querySelector("#leProfileActions");
+  renderProfileActions(shell, modal);
+  renderCardRail(shell.querySelector("#leCardRail"));
 
   // Grid controls
-  const colsInput = shell.querySelector("#leGridCols");
-  const rowsInput = shell.querySelector("#leGridRows");
-  const grid = shell.querySelector("#leGrid");
+  const grid = document.getElementById("container");
+  const cardRail = shell.querySelector("#leCardRail");
+  setupCardSourceDrag(cardRail, grid);
+  setupHorizontalWheel(cardRail);
+  setupHorizontalWheel(profileActions);
 
-  shell.querySelector("#leProfileSelect").addEventListener("change", (event) => {
-    switchToProfile(event.target.value);
-    closeFloatingModals(modal);
-    modal.innerHTML = "";
-    renderLayoutEditor(modal);
-  });
-  shell.querySelector("#leSaveProfile").addEventListener("click", () => {
-    const name = shell.querySelector("#leProfileName").value.trim()
-      || config.activeProfileName
-      || "Default";
-    saveCurrentAsProfile(name);
-    shell.querySelector("#leProfileName").value = "";
-  });
+  const colsValue = shell.querySelector("#leGridColsValue");
+  const rowsValue = shell.querySelector("#leGridRowsValue");
+  const colsDown = shell.querySelector("#leColsDown");
+  const colsUp = shell.querySelector("#leColsUp");
+  const rowsDown = shell.querySelector("#leRowsDown");
+  const rowsUp = shell.querySelector("#leRowsUp");
 
-  function updateGrid() {
-    const newCols = Math.max(2, Math.min(12, parseInt(colsInput.value) || 3));
-    const newRows = Math.max(2, Math.min(12, parseInt(rowsInput.value) || 3));
+  function updateGrid(newCols, newRows) {
+    newCols = Math.max(2, Math.min(12, newCols));
+    newRows = Math.max(2, Math.min(12, newRows));
     config.gridCols = newCols;
     config.gridRows = newRows;
     grid.style.gridTemplateColumns = `repeat(${newCols},1fr)`;
@@ -185,10 +333,32 @@ export function renderLayoutEditor(modal) {
     grid.style.setProperty("--grid-rows", newRows);
     localStorage.setItem("gridCols", newCols);
     localStorage.setItem("gridRows", newRows);
+    saveActiveProfileLayout();
+    colsValue.textContent = String(newCols);
+    rowsValue.textContent = String(newRows);
+    colsDown.disabled = newCols <= 2;
+    colsUp.disabled = newCols >= 12;
+    rowsDown.disabled = newRows <= 2;
+    rowsUp.disabled = newRows >= 12;
+    renderLayout();
   }
 
-  colsInput.addEventListener("change", updateGrid);
-  rowsInput.addEventListener("change", updateGrid);
+  colsDown.addEventListener("click", () =>
+    updateGrid(Number(config.gridCols || 3) - 1, Number(config.gridRows || 3)),
+  );
+  colsUp.addEventListener("click", () =>
+    updateGrid(Number(config.gridCols || 3) + 1, Number(config.gridRows || 3)),
+  );
+  rowsDown.addEventListener("click", () =>
+    updateGrid(Number(config.gridCols || 3), Number(config.gridRows || 3) - 1),
+  );
+  rowsUp.addEventListener("click", () =>
+    updateGrid(Number(config.gridCols || 3), Number(config.gridRows || 3) + 1),
+  );
+  colsDown.disabled = cols <= 2;
+  colsUp.disabled = cols >= 12;
+  rowsDown.disabled = rows <= 2;
+  rowsUp.disabled = rows >= 12;
 
   // Close
   shell.querySelector("#leClose").addEventListener("click", () => {
@@ -200,121 +370,43 @@ export function renderLayoutEditor(modal) {
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const card = registry.get(button.dataset.cardId);
-      if (!card) return;
+      openCardSettings(button.dataset.cardId, button, modal);
+    });
+  });
 
-      const settings = getCardSettingsDefinition(card);
-      if (!Object.keys(settings).length) return;
-      const content = document.createElement("div");
-      content.className = "le-card-settings-content";
-
-      const hint = document.createElement("p");
-      hint.className = "le-card-settings-hint";
-      hint.textContent = "Changes are saved automatically and apply immediately.";
-      content.appendChild(hint);
-
-      const values = getCardSettingValues(card);
-      renderCardSettingsControls(content, card, values, (nextValues) => {
-        card.settingsValues = nextValues;
-        if (card.developer && config.developerCards[card.id]) {
-          config.developerCards[card.id].settingsValues = nextValues;
-          localStorage.setItem(
-            "developerCards",
-            JSON.stringify(config.developerCards),
+  shell.querySelectorAll(".le-card-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const cardId = button.dataset.cardId;
+      if (config.layout[cardId]) {
+        delete config.layout[cardId];
+      } else {
+        const position = findOpenPosition(
+          config.layout,
+          1,
+          1,
+          config.gridCols,
+          config.gridRows,
+        );
+        if (!position) {
+          displayMessage(
+            "There is no room in this layout. Increase the grid size first.",
+            "error",
           );
+          return;
         }
-        renderer.updateCards(stateManager.getState());
-      });
-      openFloatingModal({
-        parent: modal,
-        id: `layout-card-settings:${card.id}`,
-        title: `${card.label} settings`,
-        content,
-        opener: button,
-        width: 460,
-        height: 380,
-      });
-    });
-  });
-
-  shell.querySelectorAll(".le-palette-item").forEach((item) => {
-    item.addEventListener("dragstart", (event) => {
-      if (event.target.closest(".le-settings-btn")) event.preventDefault();
-    });
-  });
-
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      closeLayoutEditor();
-    }
-  });
-
-  // Remove card
-  shell.querySelectorAll(".le-remove-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const id = btn.dataset.cardId;
-      delete config.layout[id];
+        config.layout[cardId] = position;
+      }
       localStorage.setItem("layout", JSON.stringify(config.layout));
-      closeFloatingModals(modal);
-      modal.innerHTML = "";
-      renderLayoutEditor(modal);
+      saveActiveProfileLayout();
+      renderLayout();
+      animateCardDrop(cardId);
+      refreshLayoutEditor(modal);
     });
   });
 
-  // Drag and drop from the palette
-  const paletteItems = shell.querySelectorAll(
-    ".le-palette-item:not(.in-layout)",
-  );
-
-  paletteItems.forEach((item) => {
-    item.addEventListener("dragstart", (e) => {
-      e.dataTransfer.setData("text/plain", item.dataset.cardId);
-      item.style.opacity = "0.5";
-    });
-    item.addEventListener("dragend", (e) => {
-      item.style.opacity = "";
-    });
-  });
-
-  grid.addEventListener("dragover", (e) => e.preventDefault());
-  grid.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const cardId = e.dataTransfer.getData("text/plain");
-    if (!cardId || config.layout[cardId]) return;
-
-    const rect = grid.getBoundingClientRect();
-    const gap = 8;
-    const currentCols = parseInt(colsInput.value) || 3;
-    const currentRows = parseInt(rowsInput.value) || 3;
-    const cellW = (rect.width - gap * (currentCols - 1)) / currentCols;
-    const cellH = (rect.height - gap * (currentRows - 1)) / currentRows;
-    const x = Math.max(
-      0,
-      Math.min(
-        Math.floor((e.clientX - rect.left) / (cellW + gap)),
-        currentCols - 1,
-      ),
-    );
-    const y = Math.max(
-      0,
-      Math.min(
-        Math.floor((e.clientY - rect.top) / (cellH + gap)),
-        currentRows - 1,
-      ),
-    );
-
-    config.layout[cardId] = { x, y, width: 1, height: 1 };
-    localStorage.setItem("layout", JSON.stringify(config.layout));
-    closeFloatingModals(modal);
-    modal.innerHTML = "";
-    renderLayoutEditor(modal);
-  });
-
-  // Drag to reposition cards
+  setupCardRemove(grid);
+  setupCardSettings(grid);
   setupCardDrag(grid);
-
-  // ─── Resize cards ─────────────────────────────────────────────────────
   setupCardResize(grid);
 
   // ─── Export ────────────────────────────────────────────────────────────
@@ -326,6 +418,7 @@ export function renderLayoutEditor(modal) {
       layout: config.layout,
       hiddenCards: config.hiddenSections,
       customColors: getCustomColors(),
+      cardAppearance: getCardAppearance(),
     };
     const blob = new Blob([JSON.stringify(exportData, null, 2)], {
       type: "application/json",
@@ -349,6 +442,10 @@ export function renderLayoutEditor(modal) {
       reader.onload = (ev) => {
         try {
           const data = JSON.parse(ev.target.result);
+          const importedCardAppearance =
+            data.cardAppearance === undefined
+              ? null
+              : normalizeCardAppearance(data.cardAppearance);
           if (data.gridCols) config.gridCols = data.gridCols;
           if (data.gridRows) config.gridRows = data.gridRows;
           if (data.layout) config.layout = data.layout;
@@ -362,17 +459,18 @@ export function renderLayoutEditor(modal) {
               JSON.stringify(data.customColors),
             );
           }
+          if (importedCardAppearance) saveCardAppearance(importedCardAppearance);
           localStorage.setItem("gridCols", config.gridCols);
           localStorage.setItem("gridRows", config.gridRows);
           localStorage.setItem("layout", JSON.stringify(config.layout));
+          saveActiveProfileLayout();
           localStorage.setItem(
             "hiddenCards",
             JSON.stringify(config.hiddenSections),
           );
+          renderLayout();
           displayMessage("Layout imported!", "message");
-          closeFloatingModals(modal);
-          modal.innerHTML = "";
-          renderLayoutEditor(modal);
+          refreshLayoutEditor(modal);
         } catch (err) {
           displayMessage("Import failed: " + err.message, "error");
         }
@@ -393,44 +491,73 @@ export function renderLayoutEditor(modal) {
     ["gridCols", "gridRows", "gridSize"].forEach((key) => localStorage.setItem(key, "3"));
     localStorage.setItem("layout", JSON.stringify(config.layout));
     localStorage.setItem("hiddenCards", JSON.stringify(config.hiddenSections));
+    saveActiveProfileLayout();
+    renderLayout();
     displayMessage("Layout reset to default", "message");
-    closeFloatingModals(modal);
-    modal.innerHTML = "";
-    renderLayoutEditor(modal);
+    refreshLayoutEditor(modal);
   });
 }
 
 // ─── Helper to get custom colors ──────────────────────────────────────────
 
+function refreshLayoutEditor(modal) {
+  closeFloatingModals(modal);
+  layoutEditorState.shell?.remove();
+  renderLayoutEditor(modal);
+}
 
 export function closeLayoutEditor() {
   if (layoutEditorState.modal) {
+    layoutEditorState.cancelPointer?.();
     closeFloatingModals(layoutEditorState.modal);
     layoutEditorState.modal.classList.remove("active");
     layoutEditorState.modal.innerHTML = "";
+    layoutEditorState.shell?.remove();
+    document
+      .getElementById("header")
+      ?.classList.remove("layout-editor-active");
+    document.body.classList.remove("layout-editor-open");
+    document
+      .getElementById("container")
+      ?.classList.remove("layout-editing");
+    renderer.setLayoutEditing(false);
     layoutEditorState.modal = null;
     layoutEditorState.shell = null;
-    renderLayout();
+    if (config.portraitLayout) renderLayout();
   }
 }
 
 // ─── Card Drag Functionality ─────────────────────────────────────────────
 
-export function setupCardDrag(grid) {
-  grid.addEventListener("mousedown", (e) => {
-    const item = e.target.closest(".layout-item");
-    if (!item) return;
-    if (e.target.closest(".le-remove-btn")) return;
-    if (e.target.closest(".resize-handle")) return;
+const dragGrids = new WeakSet();
+const resizeGrids = new WeakSet();
+const removeGrids = new WeakSet();
+const settingsGrids = new WeakSet();
 
-    const rect = grid.getBoundingClientRect();
-    const gap = 8;
+export function setupCardDrag(grid) {
+  if (!grid || dragGrids.has(grid)) return;
+  dragGrids.add(grid);
+
+  grid.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.isPrimary === false) return;
+    if (!layoutEditorState.modal) return;
+    const item = e.target.closest(".card-container");
+    if (!item) return;
+    if (e.target.closest(".card-edit-remove, .card-edit-settings, .card-edit-resize-handle")) return;
+    const dragHandle = e.target.closest(".card-edit-drag");
+    if (
+      !dragHandle &&
+      e.target.closest(
+        "button, a, input, select, textarea, iframe, [contenteditable='true']",
+      )
+    ) return;
+
     const cols = config.gridCols || 3;
     const rows = config.gridRows || 3;
-    const cellW = (rect.width - gap * (cols - 1)) / cols;
-    const cellH = (rect.height - gap * (rows - 1)) / rows;
+    const { cellW, cellH, gap, rowGap } = getGridMetrics(grid, cols, rows);
+    if (cellW <= 0 || cellH <= 0) return;
 
-    const cardId = item.dataset.cardId;
+    const cardId = item.id.slice("card-".length);
     const pos = config.layout[cardId];
     if (!pos) return;
 
@@ -438,53 +565,237 @@ export function setupCardDrag(grid) {
     const startY = e.clientY;
     const startGridX = pos.x;
     const startGridY = pos.y;
-
-    item.classList.add("dragging");
+    const startLayout = structuredClone(config.layout);
+    let moved = false;
+    let layoutChanged = false;
 
     const onMove = (ev) => {
+      const pointerDx = ev.clientX - startX;
+      const pointerDy = ev.clientY - startY;
+      if (!moved && Math.abs(pointerDx) + Math.abs(pointerDy) < 4) return;
+      moved = true;
+      item.classList.add("dragging");
+      ev.preventDefault();
       const dx = Math.round((ev.clientX - startX) / (cellW + gap));
-      const dy = Math.round((ev.clientY - startY) / (cellH + gap));
+      const dy = Math.round((ev.clientY - startY) / (cellH + rowGap));
       const newX = Math.max(0, Math.min(startGridX + dx, cols - pos.width));
       const newY = Math.max(0, Math.min(startGridY + dy, rows - pos.height));
+      const updateDragOffset = () => {
+        item.style.setProperty(
+          "--drag-offset-x",
+          `${pointerDx - (pos.x - startGridX) * (cellW + gap)}px`,
+        );
+        item.style.setProperty(
+          "--drag-offset-y",
+          `${pointerDy - (pos.y - startGridY) * (cellH + rowGap)}px`,
+        );
+      };
+      const target = { x: newX, y: newY, width: pos.width, height: pos.height };
+      const collisions = getOverlappingCardIds(startLayout, cardId, target);
+      const proposed = resolveCardMove(
+        startLayout,
+        cardId,
+        newX,
+        newY,
+        cols,
+        rows,
+      );
+      updateDropTargets(grid, collisions, !proposed);
 
-      if (newX !== pos.x || newY !== pos.y) {
-        pos.x = newX;
-        pos.y = newY;
-        item.style.gridColumn = `${pos.x + 1} / span ${pos.width}`;
-        item.style.gridRow = `${pos.y + 1} / span ${pos.height}`;
+      if (!proposed) {
+        updateDragOffset();
+        item.classList.remove("drop-rejected");
+        void item.offsetWidth;
+        item.classList.add("drop-rejected");
+        return;
       }
+
+      item.classList.remove("drop-rejected");
+      const previousRects = captureCardRects(grid);
+      updateLayoutObject(config.layout, proposed);
+      applyLayoutToGrid(grid, config.layout);
+      updateDragOffset();
+      animateLayoutMovement(previousRects, grid, cardId);
+      layoutChanged = !layoutsEqual(startLayout, config.layout);
     };
 
     const onUp = () => {
-      document.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseup", onUp);
       item.classList.remove("dragging");
-      localStorage.setItem("layout", JSON.stringify(config.layout));
+      item.style.removeProperty("--drag-offset-x");
+      item.style.removeProperty("--drag-offset-y");
+      item.classList.remove("drop-rejected");
+      clearDropTargets(grid);
+      if (item.contains(document.activeElement)) document.activeElement.blur();
+      if (layoutChanged) {
+        localStorage.setItem("layout", JSON.stringify(config.layout));
+        saveActiveProfileLayout();
+        getChangedCardIds(startLayout, config.layout).forEach(animateCardDrop);
+      }
     };
 
-    document.addEventListener("mousemove", onMove);
-    document.addEventListener("mouseup", onUp);
+    layoutEditorState.cancelPointer?.();
+    layoutEditorState.cancelPointer = trackPointer(item, e, onMove, onUp);
+  });
+}
+
+function setupCardSourceDrag(rail, grid) {
+  if (!rail || !grid) return;
+  const suppressClick = new WeakSet();
+
+  rail.querySelectorAll(".le-card-source").forEach((source) => {
+    source.addEventListener("click", (event) => {
+      if (!suppressClick.has(source)) return;
+      suppressClick.delete(source);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+  });
+
+  rail.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || event.isPrimary === false) return;
+    if (!layoutEditorState.modal) return;
+    if (event.target.closest(".le-settings-btn")) return;
+
+    const item = event.target.closest(".le-card-source");
+    if (
+      !item ||
+      !rail.contains(item) ||
+      item.classList.contains("in-layout") ||
+      !item.dataset.cardId ||
+      config.layout[item.dataset.cardId]
+    ) return;
+
+    const cardId = item.dataset.cardId;
+    const label = item.title || "Add card";
+    const preview = document.createElement("div");
+    preview.className = "le-card-drop-preview";
+    preview.textContent = label;
+    preview.setAttribute("aria-hidden", "true");
+
+    let gesture = null;
+    let dropTarget = null;
+    let proposedLayout = null;
+    let lastX = event.clientX;
+
+    const updatePreview = (pointerEvent) => {
+      dropTarget = getPaletteDropTarget(grid, pointerEvent);
+      proposedLayout = null;
+      if (!dropTarget) {
+        preview.remove();
+        clearDropTargets(grid);
+        return;
+      }
+
+      const position = {
+        x: dropTarget.x,
+        y: dropTarget.y,
+        width: 1,
+        height: 1,
+      };
+      const collisions = getOverlappingCardIds(config.layout, cardId, position);
+      const candidate = {
+        ...structuredClone(config.layout),
+        [cardId]: position,
+      };
+      proposedLayout = resolveCardMove(
+        candidate,
+        cardId,
+        position.x,
+        position.y,
+        config.gridCols || 3,
+        config.gridRows || 3,
+      );
+      updateDropTargets(grid, collisions, !proposedLayout);
+
+      preview.style.left = `${dropTarget.left}px`;
+      preview.style.top = `${dropTarget.top}px`;
+      preview.style.width = `${dropTarget.width}px`;
+      preview.style.height = `${dropTarget.height}px`;
+      preview.classList.toggle("blocked", !proposedLayout);
+      if (!preview.isConnected) document.body.appendChild(preview);
+    };
+
+    const onMove = (pointerEvent) => {
+      const deltaX = pointerEvent.clientX - event.clientX;
+      const deltaY = pointerEvent.clientY - event.clientY;
+      if (!gesture) {
+        if (Math.abs(deltaX) + Math.abs(deltaY) < 4) return;
+        gesture =
+          Math.abs(deltaX) > Math.abs(deltaY) * 1.5 ? "scroll" : "drag";
+      }
+      if (gesture === "scroll") {
+        rail.scrollLeft -= pointerEvent.clientX - lastX;
+        lastX = pointerEvent.clientX;
+        pointerEvent.preventDefault();
+        return;
+      }
+      item.classList.add("le-card-source-dragging");
+      pointerEvent.preventDefault();
+      updatePreview(pointerEvent);
+    };
+
+    const onUp = (pointerEvent) => {
+      item.classList.remove("le-card-source-dragging");
+      preview.remove();
+      clearDropTargets(grid);
+      if (gesture) {
+        suppressClick.add(item);
+        setTimeout(() => suppressClick.delete(item), 0);
+      }
+      if (gesture !== "drag" || pointerEvent?.type !== "pointerup") return;
+
+      updatePreview(pointerEvent);
+      preview.remove();
+      clearDropTargets(grid);
+      if (!dropTarget) return;
+      if (!proposedLayout) {
+        displayMessage(
+          "There is no room in this layout. Increase the grid size first.",
+          "error",
+        );
+        return;
+      }
+
+      const previousRects = captureCardRects(grid);
+      updateLayoutObject(config.layout, proposedLayout);
+      localStorage.setItem("layout", JSON.stringify(config.layout));
+      saveActiveProfileLayout();
+      renderLayout();
+      animateLayoutMovement(previousRects, grid, cardId);
+      animateCardDrop(cardId);
+      item.classList.add("in-layout");
+      item.setAttribute("aria-label", `Remove ${label}`);
+      item.setAttribute("aria-pressed", "true");
+      item.classList.remove("le-action-primary");
+      item.classList.add("le-action-remove");
+    };
+
+    layoutEditorState.cancelPointer?.();
+    layoutEditorState.cancelPointer = trackPointer(item, event, onMove, onUp);
   });
 }
 
 // ─── Card Resize Functionality ────────────────────────────────────────────
 
 export function setupCardResize(grid) {
-  grid.addEventListener("mousedown", (e) => {
-    const handle = e.target.closest(".resize-handle");
+  if (!grid || resizeGrids.has(grid)) return;
+  resizeGrids.add(grid);
+
+  grid.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.isPrimary === false) return;
+    if (!layoutEditorState.modal) return;
+    const handle = e.target.closest(".card-edit-resize-handle");
     if (!handle) return;
 
-    const item = handle.closest(".layout-item");
-    if (!item) return;
+    const cardId = handle.dataset.cardId;
+    const item = document.getElementById(`card-${cardId}`);
+    if (!item || item.parentElement !== grid) return;
 
-    const rect = grid.getBoundingClientRect();
-    const gap = 8;
     const cols = config.gridCols || 3;
     const rows = config.gridRows || 3;
-    const cellW = (rect.width - gap * (cols - 1)) / cols;
-    const cellH = (rect.height - gap * (rows - 1)) / rows;
+    const { cellW, cellH, gap, rowGap } = getGridMetrics(grid, cols, rows);
+    if (cellW <= 0 || cellH <= 0) return;
 
-    const cardId = item.dataset.cardId;
     const pos = config.layout[cardId];
     if (!pos) return;
 
@@ -492,13 +803,20 @@ export function setupCardResize(grid) {
     const startY = e.clientY;
     const startW = pos.width;
     const startH = pos.height;
+    let resized = false;
 
     item.classList.add("resizing");
     e.preventDefault();
 
     const onMove = (ev) => {
+      if (
+        Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) <
+        4
+      ) return;
+      resized = true;
+      ev.preventDefault();
       const dx = Math.round((ev.clientX - startX) / (cellW + gap));
-      const dy = Math.round((ev.clientY - startY) / (cellH + gap));
+      const dy = Math.round((ev.clientY - startY) / (cellH + rowGap));
 
       const newW = Math.max(1, Math.min(startW + dx, cols - pos.x));
       const newH = Math.max(1, Math.min(startH + dy, rows - pos.y));
@@ -508,20 +826,300 @@ export function setupCardResize(grid) {
         pos.height = newH;
         item.style.gridColumn = `${pos.x + 1} / span ${pos.width}`;
         item.style.gridRow = `${pos.y + 1} / span ${pos.height}`;
-        const hint = item.querySelector(".layout-item-hint");
-        if (hint) hint.textContent = `${pos.width} × ${pos.height} cells`;
+        syncStatusDot(cardId, pos);
       }
     };
 
     const onUp = () => {
-      document.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseup", onUp);
       item.classList.remove("resizing");
-      localStorage.setItem("layout", JSON.stringify(config.layout));
+      if (item.contains(document.activeElement)) document.activeElement.blur();
+      if (resized) {
+        localStorage.setItem("layout", JSON.stringify(config.layout));
+        saveActiveProfileLayout();
+      }
     };
 
-    document.addEventListener("mousemove", onMove);
-    document.addEventListener("mouseup", onUp);
+    layoutEditorState.cancelPointer?.();
+    layoutEditorState.cancelPointer = trackPointer(item, e, onMove, onUp);
+  });
+}
+
+function trackPointer(item, startEvent, onMove, onEnd) {
+  const pointerId = startEvent.pointerId;
+  let finished = false;
+  const cleanup = () => {
+    document.removeEventListener("pointermove", handleMove, true);
+    document.removeEventListener("pointerup", finish, true);
+    document.removeEventListener("pointercancel", finish, true);
+    window.removeEventListener("blur", finish);
+    item.removeEventListener("lostpointercapture", finish);
+    if (layoutEditorState.cancelPointer === finish) {
+      layoutEditorState.cancelPointer = null;
+    }
+  };
+  const handleMove = (event) => {
+    if (event.pointerId === pointerId) onMove(event);
+  };
+  const finish = (event) => {
+    if (
+      finished ||
+      (typeof event?.pointerId === "number" && event.pointerId !== pointerId)
+    ) return;
+    finished = true;
+    cleanup();
+    if (item.hasPointerCapture?.(pointerId)) item.releasePointerCapture(pointerId);
+    onEnd(event);
+  };
+
+  document.addEventListener("pointermove", handleMove, true);
+  document.addEventListener("pointerup", finish, true);
+  document.addEventListener("pointercancel", finish, true);
+  window.addEventListener("blur", finish);
+  item.addEventListener("lostpointercapture", finish);
+  item.setPointerCapture?.(pointerId);
+  return finish;
+}
+
+function getPaletteDropTarget(grid, event) {
+  const rect = grid.getBoundingClientRect();
+  if (
+    event.clientX < rect.left ||
+    event.clientX > rect.right ||
+    event.clientY < rect.top ||
+    event.clientY > rect.bottom
+  ) return null;
+
+  const elementUnderPointer = document.elementFromPoint?.(
+    event.clientX,
+    event.clientY,
+  );
+  if (elementUnderPointer && !grid.contains(elementUnderPointer)) return null;
+
+  const cols = config.gridCols || 3;
+  const rows = config.gridRows || 3;
+  const styles = getComputedStyle(grid);
+  const metrics = getGridMetrics(grid, cols, rows);
+  if (metrics.cellW <= 0 || metrics.cellH <= 0) return null;
+
+  const contentLeft =
+    rect.left +
+    (parseFloat(styles.borderLeftWidth) || 0) +
+    (parseFloat(styles.paddingLeft) || 0);
+  const contentTop =
+    rect.top +
+    (parseFloat(styles.borderTopWidth) || 0) +
+    (parseFloat(styles.paddingTop) || 0);
+  const x = Math.max(
+    0,
+    Math.min(
+      cols - 1,
+      Math.floor((event.clientX - contentLeft) / (metrics.cellW + metrics.gap)),
+    ),
+  );
+  const y = Math.max(
+    0,
+    Math.min(
+      rows - 1,
+      Math.floor(
+        (event.clientY - contentTop) / (metrics.cellH + metrics.rowGap),
+      ),
+    ),
+  );
+
+  return {
+    x,
+    y,
+    left: contentLeft + x * (metrics.cellW + metrics.gap),
+    top: contentTop + y * (metrics.cellH + metrics.rowGap),
+    width: metrics.cellW,
+    height: metrics.cellH,
+  };
+}
+
+function getGridMetrics(grid, cols, rows) {
+  const styles = getComputedStyle(grid);
+  const horizontalPadding =
+    (parseFloat(styles.paddingLeft) || 0) +
+    (parseFloat(styles.paddingRight) || 0);
+  const verticalPadding =
+    (parseFloat(styles.paddingTop) || 0) +
+    (parseFloat(styles.paddingBottom) || 0);
+  const gap = parseFloat(styles.columnGap || styles.gap) || 12;
+  const rowGap = parseFloat(styles.rowGap || styles.gap) || gap;
+  const width = grid.clientWidth - horizontalPadding;
+  const height = grid.clientHeight - verticalPadding;
+  return {
+    gap,
+    rowGap,
+    cellW: (width - gap * (cols - 1)) / cols,
+    cellH: (height - rowGap * (rows - 1)) / rows,
+  };
+}
+
+function updateLayoutObject(current, next) {
+  for (const id of Object.keys(current)) {
+    if (!(id in next)) delete current[id];
+  }
+  for (const [id, position] of Object.entries(next)) {
+    if (current[id]) Object.assign(current[id], position);
+    else current[id] = { ...position };
+  }
+}
+
+function applyLayoutToGrid(grid, layout) {
+  for (const [cardId, position] of Object.entries(layout)) {
+    const element = document.getElementById(`card-${cardId}`);
+    if (!element || element.parentElement !== grid) continue;
+    element.style.gridColumn = `${position.x + 1} / span ${position.width}`;
+    element.style.gridRow = `${position.y + 1} / span ${position.height}`;
+    syncStatusDot(cardId, position);
+  }
+}
+
+function captureCardRects(grid) {
+  return new Map(
+    [...grid.querySelectorAll(".card-container")].map((element) => [
+      element.id.slice("card-".length),
+      element.getBoundingClientRect(),
+    ]),
+  );
+}
+
+function animateLayoutMovement(previousRects, grid, movingCardId) {
+  if (
+    config.motionEffects === false ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+  ) return;
+  for (const [cardId, previousRect] of previousRects) {
+    if (cardId === movingCardId) continue;
+    const element = document.getElementById(`card-${cardId}`);
+    if (!element || element.parentElement !== grid || !element.animate) continue;
+    const currentRect = element.getBoundingClientRect();
+    const deltaX = previousRect.left - currentRect.left;
+    const deltaY = previousRect.top - currentRect.top;
+    if (Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1) continue;
+    element.getAnimations?.().forEach((animation) => animation.cancel());
+    element.animate(
+      [
+        { transform: `translate(${deltaX}px, ${deltaY}px)` },
+        { transform: "translate(0, 0)" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }
+}
+
+function layoutsEqual(first, second) {
+  const firstIds = Object.keys(first);
+  const secondIds = Object.keys(second);
+  return (
+    firstIds.length === secondIds.length &&
+    firstIds.every(
+      (id) =>
+        second[id] &&
+        first[id].x === second[id].x &&
+        first[id].y === second[id].y &&
+        first[id].width === second[id].width &&
+        first[id].height === second[id].height,
+    )
+  );
+}
+
+function getChangedCardIds(first, second) {
+  return [...new Set([...Object.keys(first), ...Object.keys(second)])].filter(
+    (id) =>
+      !first[id] ||
+      !second[id] ||
+      first[id].x !== second[id].x ||
+      first[id].y !== second[id].y ||
+      first[id].width !== second[id].width ||
+      first[id].height !== second[id].height,
+  );
+}
+
+const dropAnimationTimers = new WeakMap();
+
+function animateCardDrop(cardId) {
+  const element = document.getElementById(`card-${cardId}`);
+  if (
+    !element ||
+    config.motionEffects === false ||
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+  ) return;
+  const timer = dropAnimationTimers.get(element);
+  if (timer) clearTimeout(timer);
+  element.classList.remove("drop-success");
+  void element.offsetWidth;
+  element.classList.add("drop-success");
+  dropAnimationTimers.set(
+    element,
+    setTimeout(() => {
+      element.classList.remove("drop-success");
+      dropAnimationTimers.delete(element);
+    }, 420),
+  );
+}
+
+function updateDropTargets(grid, cardIds, blocked) {
+  clearDropTargets(grid);
+  for (const cardId of cardIds) {
+    const element = document.getElementById(`card-${cardId}`);
+    if (!element || element.parentElement !== grid) continue;
+    element.classList.add("drop-target");
+    if (blocked) element.classList.add("drop-target-blocked");
+  }
+}
+
+function clearDropTargets(grid) {
+  grid
+    .querySelectorAll(".drop-target")
+    .forEach((element) =>
+      element.classList.remove("drop-target", "drop-target-blocked"),
+    );
+}
+
+function syncStatusDot(cardId, position) {
+  const grid = document.getElementById("container");
+  const dot = renderer.getDots().find(([id]) => id === cardId)?.[1];
+  if (dot) {
+    dot.style.gridColumn = `${position.x + 1} / span ${position.width}`;
+    dot.style.gridRow = `${position.y + 1} / span ${position.height}`;
+  }
+  const resizeHandle = [...(grid?.querySelectorAll(".card-edit-resize-handle") || [])]
+    .find((handle) => handle.dataset.cardId === cardId);
+  if (resizeHandle) {
+    resizeHandle.style.gridColumn = `${position.x + 1} / span ${position.width}`;
+    resizeHandle.style.gridRow = `${position.y + 1} / span ${position.height}`;
+  }
+}
+
+function setupCardRemove(grid) {
+  if (!grid || removeGrids.has(grid)) return;
+  removeGrids.add(grid);
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest(".card-edit-remove");
+    if (!button || !layoutEditorState.modal) return;
+    event.preventDefault();
+    event.stopPropagation();
+    delete config.layout[button.dataset.cardId];
+    localStorage.setItem("layout", JSON.stringify(config.layout));
+    saveActiveProfileLayout();
+    renderLayout();
+    refreshLayoutEditor(layoutEditorState.modal);
+  });
+}
+
+function setupCardSettings(grid) {
+  if (!grid || settingsGrids.has(grid)) return;
+  settingsGrids.add(grid);
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest(".card-edit-settings");
+    if (!button || !layoutEditorState.modal) return;
+    event.preventDefault();
+    event.stopPropagation();
+    // Cards rebuild their contents as they update, which can replace this
+    // button, so the window is not tied to it for returning focus.
+    openCardSettings(button.dataset.cardId, null, layoutEditorState.modal);
   });
 }
 
