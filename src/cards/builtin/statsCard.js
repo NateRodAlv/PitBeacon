@@ -157,7 +157,6 @@ export function createStatsCard() {
       }
 
       const body = element.querySelector(".stats-body");
-      const refreshButton = element.querySelector(".pit-add-btn");
       const teamNumber = String(sdk.getConfig("teamNumber") || "").trim();
       const cardSettings = sdk.getCardSettings("stats-card", {
         autoScroll: false,
@@ -203,7 +202,6 @@ export function createStatsCard() {
           return;
         }
 
-        refreshButton.disabled = true;
         setMessage(body, "Loading Match13 team stats…");
         try {
           const response = await fetch(
@@ -258,11 +256,10 @@ export function createStatsCard() {
           setMessage(body, message, true);
           reportStatus(element, "failed", element._cardStatus?.lastUpdate ?? null);
         } finally {
-          refreshButton.disabled = false;
+
         }
       };
 
-      refreshButton.onclick = loadData;
       const loadKey = `${teamNumber}:${year}:${match13ApiKey}:${match13ProxyUrl}`;
       if (element._statsLoadKey !== loadKey) {
         element._statsLoadKey = loadKey;
