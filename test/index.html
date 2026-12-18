@@ -43,10 +43,10 @@
     <!-- Stylesheets and Resources -->
     <link rel="icon" href="favicon.png" type="image/png" />
     <meta name="theme-color" content="#1a1a1a" />
-    <script type="module" crossorigin src="./assets/main-D4hVYbkV.js"></script>
+    <script type="module" crossorigin src="./assets/main-ywSupEHe.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/robotParts-B5d1Fs7v.js">
     <link rel="stylesheet" crossorigin href="./assets/robotParts-co0e0yaI.css">
-    <link rel="stylesheet" crossorigin href="./assets/main-ULA7odj0.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-CF1rqRDV.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div class="header" id="header">
@@ -584,6 +584,14 @@
                 <option value="--text-primary">Primary text</option>
                 <option value="--text-muted">Muted text</option>
                 <option value="--text-dim">Dim text</option>
+                <optgroup
+                  id="broadcastColorOptions"
+                  label="Broadcast background"
+                >
+                  <option value="--broadcast-glow-1">Glow: top left</option>
+                  <option value="--broadcast-glow-2">Glow: right</option>
+                  <option value="--broadcast-glow-3">Glow: bottom</option>
+                </optgroup>
               </select>
               <input
                 type="color"
@@ -597,7 +605,9 @@
               </button>
             </div>
             <p class="custom-colors-hint">
-              Changes preview immediately and are saved in this browser.
+              Changes preview immediately and are saved in this browser. The
+              Broadcast background glows appear in this list while the
+              Broadcast style is selected.
             </p>
           </div>
         </div>
