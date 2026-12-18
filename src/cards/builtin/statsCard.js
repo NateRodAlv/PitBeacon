@@ -255,8 +255,6 @@ export function createStatsCard() {
             : error.message || "An unexpected error occurred.";
           setMessage(body, message, true);
           reportStatus(element, "failed", element._cardStatus?.lastUpdate ?? null);
-        } finally {
-
         }
       };
 
