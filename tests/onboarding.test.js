@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+// Finishing the wizard writes into the settings form, which these tests do not build.
+vi.mock("../src/app/settings.js", () => ({ applyBasicSettings: vi.fn() }));
+
 import { config } from "../src/app/context.js";
+import { applySiteStyle } from "../src/app/siteStyles.js";
 import { openSetupWizard } from "../src/app/onboarding.js";
 
 describe("setup wizard Test Mode", () => {
@@ -9,6 +13,7 @@ describe("setup wizard Test Mode", () => {
     document.querySelector(".setup-wizard .pb-btn-link")?.click();
     document.body.innerHTML = "";
     localStorage.clear();
+    applySiteStyle("classic", false);
     config.tbaapikey = originalTbaKey;
     vi.unstubAllGlobals();
   });
@@ -58,7 +63,34 @@ describe("setup wizard Test Mode", () => {
     selects[1].value = "2024-04-04";
     selects[1].dispatchEvent(new Event("change", { bubbles: true }));
     dialog.querySelector("[data-wizard-next]").click();
-    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Look & feel");
+    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Theme");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("previews a theme and only saves it when setup is finished", () => {
+    localStorage.setItem("welcomeDismissed2027", "true");
+    openSetupWizard();
+    const dialog = document.querySelector(".setup-wizard");
+    for (let i = 0; i < 3; i += 1) dialog.querySelector("[data-wizard-next]").click();
+    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Theme");
+
+    dialog.querySelector('[data-site-style="broadcast"]').click();
+    expect(document.documentElement.dataset.appearanceStyle).toBe("broadcast");
+    expect(localStorage.getItem("siteStyle")).toBeNull();
+
+    dialog.querySelector("[data-wizard-next]").click();
+    dialog.querySelector("[data-wizard-next]").click();
+    return vi.waitFor(() => expect(localStorage.getItem("siteStyle")).toBe("broadcast"));
+  });
+
+  it("puts the theme back when setup is skipped", () => {
+    localStorage.setItem("welcomeDismissed2027", "true");
+    openSetupWizard();
+    const dialog = document.querySelector(".setup-wizard");
+    for (let i = 0; i < 3; i += 1) dialog.querySelector("[data-wizard-next]").click();
+    dialog.querySelector('[data-site-style="competition"]').click();
+    expect(document.documentElement.dataset.appearanceStyle).toBe("competition");
+    dialog.querySelector(".pb-btn-link").click();
+    expect(document.documentElement.dataset.appearanceStyle).toBeUndefined();
   });
 });

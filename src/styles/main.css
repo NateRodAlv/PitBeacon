@@ -4596,6 +4596,8 @@ input[type="checkbox"].flag-toggle:checked::after {
 .wizard-result { margin: 0; font-size: 0.78rem; color: var(--text-muted); }
 .wizard-result[data-ok="true"] { color: var(--status-ok); }
 .wizard-result[data-ok="false"] { color: var(--status-bad); }
+.wizard-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.wizard-themes .site-style-option[aria-checked="true"] { border-color: var(--accent-hover); box-shadow: 0 0 0 1px var(--accent-hover); }
 .wizard-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .wizard-swatch { width: 38px; height: 38px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
 .wizard-swatch[aria-checked="true"] { border-color: var(--text-primary); box-shadow: 0 0 0 2px var(--bg-surface) inset; }

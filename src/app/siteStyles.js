@@ -6,7 +6,7 @@ const SITE_STYLES = new Set([DEFAULT_STYLE, "competition", "broadcast"]);
 
 let activeSiteStyle = DEFAULT_STYLE;
 
-function applySiteStyle(style, persist = true) {
+export function applySiteStyle(style, persist = true) {
   if (!SITE_STYLES.has(style)) {
     throw new Error(`Unknown website style: ${style}`);
   }
