@@ -8,9 +8,20 @@ import { describePrediction } from '../../core/predictions.js';
 const DEFAULT_SETTINGS = {
     autoScroll: false,
     autoScrollSpeed: 30,
-    showMatchTime: true,
+    pinNextMatch: false,
     showPredictions: false,
 };
+
+// "1h 5m 20s" once an hour or more is left, otherwise "5m 20s".
+export function formatCountdown(totalSeconds) {
+    const total = Math.max(0, Math.floor(totalSeconds));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return hours > 0
+        ? `${hours}h ${minutes}m ${seconds}s`
+        : `${minutes}m ${seconds}s`;
+}
 
 export function createMatchCard() {
     return {
@@ -33,10 +44,10 @@ export function createMatchCard() {
                 max: 120,
                 step: 1,
             },
-            showMatchTime: {
+            pinNextMatch: {
                 type: 'checkbox',
-                label: 'Show match time',
-                default: true,
+                label: 'Keep the next match in view while auto-scrolling',
+                default: false,
             },
             showPredictions: {
                 type: 'checkbox',
@@ -84,7 +95,9 @@ function renderMatchCardContent(element, state, sdk) {
     try {
         renderMatchCardBody(element, state, sdk);
         const settings = cardSettingsFor(sdk);
-        setCardAutoScroll(element, settings?.autoScroll, settings?.autoScrollSpeed);
+        setCardAutoScroll(element, settings?.autoScroll, settings?.autoScrollSpeed, {
+            scroller: '.match-list',
+        });
     } finally {
         if (editControls) element.appendChild(editControls);
     }
@@ -95,11 +108,16 @@ function cardSettingsFor(sdk) {
 }
 
 function renderMatchCardBody(element, state, sdk) {
+    const settings = cardSettingsFor(sdk);
     const options = {
-        showMatchTime: cardSettingsFor(sdk).showMatchTime !== false,
-        showPredictions: cardSettingsFor(sdk).showPredictions === true,
+        showPredictions: settings.showPredictions === true,
         predictions: state.currentPredictions || null,
     };
+    // The list is rebuilt every second, so keep wherever it was scrolled to.
+    const previousList = element.querySelector('.match-list');
+    const scrolled = previousList
+        ? { top: previousList.scrollTop, left: previousList.scrollLeft }
+        : null;
     const matches = state.currentMatches || [];
     const teamNumber = sdk.getConfig('teamNumber');
     const currentTime = Math.floor(state.fullDate?.getTime() / 1000 || Date.now() / 1000);
@@ -143,16 +161,14 @@ function renderMatchCardBody(element, state, sdk) {
                     const card = document.createElement('div');
                     card.className = 'match-card';
                     
-                    const minutes = Math.max(0, Math.floor(timeUntil / 60));
-                    const seconds = Math.max(0, Math.floor(timeUntil % 60));
                     const countdownClass = timeUntil < 30 ? 'countdown-urgent' : 'countdown-warning';
                     
                     card.innerHTML = `
                         <div class="upcoming-basicinfo">
                             <h1 class="match-title">${icon("clock", 22)} Match Starting Soon!</h1>
                             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-                            ${renderMatchTime(matchStartTime, options)}
-                            <p class="${countdownClass}">Time Until: ${minutes}m ${seconds}s</p>
+                            ${renderMatchTime(matchStartTime)}
+                            <p class="${countdownClass}">Time Until: <span class="countdown-value">${formatCountdown(timeUntil)}</span></p>
                             ${renderPrediction(match, teamNumber, options)}
                         </div>
                         <div class="upcoming-teams">
@@ -180,12 +196,33 @@ function renderMatchCardBody(element, state, sdk) {
                 }
             }
 
-            element.appendChild(container);
+            // With auto-scroll on, the very next match can stay put in a more
+            // compact form while the rest of the list scrolls beside or below it.
+            const pinNext = settings.autoScroll === true
+                && settings.pinNextMatch === true
+                && container.classList.contains('match-list')
+                && container.children.length > 1;
+            if (pinNext) {
+                const first = container.firstElementChild;
+                first.classList.add('match-compact');
+                const pinned = document.createElement('div');
+                pinned.className = 'match-pinned';
+                pinned.appendChild(first);
+                const stage = document.createElement('div');
+                stage.className = 'match-stage';
+                stage.append(pinned, container);
+                element.appendChild(stage);
+            } else {
+                element.appendChild(container);
+            }
+            if (scrolled) {
+                container.scrollTop = scrolled.top;
+                container.scrollLeft = scrolled.left;
+            }
 }
 
-// Helper: the estimated start time line, when the card is set to show it
-function renderMatchTime(startTime, options) {
-    if (!options.showMatchTime) return '';
+// Helper: the estimated start time line
+function renderMatchTime(startTime) {
     const time = new Date(startTime * 1000).toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit',
@@ -259,15 +296,13 @@ function createUpcomingCard(match, currentTime, teamNumber, options) {
     card.className = 'upcomingmatch-card';
     
     const timeUntil = Math.max(0, match.predicted_time - currentTime);
-    const minutes = Math.floor(timeUntil / 60);
-    const seconds = Math.floor(timeUntil % 60);
     
     card.innerHTML = `
         <div class="upcoming-basicinfo">
             <h1 class="match-title">Upcoming Match</h1>
             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-            ${renderMatchTime(match.predicted_time, options)}
-            <p class="countdown-warning">Time Until: ${minutes}m ${seconds}s</p>
+            ${renderMatchTime(match.predicted_time)}
+            <p class="countdown-warning">Time Until: <span class="countdown-value">${formatCountdown(timeUntil)}</span></p>
             ${renderPrediction(match, teamNumber, options)}
         </div>
         <div class="upcoming-teams">

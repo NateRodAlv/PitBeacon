@@ -7,6 +7,7 @@ import "./styles/themes/shared.css";
 import "./styles/themes/classic.css";
 import "./styles/themes/competition.css";
 import "./styles/themes/broadcast.css";
+import "./styles/themes/fit.css";
 import "./ui/floatingModal.css";
 import "./viewer/viewer.css";
 import "@fontsource-variable/rubik";

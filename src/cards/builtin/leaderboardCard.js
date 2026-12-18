@@ -74,6 +74,7 @@ export function createLeaderboardCard() {
                 element,
                 cardSettings.autoScroll,
                 cardSettings.autoScrollSpeed,
+                { scroller: '.leaderboard-wrap' },
             );
         }
     };
