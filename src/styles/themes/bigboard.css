@@ -1,0 +1,168 @@
+/* Big Board: signage for reading across a loud pit. Black, white and safety
+   yellow, heavy wide numerals, thick frames, no decoration and no motion.
+   Card layouts come from classic.css. */
+
+html[data-appearance-style="bigboard"] {
+  --pb-font: "Archivo Variable", "Rubik Variable", sans-serif;
+  --bg-base: #000000;
+  --bg-surface: #0b0b0b;
+  --bg-raised: #1c1c1c;
+  --bg-input: #2e2e2e;
+  --accent: #ffd400;
+  --pb-card-radius-scale: 0;
+  --pb-card-border-width: 3px;
+  --accent-hover: #ffd400;
+  --border: #5c5c5c;
+  --border-accent: #ffd400;
+  --text-primary: #ffffff;
+  --text-muted: #e0e0e0;
+  --text-dim: #b0b0b0;
+  --status-warn: #ffd400;
+  --status-bad: #ff5449;
+  --alliance-red: #e0231c;
+  --alliance-blue: #1565e8;
+
+  .header {
+    background: #ffd400;
+    border: 0;
+    color: #000;
+    /* Everything in the yellow bar prints in black. */
+    --text-primary: #000;
+    --text-muted: #1a1a1a;
+    --text-dim: #333;
+    --bg-raised: #e6bd00;
+    --bg-input: #e6bd00;
+    --border: #000;
+    --accent: #000;
+  }
+  /* A black keyline keeps the yellow logo legible on the yellow bar. */
+  .logo-img {
+    filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);
+  }
+  #hideTopBtn {
+    color: #000;
+    opacity: 1;
+  }
+  .header .mheader-btn {
+    opacity: 1;
+  }
+  .time-display {
+    color: #000;
+    font-size: 2.6rem;
+    font-weight: 900;
+    font-stretch: 120%;
+    letter-spacing: -0.02em;
+  }
+  .header-btn.active,
+  .header-btn.active svg {
+    color: #ffd400;
+    stroke: #ffd400;
+  }
+  :is(.match-card, .upcomingmatch-card, .pit-notes, .webcast-card, .robot-viewer-frame, .fallback-card, #card-leaderboard-card, #card-stats-card) {
+    background: var(--bg-surface);
+    border: 3px solid #fff;
+    border-radius: 0;
+  }
+  .match-card {
+    border: 6px solid #ffd400;
+  }
+  :is(.match-title, .pit-title, .stats-section-title) {
+    font-weight: 800;
+    font-stretch: 75%;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .match-title {
+    font-size: 1.35rem;
+  }
+  .upcoming-basicinfo p {
+    color: var(--text-primary);
+    font-size: 1.05rem;
+  }
+  .upcoming-basicinfo p.countdown-warning,
+  .upcoming-basicinfo p.countdown-urgent {
+    color: #ffd400;
+    font-size: clamp(1.5rem, 8cqw, 2.4rem);
+    font-weight: 900;
+    line-height: 1.05;
+  }
+  .upcoming-basicinfo p.countdown-urgent {
+    color: var(--status-bad);
+    animation: none;
+  }
+  .alliance-group p:is(.red, .blue) {
+    border: 0;
+    border-radius: 0;
+    color: #fff !important;
+    font-size: 1.3rem;
+    font-weight: 900;
+    font-stretch: 85%;
+  }
+  .alliance-group p.red { background: var(--alliance-red); }
+  .alliance-group p.blue { background: var(--alliance-blue); }
+  .alliance-group p.red.highlight,
+  .alliance-group p.blue.highlight {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  #card-leaderboard-card .leaderboard-table thead th {
+    background: #fff;
+    color: #000;
+    font-size: 0.9rem;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  #card-leaderboard-card .leaderboard-table tbody td {
+    color: #fff;
+    border-bottom: 2px solid #333;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+    background: #ffd400 !important;
+    color: #000 !important;
+  }
+  .stats-primary {
+    background: #ffd400;
+    border: 0;
+    border-radius: 0;
+  }
+  .stats-primary :is(.stats-label, .stats-primary-value) {
+    color: #000;
+    font-weight: 900;
+  }
+  .stats-value {
+    font-weight: 900;
+  }
+  :is(.pit-card, .checkin-row, .part-card, .settingscontainer, .settingsdiv, .custom-colors-shell, .docs-shell, .le-shell, .cards-shell, .profile-btn) {
+    border-radius: 0;
+  }
+  /* Black ink on yellow buttons. */
+  :is(.savebutton, .pit-add-btn, .pit-notes-tab.active, .pb-empty-action, .empty-state button) {
+    color: #000;
+  }
+}
+
+/* Wide leaderboard: highlight our whole row as one band, not cell by cell. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html[data-appearance-style="bigboard"] #card-leaderboard-card .leaderboard-table tbody tr.my-team {
+    background: #ffd400;
+    box-shadow: inset 0 0 0 2px #ffd400;
+  }
+  html[data-appearance-style="bigboard"] #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+    background: transparent !important;
+    border: 0;
+  }
+}
+
+/* Narrow leaderboards shrink the numerals so all three columns stay visible. */
+html[data-appearance-style="bigboard"] #card-leaderboard-card .leaderboard-table tbody td {
+  padding-inline: 4px;
+  font-size: clamp(0.85rem, 7cqw, 1.35rem);
+}
+html[data-appearance-style="bigboard"] .pit-notes .pit-notes-tab[class*="active"],
+html[data-appearance-style="bigboard"] .pit-notes .pit-notes-tab[aria-selected="true"] {
+  background: #ffd400;
+  color: #000;
+}

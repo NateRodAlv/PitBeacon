@@ -21,6 +21,9 @@ const SITE_STYLE_CHOICES = [
   { value: "classic", name: "Classic", text: "Clean and balanced" },
   { value: "competition", name: "Competition", text: "Sports scoreboard with bold type" },
   { value: "broadcast", name: "Broadcast", text: "Minimal frosted glass" },
+  { value: "whiteboard", name: "Whiteboard", text: "Dry-erase markers on white" },
+  { value: "blueprint", name: "Blueprint", text: "Engineering drawing sheet" },
+  { value: "bigboard", name: "Big Board", text: "Huge, high-contrast signage" },
 ];
 
 const ACCENT_VARS = ["--accent", "--accent-hover", "--border-accent"];

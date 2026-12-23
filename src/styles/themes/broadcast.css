@@ -1,4 +1,4 @@
-/* Broadcast: Classic's restraint on frosted glass. Soft light behind, thin
+/* Broadcast: frosted glass over stage lighting. Light, open numerals, thin
    edges, lots of air. Wide cards become bento grids and side rails. */
 
 html[data-appearance-style="broadcast"] {
@@ -15,9 +15,29 @@ html[data-appearance-style="broadcast"] {
 
   /* The three glows behind the glass. People can change them in the appearance
      editor, which sets these properties on <html>. */
+  --pb-font: "Sora Variable", "Rubik Variable", sans-serif;
+  --bg-base: #0b0920;
+  --bg-surface: #1b1838;
+  --bg-raised: #27234a;
+  --bg-input: #36315f;
+  --accent: #5b4be0;
+  --accent-hover: #7a6bff;
+  --text-muted: #bdb8dc;
   --broadcast-glow-1: var(--accent-hover);
-  --broadcast-glow-2: rgb(30, 140, 170);
-  --broadcast-glow-3: rgb(150, 60, 150);
+  --broadcast-glow-2: rgb(0, 190, 200);
+  --broadcast-glow-3: rgb(255, 80, 150);
+
+  .time-display {
+    color: var(--text-primary);
+    font-size: 1.9rem;
+    font-weight: 200;
+    letter-spacing: 0.02em;
+  }
+  .upcoming-basicinfo p.countdown-warning {
+    font-size: 1.6rem;
+    font-weight: 200;
+    line-height: 1.25;
+  }
 
   /* The glass needs some colour behind it to be visible. */
   body {
@@ -562,13 +582,7 @@ html[data-appearance-style="broadcast"] {
   }
 }
 
-/* Solid surfaces for people who ask for less transparency. */
-@media (prefers-reduced-transparency: reduce) {
-  html[data-appearance-style="broadcast"] {
-    --glass: var(--bg-surface);
-    --glass-blur: none;
-  }
-
+html[data-appearance-style="broadcast"] {
   .profile-switcher { gap: 4px 6px; }
   .profile-btn {
     color: var(--text-primary);
@@ -583,5 +597,13 @@ html[data-appearance-style="broadcast"] {
     background: color-mix(in srgb, var(--accent) 38%, var(--bg-surface)) !important;
     border-color: color-mix(in srgb, var(--accent-hover) 75%, var(--glass-edge)) !important;
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent), 0 3px 12px rgb(0 0 0 / 20%);
+  }
+}
+
+/* Solid surfaces for people who ask for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  html[data-appearance-style="broadcast"] {
+    --glass: var(--bg-surface);
+    --glass-blur: none;
   }
 }

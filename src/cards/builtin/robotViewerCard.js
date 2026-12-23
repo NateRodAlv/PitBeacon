@@ -26,8 +26,9 @@ const VIEWER_FLOATING_PANELS = {
   },
 };
 
-function themeSnapshot() {
-  const style = getComputedStyle(document.documentElement);
+// Read from the card, so a style can give the dark 3D view its own colours.
+function themeSnapshot(element) {
+  const style = getComputedStyle(element);
   const vars = {};
   for (const name of THEME_VARS) {
     const value = style.getPropertyValue(name).trim();
@@ -60,7 +61,7 @@ export function createRobotViewerCard() {
       const viewerPanels = new Map();
 
       const post = (message) => frame.contentWindow?.postMessage({ source: "pitbeacon", ...message }, location.origin);
-      const sendTheme = () => post({ type: "theme", vars: themeSnapshot() });
+      const sendTheme = () => post({ type: "theme", vars: themeSnapshot(element) });
       const closeFloatingWindows = () => {
         [...floatingWindows.values()].forEach((floatingWindow) =>
           floatingWindow.close(false),
@@ -128,7 +129,7 @@ export function createRobotViewerCard() {
         }
       };
       const observer = new MutationObserver(sendTheme);
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme"] });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class", "data-theme", "data-appearance-style"] });
 
       // A model saved by the setup wizard: reload the viewer so it picks it up.
       const onModelSaved = () => {

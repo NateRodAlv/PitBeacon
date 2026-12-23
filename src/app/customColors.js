@@ -1,4 +1,3 @@
-import { config } from "./context.js";
 import { displayMessage } from "../core/notifications.js";
 
 const BASE_COLOR_VARS = [
@@ -123,65 +122,11 @@ export function setupCustomColorsEditor(modal) {
   });
 
   colorReset.addEventListener("click", () => {
-    const defaultColors = {
-      dark: {
-        "--bg-base": "rgb(22, 22, 22)",
-        "--bg-surface": "rgb(30, 30, 30)",
-        "--bg-raised": "rgb(40, 40, 40)",
-        "--bg-input": "rgb(50, 50, 50)",
-        "--accent": "rgb(47, 48, 112)",
-        "--accent-hover": "rgb(60, 62, 140)",
-        "--border": "rgba(255, 255, 255, 0.07)",
-        "--border-accent": "rgba(47, 48, 112, 0.6)",
-        "--text-primary": "rgb(240, 240, 240)",
-        "--text-muted": "rgb(160, 155, 155)",
-        "--text-dim": "rgb(100, 98, 98)",
-      },
-      light: {
-        "--bg-base": "rgb(245, 245, 247)",
-        "--bg-surface": "rgb(235, 235, 238)",
-        "--bg-raised": "rgb(225, 225, 230)",
-        "--bg-input": "rgb(210, 210, 215)",
-        "--accent": "rgb(47, 48, 112)",
-        "--accent-hover": "rgb(70, 72, 160)",
-        "--border": "rgba(0, 0, 0, 0.1)",
-        "--border-accent": "rgba(47, 48, 112, 0.3)",
-        "--text-primary": "rgb(20, 20, 22)",
-        "--text-muted": "rgb(80, 85, 90)",
-        "--text-dim": "rgb(130, 135, 140)",
-      },
-      "high-contrast": {
-        "--bg-base": "rgb(0, 0, 0)",
-        "--bg-surface": "rgb(15, 15, 15)",
-        "--bg-raised": "rgb(30, 30, 30)",
-        "--bg-input": "rgb(50, 50, 50)",
-        "--accent": "rgb(0, 255, 255)",
-        "--accent-hover": "rgb(0, 200, 200)",
-        "--border": "rgba(0, 255, 255, 0.3)",
-        "--border-accent": "rgba(0, 255, 255, 0.6)",
-        "--text-primary": "rgb(255, 255, 255)",
-        "--text-muted": "rgb(200, 200, 200)",
-        "--text-dim": "rgb(150, 150, 150)",
-      },
-    };
+    // Every default lives in a stylesheet (and differs per website style), so
+    // dropping the override restores it.
     const variable = colorEl.value;
-    if (BROADCAST_COLOR_VARS.includes(variable)) {
-      // Their defaults live in the stylesheet, so dropping the override restores them.
-      document.documentElement.style.removeProperty(variable);
-      saveCustomColors();
-      updateCustomColorPicker();
-      displayMessage(`Reset ${variable} to default`, "message");
-      return;
-    }
-    const defaultValue = defaultColors[config.theme || "dark"]?.[variable];
-    if (!defaultValue) return;
-
-    document.documentElement.style.setProperty(variable, defaultValue);
-    const customColors = JSON.parse(
-      localStorage.getItem("customColors") || "{}",
-    );
-    delete customColors[variable];
-    localStorage.setItem("customColors", JSON.stringify(customColors));
+    document.documentElement.style.removeProperty(variable);
+    saveCustomColors();
     updateCustomColorPicker();
     displayMessage(`Reset ${variable} to default`, "message");
   });

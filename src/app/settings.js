@@ -354,6 +354,7 @@ export function setupSettingsListeners() {
   window.addEventListener("pitbeacon:site-style", (event) => {
     syncBroadcastColorOptions($("customColorsModal"), event.detail);
     updateCustomColorPicker();
+    updateCustomColorPicker();
   });
   $("openAppearanceEditorBtn")?.addEventListener("click", () => {
     const modal = $("customColorsModal");
