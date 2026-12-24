@@ -1958,10 +1958,54 @@ input[type="checkbox"].flag-toggle:checked::after {
 .appearance-panel[hidden] {
   display: none;
 }
-.custom-colors-body > label {
-  color: var(--text-muted);
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+}
+.color-grid[hidden] {
+  display: none;
+}
+.color-swatch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.color-swatch label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text-primary);
   font-size: 0.8rem;
-  font-weight: 500;
+  cursor: pointer;
+}
+.color-swatch input {
+  flex: none;
+  width: 34px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.color-swatch-reset {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.color-editor-reset {
+  align-self: flex-start;
 }
 .custom-colors-hint {
   margin: 0;
@@ -2029,7 +2073,7 @@ input[type="checkbox"].flag-toggle:checked::after {
 }
 .site-style-preview {
   display: flex;
-  height: 82px;
+  height: 72px;
   flex-direction: column;
   gap: 7px;
   padding: 8px;

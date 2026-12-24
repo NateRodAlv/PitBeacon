@@ -51,7 +51,7 @@ export function createMatchCard() {
             },
             showPredictions: {
                 type: 'checkbox',
-                label: 'Show predicted match outcome',
+                label: 'Show predicted match outcome (needs a Match13 key)',
                 default: false,
             },
         },

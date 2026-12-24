@@ -2,6 +2,7 @@ import { flattenPredictions } from "../core/predictions.js";
 import { hasRealTbaKey, seasonFor } from "./tba.js";
 
 const TBA_API = "https://www.thebluealliance.com/api/v3";
+const MATCH13_INTERVAL_MS = 120_000;
 const SOURCE_NAMES = [
   "currentMatches",
   "currentEventData",
@@ -44,6 +45,7 @@ export class DataSourceManager {
 
   clearCache() {
     this._store.clear();
+    this._forecast = null;
   }
 
   getSourceNames() {
@@ -154,9 +156,9 @@ export class DataSourceManager {
       if (matches) eventData = event;
       const rankingsResult = await this._tba(`/event/${event.key}/rankings`);
       rankings = rankingsResult?.rankings ?? null;
-      // Predictions only exist for some events, so a missing or failed one is fine.
-      const predictionsResult = await this._tba(`/event/${event.key}/predictions`, { optional: true });
-      predictions = predictionsResult ? flattenPredictions(predictionsResult) : null;
+      // Forecasts come from Match13 and are optional: a missing key or a failed
+      // request never marks the rest of the data stale.
+      predictions = await this._match13Predictions(event.key);
     }
 
     return {
@@ -167,6 +169,33 @@ export class DataSourceManager {
       stale: this._round.failed,
       fetchedAt: this.lastSuccessAt,
     };
+  }
+
+  /**
+   * Match13's forecasts for the event, through PitBeacon's proxy (Match13 sends
+   * no CORS headers). Asked for at most every two minutes, failures included, to
+   * stay inside the key's rate limit; the last good answer is kept meanwhile.
+   */
+  async _match13Predictions(eventKey) {
+    const key = String(this._config.match13apikey || "").trim().replace(/^Bearer\s+/i, "");
+    const proxy = String(this._config.match13ProxyUrl || "").trim().replace(/\/+$/, "");
+    if (!key.startsWith("m13_live_") || !proxy) return null;
+
+    const id = `${eventKey}|${key}|${proxy}`;
+    if (this._forecast?.id !== id) this._forecast = { id, data: null, askedAt: -Infinity };
+    const forecast = this._forecast;
+    if (Date.now() - forecast.askedAt < MATCH13_INTERVAL_MS) return forecast.data;
+    forecast.askedAt = Date.now();
+    try {
+      const response = await fetch(`${proxy}/v1/events/${eventKey}/matches`, {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      forecast.data = flattenPredictions(await response.json());
+    } catch (error) {
+      console.warn("Match13 predictions unavailable:", error);
+    }
+    return forecast.data;
   }
 
   /** Rank, record and win rate for the team at the given event. */

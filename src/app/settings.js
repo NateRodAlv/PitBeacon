@@ -359,14 +359,15 @@ export function setupSettingsListeners() {
   window.addEventListener("pitbeacon:site-style", (event) => {
     syncBroadcastColorOptions($("customColorsModal"), event.detail);
     updateCustomColorPicker();
-    updateCustomColorPicker();
   });
   $("openAppearanceEditorBtn")?.addEventListener("click", () => {
     const modal = $("customColorsModal");
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
     updateCustomColorPicker();
-    modal.querySelector("#customColorVariable")?.focus();
+    const themeTab = modal.querySelector("#appearanceSiteStyleTab");
+    themeTab?.click();
+    themeTab?.focus();
   });
 
   $("saveProfileBtn")?.addEventListener("click", () => {

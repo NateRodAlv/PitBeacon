@@ -1,6 +1,10 @@
 const ALLOWED_ORIGIN = "https://naterodalv.github.io";
 const MATCH13_ORIGIN = "https://actions.match13.com";
-const TEAM_SEASON_PATH = /^\/v1\/teams\/\d+\/years\/\d{4}$/;
+// The only two things PitBeacon reads: a team's season, and an event's forecasts.
+const ALLOWED_PATHS = [
+  /^\/v1\/teams\/\d+\/years\/\d{4}$/,
+  /^\/v1\/events\/\d{4}[a-z0-9]+\/matches$/,
+];
 
 function responseHeaders(origin, contentType = "application/json; charset=utf-8") {
   const headers = new Headers({
@@ -53,7 +57,7 @@ export default {
     }
 
     const requestUrl = new URL(request.url);
-    if (!TEAM_SEASON_PATH.test(requestUrl.pathname)) {
+    if (!ALLOWED_PATHS.some((path) => path.test(requestUrl.pathname))) {
       return jsonResponse(404, "Unknown Match13 endpoint.", origin);
     }
 

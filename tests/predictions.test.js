@@ -2,29 +2,29 @@ import { describe, expect, it } from "vitest";
 import { describePrediction, flattenPredictions } from "../src/core/predictions.js";
 
 describe("flattenPredictions", () => {
-  it("merges qualification and playoff predictions by match key", () => {
+  const match = (key, pred, extra) => ({ key, pred, ...extra });
+
+  it("indexes Match13 forecasts by match key", () => {
     const flat = flattenPredictions({
-      match_predictions: {
-        qual: { "e_qm1": { red: { score: 60 }, blue: { score: 50 }, winning_alliance: "red", prob: 0.7 } },
-        playoff: { "e_sf1m1": { red: { score: 80 }, blue: { score: 90 }, winning_alliance: "blue", prob: 0.6 } },
-      },
+      eventKey: "e",
+      matches: [
+        match("e_qm1", { redScore: 60, blueScore: 50, winProb: 0.7 }),
+        match("e_sf1m1", { redScore: 80, blueScore: 90, winProb: 0.2 }),
+      ],
     });
-    expect(Object.keys(flat).sort()).toEqual(["e_qm1", "e_sf1m1"]);
     expect(flat.e_qm1).toEqual({ red: 60, blue: 50, winner: "red", prob: 0.7 });
+    expect(flat.e_sf1m1).toEqual({ red: 80, blue: 90, winner: "blue", prob: 0.8 });
   });
 
   it("tolerates missing, empty and malformed responses", () => {
     expect(flattenPredictions(null)).toEqual({});
     expect(flattenPredictions({})).toEqual({});
-    expect(flattenPredictions({ match_predictions: { qual: { a: "nope", b: {} } } })).toEqual({});
+    expect(flattenPredictions({ matches: [null, "nope", match("a", {}), match("b", { winProb: 0.9 }, { bye: true })] })).toEqual({});
   });
 
-  it("derives a winner from the scores and folds probabilities above one half", () => {
-    const flat = flattenPredictions({
-      match_predictions: { qual: { a: { red: { score: 30 }, blue: { score: 45 }, prob: 0.2 } } },
-    });
-    expect(flat.a.winner).toBe("blue");
-    expect(flat.a.prob).toBe(0.8);
+  it("falls back to the scores for a winner when there is no probability", () => {
+    const flat = flattenPredictions({ matches: [match("a", { redScore: 30, blueScore: 45 })] });
+    expect(flat.a).toEqual({ red: 30, blue: 45, winner: "blue", prob: null });
   });
 });
 

@@ -343,7 +343,7 @@ export function openSetupWizard() {
       h("p", { class: "wizard-lead", text: "PitBeacon pulls your matches and rankings from The Blue Alliance." }),
       field("Team number", team),
       field("TBA read API key", key, "Create one at thebluealliance.com/account under Read API Keys. Stored only in this browser."),
-      field("Match13 read API key", match13key, "Optional (for stats card). Create one at match13.com/account under Read API Keys. Stored only in the browser, goes through a Cloudflare worker."),
+      field("Match13 read API key", match13key, "Optional (for the stats card and match predictions). Create one at match13.com/account under Read API Keys. Stored only in the browser, goes through a Cloudflare worker."),
       h("div", { class: "wizard-inline" }, testTba, tbaResult),
       h("div", { class: "wizard-inline" }, testMatch13, match13Result),
     );
