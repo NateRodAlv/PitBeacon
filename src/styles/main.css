@@ -5034,21 +5034,8 @@ html:not(.motion-effects-disabled) .settingsdiv:hover {
   border-color: var(--border-accent);
   box-shadow: 0 8px 18px rgb(0 0 0 / 16%);
 }
-html:not(.motion-effects-disabled) #settingscontainer[style*="display: flex"] {
-  animation: pb-settings-enter 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
 html:not(.motion-effects-disabled) .floating-modal-window {
   animation: pb-floating-window-enter 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes pb-settings-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 @keyframes pb-floating-window-enter {
   from {

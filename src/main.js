@@ -12,6 +12,7 @@ import "./styles/themes/blueprint.css";
 import "./styles/themes/bigboard.css";
 import "./styles/themes/fit.css";
 import "./styles/themes/legibility.css";
+import "./styles/motion.css";
 import "./ui/floatingModal.css";
 import "./viewer/viewer.css";
 import "@fontsource-variable/rubik";
@@ -55,6 +56,7 @@ import {
   updateEasterEggToggle,
 } from "./app/easterEggs.js";
 import { initOfflineStatus, registerServiceWorker, requestPersistentStorage } from "./app/offline.js";
+import { initMotion } from "./ui/motion.js";
 
 installNotificationBridge();
 window.pitbeaconGlobal = sdk;
@@ -98,6 +100,7 @@ function start() {
 
   installTeamDataBridge();
   initNextMatchBanner();
+  initMotion();
   renderLayout();
   initCardStatus();
   restartAutoSwap();

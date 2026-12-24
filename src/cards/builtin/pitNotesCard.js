@@ -99,7 +99,7 @@ function voltageClass(voltage) {
 const ROW = {
   tasks(item, { listId }) {
     const hasPart = Boolean(item.partId && findRobotPart(item.partId));
-    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${esc(item.status)}">
       <div class="pit-card-row">
         ${flagBox(item)}
         <div class="pit-card-fields">
@@ -114,7 +114,7 @@ const ROW = {
   },
   batteries(item) {
     const { pct, cls } = voltageClass(item.voltage);
-    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${esc(item.status)}">
       <div class="pit-card-row">
         ${flagBox(item)}
         <div class="pit-card-fields">
@@ -136,7 +136,7 @@ const ROW = {
     const qty = parseInt(item.quantity, 10) || 0;
     const min = parseInt(item.minStock, 10) || 0;
     const low = isLowStock(item);
-    return `<div class="pit-card part-card${low ? " part-card-low" : ""}${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card part-card${low ? " part-card-low" : ""}${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${low}">
       <div class="part-card-top">
         ${flagBox(item)}
         <textarea class="pit-input" rows="1" data-field="name" placeholder="Part name…">${esc(item.name)}</textarea>
@@ -265,6 +265,7 @@ function mount(element, sdk, cardId) {
     const items = sortItems(section, notes[section], settings);
     queueMicrotask(fitFields);
     const body = root.querySelector("[data-body]");
+    body.dataset.motionScope = section;
     if (!items.length) {
       const hiddenByFilter = settings.hideCompleted && notes[section].length > 0;
       renderEmptyInfo(body, hiddenByFilter

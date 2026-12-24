@@ -160,6 +160,7 @@ function renderMatchCardBody(element, state, sdk) {
                     foundActive = true;
                     const card = document.createElement('div');
                     card.className = 'match-card';
+                    card.dataset.motionKey = `live:${match.key}`;
                     
                     const countdownClass = timeUntil < 30 ? 'countdown-urgent' : 'countdown-warning';
                     
@@ -167,7 +168,7 @@ function renderMatchCardBody(element, state, sdk) {
                         <div class="upcoming-basicinfo">
                             <h1 class="match-title">${icon("clock", 22)} Match Starting Soon!</h1>
                             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-                            ${renderMatchTime(matchStartTime)}
+                            ${renderMatchTime(matchStartTime, match.key)}
                             <p class="${countdownClass}">Time Until: <span class="countdown-value">${formatCountdown(timeUntil)}</span></p>
                             ${renderPrediction(match, teamNumber, options)}
                         </div>
@@ -232,12 +233,12 @@ function hasRoomToPin(element) {
 }
 
 // Helper: the estimated start time line
-function renderMatchTime(startTime) {
+function renderMatchTime(startTime, key) {
     const time = new Date(startTime * 1000).toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit',
     });
-    return `<p class="match-time">Est: ${time}</p>`;
+    return `<p class="match-time" data-motion-key="time:${key}" data-motion-value="${time}">Est: ${time}</p>`;
 }
 
 // Helper: the predicted outcome line, when the card is set to show it
@@ -304,6 +305,7 @@ function renderTeamAlliances(match, teamNumber) {
 function createUpcomingCard(match, currentTime, teamNumber, options) {
     const card = document.createElement('div');
     card.className = 'upcomingmatch-card';
+    card.dataset.motionKey = `match:${match.key}`;
     
     const timeUntil = Math.max(0, match.predicted_time - currentTime);
     
@@ -311,7 +313,7 @@ function createUpcomingCard(match, currentTime, teamNumber, options) {
         <div class="upcoming-basicinfo">
             <h1 class="match-title">Upcoming Match</h1>
             <p>Match: ${match.comp_level.toUpperCase()} ${match.match_number}</p>
-            ${renderMatchTime(match.predicted_time)}
+            ${renderMatchTime(match.predicted_time, match.key)}
             <p class="countdown-warning">Time Until: <span class="countdown-value">${formatCountdown(timeUntil)}</span></p>
             ${renderPrediction(match, teamNumber, options)}
         </div>

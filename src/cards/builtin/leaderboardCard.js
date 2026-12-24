@@ -59,10 +59,11 @@ export function createLeaderboardCard() {
                     ${rankings.map(entry => {
                         const tNum = entry.team_key.replace('frc', '');
                         const isMyTeam = tNum === String(teamNumber);
-                        return `<tr class="${isMyTeam ? 'my-team' : ''}">
+                        const record = `${entry.record.wins}-${entry.record.losses}-${entry.record.ties}`;
+                        return `<tr class="${isMyTeam ? 'my-team' : ''}" data-motion-key="${tNum}" data-motion-value="${entry.rank}|${record}">
                             <td>${entry.rank}</td>
                             <td>${tNum}</td>
-                            <td>${entry.record.wins}-${entry.record.losses}-${entry.record.ties}</td>
+                            <td>${record}</td>
                         </tr>`;
                     }).join('')}
                 </tbody>

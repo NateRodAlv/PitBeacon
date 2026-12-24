@@ -1,3 +1,4 @@
+import { ghostOut } from "./motion.js";
 import { icon } from "../lib/icons.js";
 
 const hosts = new WeakMap();
@@ -225,6 +226,8 @@ export function openFloatingModal({
           : null,
       );
     }
+    // Closed by the person (not torn down with its parent): let it fade out.
+    if (restoreFocus) ghostOut(floatingWindow);
     floatingWindow.remove();
     if (state.windows.size === 0) {
       state.host.remove();

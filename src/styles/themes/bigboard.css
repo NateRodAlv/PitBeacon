@@ -35,6 +35,21 @@ html[data-appearance-style="bigboard"] {
     --border: #000;
     --accent: #000;
   }
+  /* The layout editor's groups are black boxes on the bar, so inside them the
+     ink goes back to white and yellow. */
+  .header.layout-editor-active :is(.le-group, .le-grid-actions) {
+    --text-primary: #fff;
+    --text-muted: #e0e0e0;
+    --text-dim: #b0b0b0;
+    --bg-raised: #1c1c1c;
+    --bg-input: #2e2e2e;
+    --border: #5c5c5c;
+    --accent: #ffd400;
+    color: #fff;
+  }
+  .header.layout-editor-active :is(.le-profile-button.active, .le-profile-button.active:hover) {
+    color: #000;
+  }
   /* A black keyline keeps the yellow logo legible on the yellow bar. */
   .logo-img {
     filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000);

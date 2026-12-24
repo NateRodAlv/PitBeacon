@@ -568,6 +568,7 @@ export function setupCardDrag(grid) {
     const startLayout = structuredClone(config.layout);
     let moved = false;
     let layoutChanged = false;
+    let settle = 0;
 
     const onMove = (ev) => {
       const pointerDx = ev.clientX - startX;
@@ -575,6 +576,12 @@ export function setupCardDrag(grid) {
       if (!moved && Math.abs(pointerDx) + Math.abs(pointerDy) < 4) return;
       moved = true;
       item.classList.add("dragging");
+      item.dataset.gridSize = `${pos.width} × ${pos.height}`;
+      // Lean into the direction of travel, then settle.
+      const tilt = Math.max(-4, Math.min(4, (ev.movementX || 0) * 0.35));
+      item.style.setProperty("--drag-tilt", `${tilt}deg`);
+      clearTimeout(settle);
+      settle = setTimeout(() => item.style.setProperty("--drag-tilt", "0deg"), 90);
       ev.preventDefault();
       const dx = Math.round((ev.clientX - startX) / (cellW + gap));
       const dy = Math.round((ev.clientY - startY) / (cellH + rowGap));
@@ -623,6 +630,8 @@ export function setupCardDrag(grid) {
       item.classList.remove("dragging");
       item.style.removeProperty("--drag-offset-x");
       item.style.removeProperty("--drag-offset-y");
+      clearTimeout(settle);
+      item.style.removeProperty("--drag-tilt");
       item.classList.remove("drop-rejected");
       clearDropTargets(grid);
       if (item.contains(document.activeElement)) document.activeElement.blur();
@@ -806,6 +815,7 @@ export function setupCardResize(grid) {
     let resized = false;
 
     item.classList.add("resizing");
+    item.dataset.gridSize = `${startW} × ${startH}`;
     e.preventDefault();
 
     const onMove = (ev) => {
@@ -826,6 +836,7 @@ export function setupCardResize(grid) {
         pos.height = newH;
         item.style.gridColumn = `${pos.x + 1} / span ${pos.width}`;
         item.style.gridRow = `${pos.y + 1} / span ${pos.height}`;
+        item.dataset.gridSize = `${pos.width} × ${pos.height}`;
         syncStatusDot(cardId, pos);
       }
     };
