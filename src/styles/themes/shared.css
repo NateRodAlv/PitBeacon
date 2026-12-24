@@ -69,9 +69,7 @@ html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
     gap: 5px;
     padding: 0;
   }
-  html .upcoming-basicinfo .match-time,
   html .alliance-name,
-  html .stats-year,
   html .stats-footer {
     display: none;
   }
@@ -232,7 +230,7 @@ html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
   html #container #card-stats-card {
     padding: 2px 6px;
   }
-  html #container :is(#card-stats-card .pit-header, #card-stats-card .stats-section-title, #card-stats-card .stats-footer, #card-stats-card .stats-team-heading, #card-stats-card .stats-primary .stats-label) {
+  html #container #card-stats-card .stats-footer {
     display: none;
   }
   html #container #card-stats-card .stats-body {
@@ -292,7 +290,7 @@ html .card-container[data-card-kind="builtin"]:not(#card-robot-viewer-card) {
     padding: 3px 6px;
   }
   html #container .pit-notes .pit-header {
-    display: none;
+    margin: 0;
   }
   html #container .pit-notes .empty-state {
     padding: 2px;

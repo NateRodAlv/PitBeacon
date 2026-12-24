@@ -82,7 +82,7 @@ html[data-appearance-style="bigboard"] {
   .upcoming-basicinfo p.countdown-warning,
   .upcoming-basicinfo p.countdown-urgent {
     color: #ffd400;
-    font-size: clamp(1.5rem, 8cqw, 2.4rem);
+    font-size: clamp(1.05rem, min(5cqw, 9cqh), 2.2rem);
     font-weight: 900;
     line-height: 1.05;
   }

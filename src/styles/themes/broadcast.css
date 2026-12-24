@@ -323,7 +323,7 @@ html[data-appearance-style="broadcast"] {
     .match-list > :only-child {
       width: 100cqw;
     }
-    .match-list > :not(:first-child) :is(.alliance-name, .upcoming-basicinfo .match-time) {
+    .match-list > :not(:first-child) .alliance-name {
       display: none;
     }
     .match-list > :not(:first-child) .match-title {

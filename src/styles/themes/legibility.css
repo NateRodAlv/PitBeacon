@@ -1,0 +1,261 @@
+/* Legibility: loaded last. Nothing on a card may be cut off or covered at any
+   card size, in any style. When content cannot fit, it wraps or the card
+   scrolls. */
+
+/* ── Text that wraps instead of being cut off ───────────────────────────── */
+
+html #container .pit-notes textarea.pit-input {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+}
+html #container .pit-notes .pit-full {
+  display: block;
+  padding: 0 7px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+html #container .pit-notes :is(.checkin-row, .batt-top-row, .part-card-top) {
+  flex-wrap: wrap;
+}
+html #container .pit-notes .checkin-row textarea.pit-input {
+  flex: 1 1 110px;
+  width: auto;
+}
+html #container .pit-notes .checkin-row textarea.checkin-assignee {
+  flex: 0 1 100px;
+}
+html #container .pit-notes .batt-top-row textarea.batt-id {
+  flex: 1 1 80px;
+  width: auto;
+}
+html #container .pit-notes .part-card-top textarea.pit-input {
+  flex: 1 1 90px;
+  width: auto;
+}
+html #container .pit-notes .pit-status-row {
+  flex-wrap: wrap;
+}
+html #container .pit-notes .pit-notes-tabs {
+  flex-wrap: wrap;
+}
+html #container .pit-notes .pit-notes-tab {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+html #container #card-pit-notes-card .pit-notes .pit-body {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ── Small match cards ──────────────────────────────────────────────────── */
+
+/* Narrow cards: team numbers shrink to fit, then wrap onto another line. */
+html #container :is(.match-card, .upcomingmatch-card) .alliance-row {
+  flex-wrap: wrap;
+}
+html #container :is(.match-card, .upcomingmatch-card) .alliance-group p {
+  min-width: min-content;
+  overflow: visible;
+}
+@container pb-card (max-width: 260px) {
+  html #container :is(.match-card, .upcomingmatch-card) .alliance-group p {
+    padding-inline: 2px;
+    font-size: clamp(0.72rem, 8cqw, 1rem);
+  }
+}
+html #container .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+  line-height: 1.25;
+}
+@container pb-card (max-height: 130px) {
+  html #container .match-list {
+    overflow: auto;
+  }
+  html #container .match-list > :is(.match-card, .upcomingmatch-card) {
+    justify-content: safe center;
+    overflow: hidden auto;
+  }
+  html #container .match-list .upcoming-basicinfo {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Webcasts: the whole player is always visible ───────────────────────── */
+
+html #container .webcast-list {
+  height: 100cqh;
+  overflow: auto;
+}
+html #container .webcast-list .webcast-card {
+  flex: none;
+  min-width: 0;
+  width: min(100cqw, calc((100cqh - 20px) * 16 / 9));
+  margin-inline: auto;
+}
+html #container .webcast-list iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html #container .webcast-list .webcast-card {
+    margin-block: auto;
+  }
+}
+
+/* ── Team stats ─────────────────────────────────────────────────────────── */
+
+html #container #card-stats-card .stats-label {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+/* A pinned headline would cover the panels on a card too small for both. */
+@container pb-card (max-width: 700px) {
+  html #container #card-stats-card .stats-body .stats-hero {
+    position: static;
+  }
+}
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html #container #card-stats-card .stats-body .stats-hero {
+    overflow-y: auto;
+  }
+  html #container #card-stats-card .stats-hero .stats-primary {
+    flex: 1 0 auto;
+  }
+  html #container #card-stats-card .stats-body .stats-hero .stats-primary .stats-primary-value {
+    font-size: clamp(1.4rem, min(20cqh, 11cqw), 3.4rem);
+    line-height: 1.3;
+  }
+}
+
+/* Panels scroll when their rows do not fit; rows never squeeze into each other. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html #container #card-stats-card .stats-body .stats-section {
+    overflow-y: auto;
+  }
+  html #container #card-stats-card .stats-body .stats-section > .stats-row {
+    flex-shrink: 0;
+    min-height: max-content;
+  }
+}
+
+/* Very short Pit Notes: the whole card scrolls, tabs included. */
+@container pb-card (max-height: 180px) {
+  html #container #card-pit-notes-card .pit-notes {
+    display: block;
+    height: 100cqh;
+    overflow-y: auto;
+  }
+  html #container #card-pit-notes-card .pit-notes .pit-body {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+}
+
+/* The handwriting face is tall, so stacked lines need more room. */
+html[data-appearance-style="whiteboard"] #container .upcoming-basicinfo p {
+  line-height: 1.45;
+}
+
+/* Broadcast's small queued matches drop the alliance names, so a coloured edge
+   says which alliance is which. */
+html[data-appearance-style="broadcast"] #container .match-list > :not(:first-child) .alliance-red {
+  border-left: 3px solid var(--alliance-red);
+}
+html[data-appearance-style="broadcast"] #container .match-list > :not(:first-child) .alliance-blue {
+  border-left: 3px solid var(--alliance-blue);
+}
+
+/* ── Empty and error messages ───────────────────────────────────────────── */
+
+/* The whole message is readable, clear of the status dot, and scrolls when the
+   card is too small for it. */
+html #container .card-container .empty-state {
+  justify-content: safe center;
+  max-height: 100cqh;
+  padding-inline: 18px;
+  overflow-y: auto;
+}
+html #container .card-container .empty-state > * {
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+html #container .card-container .empty-state .empty-state-body {
+  display: block;
+}
+html #container #card-stats-card :is(.stats-message, .stats-error) {
+  padding-inline: 18px;
+}
+
+/* ── The status dot sits in the very corner, clear of card text ─────────── */
+
+html #container .card-status-dot {
+  width: 8px;
+  height: 8px;
+  margin: 2px 2px 0 0;
+}
+html #container .pit-notes :is(.pit-notes-tabs, .pit-header) {
+  padding-right: 14px;
+}
+
+/* Long error messages scroll instead of being cut off. */
+html #container #card-stats-card .stats-body:has(> :is(.stats-error, .stats-message)) {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Stats panels never grow wider than a very narrow card. */
+html #container #card-stats-card .stats-body :is(.stats-hero, .stats-section) {
+  max-width: 100cqw;
+}
+html #container #card-stats-card .stats-body .stats-section-title {
+  white-space: normal;
+}
+
+html[data-appearance-style="broadcast"] #container .upcoming-basicinfo p.countdown-warning {
+  font-size: clamp(1.05rem, 3.4cqw, 1.6rem);
+}
+
+/* In a ribbon the panels sit side by side and the card scrolls sideways, so
+   they keep their full width and the panel title wraps between words. */
+@container pb-card (max-height: 130px) {
+  html #container #card-stats-card .stats-body .stats-section {
+    max-width: none;
+    overflow: visible;
+  }
+  html #container #card-stats-card .stats-body .stats-section-title {
+    flex: none;
+    width: 84px;
+    align-self: center;
+    white-space: normal;
+  }
+}
+
+@container pb-card (max-height: 130px) {
+  html[data-appearance-style="broadcast"] #container .match-list .upcoming-basicinfo p.countdown-warning {
+    font-size: clamp(0.72rem, 7cqw, 0.9rem);
+  }
+}
+
+/* The handwriting face overhangs a tight line box. */
+@container pb-card (max-height: 130px) {
+  html[data-appearance-style="whiteboard"] #container #card-stats-card .stats-primary-value {
+    line-height: 1.35;
+  }
+}
+
+/* Broadcast's queued matches are narrow two-column tiles; a long countdown
+   must stay in its own column. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) and (min-height: 131px) {
+  html[data-appearance-style="broadcast"] #container .match-list > :not(:first-child) .upcoming-basicinfo p.countdown-warning {
+    font-size: 1rem;
+  }
+}

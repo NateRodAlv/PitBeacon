@@ -11,6 +11,7 @@ import "./styles/themes/whiteboard.css";
 import "./styles/themes/blueprint.css";
 import "./styles/themes/bigboard.css";
 import "./styles/themes/fit.css";
+import "./styles/themes/legibility.css";
 import "./ui/floatingModal.css";
 import "./viewer/viewer.css";
 import "@fontsource-variable/rubik";

@@ -201,7 +201,8 @@ function renderMatchCardBody(element, state, sdk) {
             const pinNext = settings.autoScroll === true
                 && settings.pinNextMatch === true
                 && container.classList.contains('match-list')
-                && container.children.length > 1;
+                && container.children.length > 1
+                && hasRoomToPin(element);
             if (pinNext) {
                 const first = container.firstElementChild;
                 first.classList.add('match-compact');
@@ -219,6 +220,15 @@ function renderMatchCardBody(element, state, sdk) {
                 container.scrollTop = scrolled.top;
                 container.scrollLeft = scrolled.left;
             }
+}
+
+// Pinning needs height under the pinned match, or width beside it. An element
+// that has not been laid out yet (no size) is assumed to have room.
+function hasRoomToPin(element) {
+    const { clientWidth: width, clientHeight: height } = element;
+    if (!width || !height) return true;
+    const sideBySide = width >= 520 && width / height >= 4 / 3;
+    return sideBySide ? height >= 260 : height >= 520;
 }
 
 // Helper: the estimated start time line

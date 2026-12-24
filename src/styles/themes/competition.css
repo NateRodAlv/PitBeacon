@@ -508,9 +508,6 @@ html[data-appearance-style="competition"] {
       padding: 6px 4px 2px;
       margin: 0;
     }
-    #card-stats-card .stats-primary .stats-label {
-      display: none;
-    }
     #card-stats-card .stats-primary-value {
       font-size: 2rem;
     }
