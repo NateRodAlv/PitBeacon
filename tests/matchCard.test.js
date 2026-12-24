@@ -168,9 +168,9 @@ describe("match card next-match pin", () => {
     expect(element.querySelectorAll(".match-list > .upcomingmatch-card")).toHaveLength(3);
   });
 
-  it("only pins when auto-scroll is on too", () => {
+  it("pins whether or not auto-scroll is on", () => {
     const element = renderWith({ pinNextMatch: true });
-    expect(element.querySelector(".match-pinned")).toBeNull();
+    expect(element.querySelector(".match-pinned")).not.toBeNull();
   });
 
   it("pins the very next match, compact, above the rest of the list", () => {

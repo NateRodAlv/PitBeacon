@@ -1,6 +1,7 @@
 // First-run setup wizard and the one-time "What's new in 2027" card.
 // Both are plain dialogs built with textContent; neither blocks the app.
 
+import { ghostOut } from "../ui/motion.js";
 import { config } from "./context.js";
 import { applyBasicSettings } from "./settings.js";
 import { saveCustomColors } from "./customColors.js";
@@ -100,6 +101,7 @@ function openDialog({ labelId, className, onDismiss }) {
   const previousFocus = document.activeElement;
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
+    ghostOut(backdrop);
     backdrop.remove();
     previousFocus?.focus?.();
   };

@@ -1,3 +1,4 @@
+import { replayCardEntrances } from "../ui/motion.js";
 import { config, renderLayout } from "./context.js";
 import { DEFAULT_LAYOUT } from "../../config.js";
 import { displayMessage } from "../core/notifications.js";
@@ -93,6 +94,7 @@ export function switchToProfile(name) {
   localStorage.setItem("activeProfileName", name);
 
   renderLayout();
+  replayCardEntrances();
   refreshProfileUI();
 }
 

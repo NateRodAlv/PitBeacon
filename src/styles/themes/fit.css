@@ -260,6 +260,40 @@ html #container .match-compact .alliance-blue {
   border-left: 3px solid var(--alliance-blue);
 }
 
+/* A short, wide card: the pinned match drops its title and tightens up, and
+   scrolls if it still does not fit. */
+@container pb-card (max-height: 230px) {
+  html #container .match-stage > .match-pinned > .match-compact {
+    justify-content: safe center;
+    gap: 2px;
+    padding: 3px 6px;
+    overflow-y: auto;
+  }
+  html #container .match-compact > * {
+    flex-shrink: 0;
+  }
+  html #container .match-compact .upcoming-basicinfo .match-title,
+  html #container .match-compact .match-prediction-none {
+    display: none;
+  }
+  html #container .match-compact .upcoming-basicinfo p {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  html #container .match-compact .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+    font-size: 0.82rem;
+  }
+  html #container .match-compact .alliance-group {
+    padding: 0 2px;
+  }
+  html #container .match-compact .alliance-group p {
+    padding: 0 2px;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+}
+
 /* ── Calmer motion ──────────────────────────────────────────────────────── */
 
 /* The last half minute pulses gently instead of flashing. */

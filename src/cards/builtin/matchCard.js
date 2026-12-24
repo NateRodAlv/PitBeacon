@@ -46,7 +46,7 @@ export function createMatchCard() {
             },
             pinNextMatch: {
                 type: 'checkbox',
-                label: 'Keep the next match in view while auto-scrolling',
+                label: 'Always keep the next match in view',
                 default: false,
             },
             showPredictions: {
@@ -197,10 +197,9 @@ function renderMatchCardBody(element, state, sdk) {
                 }
             }
 
-            // With auto-scroll on, the very next match can stay put in a more
-            // compact form while the rest of the list scrolls beside or below it.
-            const pinNext = settings.autoScroll === true
-                && settings.pinNextMatch === true
+            // The very next match can stay put in a more compact form while the
+            // rest of the list scrolls beside or below it.
+            const pinNext = settings.pinNextMatch === true
                 && container.classList.contains('match-list')
                 && container.children.length > 1
                 && hasRoomToPin(element);
@@ -223,13 +222,14 @@ function renderMatchCardBody(element, state, sdk) {
             }
 }
 
-// Pinning needs height under the pinned match, or width beside it. An element
+// A wide card puts the pinned match beside the list, which works at any height.
+// Otherwise it goes on top, and needs height left over for the list. An element
 // that has not been laid out yet (no size) is assumed to have room.
 function hasRoomToPin(element) {
     const { clientWidth: width, clientHeight: height } = element;
     if (!width || !height) return true;
-    const sideBySide = width >= 520 && width / height >= 4 / 3;
-    return sideBySide ? height >= 260 : height >= 520;
+    const sideBySide = width >= 380 && width / height >= 4 / 3;
+    return sideBySide || height >= 360;
 }
 
 // Helper: the estimated start time line

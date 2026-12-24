@@ -12,37 +12,37 @@ const shown = { opacity: 1 };
 const PROFILES = {
     // Calm: things rise into place.
     classic: {
-        card: [[{ opacity: 0, transform: 'translateY(14px) scale(0.98)' }, { ...shown, transform: 'none' }], 480],
+        card: [[{ opacity: 0, transform: 'translateY(40px) scale(0.94)' }, { ...shown, transform: 'none' }], 800],
         item: [[{ opacity: 0, transform: 'translateY(10px)' }, { ...shown, transform: 'none' }], 320],
         change: [[{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], 900],
     },
     // Television: soft focus fades, new values roll up like a lower third.
     broadcast: {
-        card: [[{ opacity: 0, filter: 'blur(10px)', transform: 'scale(1.015)' }, { ...shown, filter: 'blur(0)', transform: 'none' }], 700],
+        card: [[{ opacity: 0, filter: 'blur(18px)', transform: 'scale(1.015)' }, { ...shown, filter: 'blur(0)', transform: 'none' }], 1100],
         item: [[{ opacity: 0, filter: 'blur(6px)' }, { ...shown, filter: 'blur(0)' }], 500],
         change: [[{ opacity: 0, transform: 'translateY(60%)' }, { ...shown, transform: 'none' }], 450],
     },
     // Scoreboard: graphics wipe in from the side, numbers punch.
     competition: {
-        card: [[{ clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-28px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], 450],
+        card: [[{ clipPath: 'inset(0 100% 0 0)', transform: 'translateX(-80px)' }, { clipPath: 'inset(0 0 0 0)', transform: 'none' }], 750],
         item: [[{ opacity: 0, transform: 'translateX(-24px)' }, { ...shown, transform: 'none' }], 280],
         change: [[{ transform: 'scale(1.28)', filter: 'brightness(1.8)' }, { transform: 'none', filter: 'brightness(1)' }], 420],
     },
     // Marker board: written left to right, a change gets a quick shake.
     whiteboard: {
-        card: [[{ clipPath: 'inset(0 100% 0 0)', rotate: '-0.8deg' }, { clipPath: 'inset(0 0 0 0)', rotate: '0deg' }], 650],
+        card: [[{ clipPath: 'inset(0 100% 0 0)', rotate: '-0.8deg' }, { clipPath: 'inset(0 0 0 0)', rotate: '0deg' }], 1000],
         item: [[{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], 500],
         change: [[{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '3deg' }, { rotate: '-1.5deg' }, { rotate: '0deg' }], 600],
     },
     // Drafting: plotted out from the origin, a change is circled by a marquee.
     blueprint: {
-        card: [[{ clipPath: 'inset(0 100% 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], 600],
+        card: [[{ clipPath: 'inset(0 100% 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], 950],
         item: [[{ clipPath: 'inset(0 100% 0 0)', opacity: 0.4 }, { clipPath: 'inset(0 0 0 0)', ...shown }], 380],
         change: [[{ outline: '2px dashed currentColor', outlineOffset: '6px' }, { outline: '2px dashed currentColor', outlineOffset: '0px', offset: 0.35 }, { outline: '2px dashed transparent', outlineOffset: '0px' }], 1400],
     },
     // Split-flap board: everything flips.
     bigboard: {
-        card: [[{ opacity: 0, transform: 'perspective(900px) rotateX(-65deg)', transformOrigin: 'top' }, { ...shown, transform: 'perspective(900px) rotateX(0)', transformOrigin: 'top' }], 520],
+        card: [[{ opacity: 0, transform: 'perspective(900px) rotateX(-65deg)', transformOrigin: 'top' }, { ...shown, transform: 'perspective(900px) rotateX(0)', transformOrigin: 'top' }], 850],
         item: [[{ transform: 'perspective(400px) rotateX(-90deg)' }, { transform: 'perspective(400px) rotateX(0)' }], 300],
         change: [[{ transform: 'perspective(300px) rotateX(90deg)' }, { transform: 'perspective(300px) rotateX(-20deg)' }, { transform: 'perspective(300px) rotateX(0)' }], 420],
     },
@@ -73,8 +73,37 @@ function play(element, kind, delay = 0) {
     );
 }
 
+// Start-up is busy (fonts, data, the 3D viewer), and an entrance played then is
+// over before anyone sees it. Hold the first frame until the page has settled.
+let settled = null;
+function whenSettled() {
+    settled ||= Promise.race([
+        Promise.all([
+            document.fonts?.ready,
+            new Promise((resolve) => {
+                if (document.readyState === 'complete') resolve();
+                else window.addEventListener('load', resolve, { once: true });
+            }),
+        ]),
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+    ]).then(() => new Promise((resolve) => setTimeout(resolve, 200)));
+    return settled;
+}
+
+let ready = false;
+
 export function playCardEntrance(element, index = 0) {
-    play(element, 'card', Math.min(index, 5) * 70);
+    const animations = play(element, 'card', Math.min(index, 5) * 140);
+    if (ready || !animations) return;
+    animations.forEach((animation) => animation.pause?.());
+    whenSettled().then(() => {
+        ready = true;
+        animations.forEach((animation) => animation.play?.());
+    });
+}
+
+export function replayCardEntrances() {
+    document.querySelectorAll('#container .card-container').forEach(playCardEntrance);
 }
 
 // A card that rebuilds itself mid-animation picks up where it left off.
@@ -150,6 +179,7 @@ export function ghostOut(element) {
     ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
     ghost.setAttribute('aria-hidden', 'true');
     ghost.inert = true;
+    ghost.classList.add('motion-ghost');
     Object.assign(ghost.style, {
         position: 'fixed',
         left: `${rect.left}px`,
@@ -198,9 +228,7 @@ export function initMotion() {
     }).observe(grid, { childList: true, subtree: true, characterData: true });
 
     // Choosing another style replays the cards the way that style moves.
-    new MutationObserver(() => {
-        grid.querySelectorAll('.card-container').forEach(playCardEntrance);
-    }).observe(document.documentElement, { attributeFilter: ['data-appearance-style'] });
+    new MutationObserver(replayCardEntrances).observe(document.documentElement, { attributeFilter: ['data-appearance-style'] });
 
     let editing = false;
     new MutationObserver(() => {

@@ -3,15 +3,15 @@
 
 html {
   --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --motion-panel-from: 0 14px;
-  --motion-panel-scale: 0.97;
+  --motion-panel-from: 0 36px;
+  --motion-panel-scale: 0.92;
   --motion-tilt-max: 1;
 }
-html[data-appearance-style="broadcast"] { --motion-panel-from: 0 0; --motion-panel-scale: 1.03; }
-html[data-appearance-style="competition"] { --motion-panel-from: -48px 0; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
-html[data-appearance-style="whiteboard"] { --motion-panel-from: 0 -18px; --motion-tilt-max: 1.8; }
-html[data-appearance-style="blueprint"] { --motion-panel-from: -16px -16px; --motion-panel-scale: 0.99; --motion-tilt-max: 0; }
-html[data-appearance-style="bigboard"] { --motion-panel-from: 0 36px; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
+html[data-appearance-style="broadcast"] { --motion-panel-from: 0 0; --motion-panel-scale: 1.08; }
+html[data-appearance-style="competition"] { --motion-panel-from: -120px 0; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
+html[data-appearance-style="whiteboard"] { --motion-panel-from: 0 -56px; --motion-tilt-max: 1.8; }
+html[data-appearance-style="blueprint"] { --motion-panel-from: -56px -56px; --motion-panel-scale: 0.96; --motion-tilt-max: 0; }
+html[data-appearance-style="bigboard"] { --motion-panel-from: 0 90px; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
 
 /* ── A match is about to start ──────────────────────────────────────────── */
 
@@ -120,6 +120,36 @@ html:not(.motion-effects-disabled) #settingscontainer[style*="display: flex"] {
   }
 }
 
+/* Every other window: the backdrop fades and the box arrives the way this
+   style moves. Keyframes restart each time a window is shown, and leave no
+   transform behind afterwards. */
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal) {
+  opacity: 0;
+  transition: opacity 220ms var(--motion-out), display 220ms allow-discrete;
+}
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal).active {
+  opacity: 1;
+  animation: motion-fade 260ms var(--motion-out);
+}
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal).active > *,
+html:not(.motion-effects-disabled) .pb-dialog,
+html:not(.motion-effects-disabled) .floating-modal-window {
+  animation: motion-window-in 420ms var(--motion-out) backwards;
+}
+html:not(.motion-effects-disabled) .pb-dialog-backdrop {
+  animation: motion-fade 260ms var(--motion-out);
+}
+@keyframes motion-fade {
+  from { opacity: 0; }
+}
+@keyframes motion-window-in {
+  from {
+    opacity: 0;
+    translate: var(--motion-panel-from);
+    scale: var(--motion-panel-scale);
+  }
+}
+
 /* Tab panels and the card picker fade over rather than snapping. */
 html:not(.motion-effects-disabled) [role="tabpanel"]:not([hidden]) {
   transition: opacity 200ms var(--motion-out), translate 200ms var(--motion-out);
@@ -165,7 +195,22 @@ html:not(.motion-effects-disabled) #container .card-container.layout-editing-car
   to { rotate: 0.4deg; }
 }
 
+/* A fading copy must not replay the entrance of the thing it copies. */
+.motion-ghost,
+.motion-ghost * {
+  animation: none !important;
+}
+
+/* Explains why nothing moves when the device itself asks for less motion. */
+.motion-os-note {
+  display: none;
+  margin: 0;
+  font-size: 0.75rem;
+}
 @media (prefers-reduced-motion: reduce) {
+  .motion-os-note {
+    display: block;
+  }
   #container .card-container[data-motion-live]::after {
     display: none;
   }
