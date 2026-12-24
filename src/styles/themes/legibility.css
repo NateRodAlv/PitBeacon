@@ -259,3 +259,11 @@ html[data-appearance-style="broadcast"] #container .upcoming-basicinfo p.countdo
     font-size: 1rem;
   }
 }
+
+/* Where a match prediction came from, quietly. */
+#container .match-prediction-source {
+  margin-left: 6px;
+  font-size: 0.75em;
+  opacity: 0.7;
+  white-space: nowrap;
+}

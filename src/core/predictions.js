@@ -1,4 +1,7 @@
-// Predicted match outcomes, from Match13. GET /v1/events/{eventKey}/matches
+// Predicted match outcomes. Match13 is preferred; The Blue Alliance's own
+// predictions and an estimate from event scores (estimate.js) fill the gaps.
+//
+// From Match13, GET /v1/events/{eventKey}/matches
 // lists a forecast for each match under the same keys The Blue Alliance uses;
 // this turns that into a flat lookup the match card can use. `winProb` is the
 // chance that red wins.
@@ -38,6 +41,46 @@ export function flattenPredictions(raw) {
   return flat;
 }
 
+/** The same lookup from TBA's /event/{key}/predictions, which only some events have. */
+export function flattenTbaPredictions(raw) {
+  const groups = raw?.match_predictions;
+  const flat = {};
+  if (!groups || typeof groups !== "object") return flat;
+  for (const group of Object.values(groups)) {
+    for (const [key, entry] of Object.entries(group || {})) {
+      const winner = entry?.winning_alliance;
+      const sure = toNumber(entry?.prob);
+      // TBA's prob belongs to the winner it names; turn it into red's chance.
+      const winProb = sure === null || (winner !== "red" && winner !== "blue")
+        ? undefined
+        : winner === "red" ? Math.max(sure, 1 - sure) : Math.min(sure, 1 - sure);
+      const normalized = normalizeEntry({
+        redScore: entry?.red?.score,
+        blueScore: entry?.blue?.score,
+        winProb,
+      });
+      if (!normalized) continue;
+      if (!normalized.winner && (winner === "red" || winner === "blue")) normalized.winner = winner;
+      flat[key] = normalized;
+    }
+  }
+  return flat;
+}
+
+/**
+ * Per match, the first source that has a forecast wins. Each entry remembers
+ * which one it came from so the card can say.
+ */
+export function mergePredictions(sources) {
+  const merged = {};
+  for (const [source, predictions] of sources) {
+    for (const [key, entry] of Object.entries(predictions || {})) {
+      merged[key] ||= { ...entry, source };
+    }
+  }
+  return Object.keys(merged).length ? merged : null;
+}
+
 /**
  * How a prediction reads for one team: "win", "loss" or "toss-up", plus the
  * score line from that team's side. Returns null without a usable prediction.
@@ -59,5 +102,6 @@ export function describePrediction(prediction, alliance) {
     ours: ours === null ? null : Math.round(ours),
     theirs: theirs === null ? null : Math.round(theirs),
     alliance,
+    source: prediction.source ?? null,
   };
 }

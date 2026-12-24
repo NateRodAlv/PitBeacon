@@ -9,7 +9,7 @@ const DEFAULT_SETTINGS = {
     autoScroll: false,
     autoScrollSpeed: 30,
     pinNextMatch: false,
-    showPredictions: false,
+    showPredictions: true,
 };
 
 // "1h 5m 20s" once an hour or more is left, otherwise "5m 20s".
@@ -51,8 +51,8 @@ export function createMatchCard() {
             },
             showPredictions: {
                 type: 'checkbox',
-                label: 'Show predicted match outcome (needs a Match13 key)',
-                default: false,
+                label: 'Show predicted match outcome',
+                default: true,
             },
         },
         render: (element, state, sdk) => {
@@ -254,8 +254,11 @@ function renderPrediction(match, teamNumber, options) {
     const score = prediction.ours === null || prediction.theirs === null
         ? ''
         : `<span class="match-prediction-score">${prediction.ours}–${prediction.theirs}</span>`;
+    const source = prediction.source
+        ? `<span class="match-prediction-source">${prediction.source}</span>`
+        : '';
     return `<p class="match-prediction match-prediction-${prediction.outcome}">` +
-        `<span class="match-prediction-label">${labels[prediction.outcome]}${chance}</span>${score}</p>`;
+        `<span class="match-prediction-label">${labels[prediction.outcome]}${chance}</span>${score}${source}</p>`;
 }
 
 // Helper: Render team alliances with user team highlighted

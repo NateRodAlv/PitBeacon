@@ -1,4 +1,5 @@
-import { flattenPredictions } from "../core/predictions.js";
+import { estimatePredictions } from "../core/estimate.js";
+import { flattenPredictions, flattenTbaPredictions, mergePredictions } from "../core/predictions.js";
 import { hasRealTbaKey, seasonFor } from "./tba.js";
 
 const TBA_API = "https://www.thebluealliance.com/api/v3";
@@ -156,9 +157,18 @@ export class DataSourceManager {
       if (matches) eventData = event;
       const rankingsResult = await this._tba(`/event/${event.key}/rankings`);
       rankings = rankingsResult?.rankings ?? null;
-      // Forecasts come from Match13 and are optional: a missing key or a failed
-      // request never marks the rest of the data stale.
-      predictions = await this._match13Predictions(event.key);
+      // Forecasts are optional: a missing key or a failed request never marks
+      // the rest of the data stale. Match13 first, then TBA, then our own.
+      const [match13, tba, eventMatches] = await Promise.all([
+        this._match13Predictions(event.key),
+        this._tba(`/event/${event.key}/predictions`, { optional: true }),
+        this._tba(`/event/${event.key}/matches/simple`, { optional: true }),
+      ]);
+      predictions = mergePredictions([
+        ["Match13", match13],
+        ["TBA", flattenTbaPredictions(tba)],
+        ["estimate", estimatePredictions(eventMatches)],
+      ]);
     }
 
     return {

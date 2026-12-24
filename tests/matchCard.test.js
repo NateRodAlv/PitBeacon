@@ -66,8 +66,8 @@ describe("match card settings", () => {
     return element;
   }
 
-  it("always shows the estimated match time and hides predictions by default", () => {
-    const element = renderWith({});
+  it("always shows the estimated match time and lets predictions be turned off", () => {
+    const element = renderWith({ showPredictions: false });
     expect(element.querySelector(".match-time")).not.toBeNull();
     expect(element.querySelector(".match-prediction")).toBeNull();
   });
