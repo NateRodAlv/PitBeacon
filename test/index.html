@@ -43,10 +43,10 @@
     <!-- Stylesheets and Resources -->
     <link rel="icon" href="favicon.png" type="image/png" />
     <meta name="theme-color" content="#1a1a1a" />
-    <script type="module" crossorigin src="./assets/main-CF-NjplQ.js"></script>
+    <script type="module" crossorigin src="./assets/main-CCoAv2aI.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/robotParts-B5d1Fs7v.js">
     <link rel="stylesheet" crossorigin href="./assets/robotParts-co0e0yaI.css">
-    <link rel="stylesheet" crossorigin href="./assets/main-BCpQHYpH.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-C9oIS2nJ.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div class="header" id="header">
@@ -528,7 +528,6 @@
         <header class="custom-colors-header">
           <div>
             <h2 id="customColorsTitle">Appearance editor</h2>
-            <p>Choose an overall website style and customize its colors.</p>
           </div>
           <button
             class="card-manager-close"
@@ -547,23 +546,23 @@
             type="button"
             class="appearance-tab active"
             role="tab"
-            id="appearanceColorsTab"
+            id="appearanceSiteStyleTab"
             aria-selected="true"
-            aria-controls="appearanceColorsPanel"
-            data-appearance-tab="colors"
+            aria-controls="appearanceSiteStylePanel"
+            data-appearance-tab="site-style"
           >
-            Colors
+            Theme
           </button>
           <button
             type="button"
             class="appearance-tab"
             role="tab"
-            id="appearanceSiteStyleTab"
+            id="appearanceColorsTab"
             aria-selected="false"
-            aria-controls="appearanceSiteStylePanel"
-            data-appearance-tab="site-style"
+            aria-controls="appearanceColorsPanel"
+            data-appearance-tab="colors"
           >
-            Website style
+            Colors
           </button>
         </div>
         <div
@@ -571,47 +570,72 @@
           id="appearanceColorsPanel"
           role="tabpanel"
           aria-labelledby="appearanceColorsTab"
+          hidden
         >
           <div class="custom-colors-body">
-            <label for="customColorVariable">Color to customize</label>
-            <div class="color-editor-controls">
-              <select id="customColorVariable">
-                <option value="--bg-base">Page background</option>
-                <option value="--bg-surface">Card and panel background</option>
-                <option value="--bg-raised">Raised surface</option>
-                <option value="--bg-input">Input background</option>
-                <option value="--accent">Accent</option>
-                <option value="--accent-hover">Accent hover</option>
-                <option value="--border">Borders</option>
-                <option value="--border-accent">Accent borders</option>
-                <option value="--text-primary">Primary text</option>
-                <option value="--text-muted">Muted text</option>
-                <option value="--text-dim">Dim text</option>
-                <optgroup
-                  id="broadcastColorOptions"
-                  label="Broadcast background"
-                >
-                  <option value="--broadcast-glow-1">Glow: top left</option>
-                  <option value="--broadcast-glow-2">Glow: right</option>
-                  <option value="--broadcast-glow-3">Glow: bottom</option>
-                </optgroup>
-              </select>
-              <input
-                type="color"
-                id="customColorPicker"
-                aria-label="Choose color"
-                value="#ffffff"
-              />
-              <output id="customColorHex" for="customColorPicker">#FFFFFF</output>
-              <button class="color-editor-reset" id="customColorReset">
-                Reset
-              </button>
+            <div class="color-grid">
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-base" /><span>Page</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-base" aria-label="Reset page" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-surface" /><span>Cards</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-surface" aria-label="Reset cards" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-raised" /><span>Raised</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-raised" aria-label="Reset raised" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-input" /><span>Inputs</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-input" aria-label="Reset inputs" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--accent" /><span>Accent</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--accent" aria-label="Reset accent" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--accent-hover" /><span>Accent hover</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--accent-hover" aria-label="Reset accent hover" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--border" /><span>Borders</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--border" aria-label="Reset borders" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--border-accent" /><span>Accent borders</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--border-accent" aria-label="Reset accent borders" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-primary" /><span>Text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-primary" aria-label="Reset text" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-muted" /><span>Muted text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-muted" aria-label="Reset muted text" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-dim" /><span>Dim text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-dim" aria-label="Reset dim text" title="Reset" hidden>↺</button>
+              </div>
             </div>
-            <p class="custom-colors-hint">
-              Changes preview immediately and are saved in this browser. The
-              Broadcast background glows appear in this list while the
-              Broadcast style is selected.
-            </p>
+            <div class="color-grid" id="broadcastColorOptions" hidden>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-1" /><span>Glow: top left</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-1" aria-label="Reset glow: top left" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-2" /><span>Glow: right</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-2" aria-label="Reset glow: right" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-3" /><span>Glow: bottom</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-3" aria-label="Reset glow: bottom" title="Reset" hidden>↺</button>
+              </div>
+            </div>
+            <button type="button" class="color-editor-reset" id="customColorReset">
+              Reset all colors
+            </button>
           </div>
         </div>
         <div
@@ -619,13 +643,8 @@
           id="appearanceSiteStylePanel"
           role="tabpanel"
           aria-labelledby="appearanceSiteStyleTab"
-          hidden
         >
           <div class="site-style-body">
-            <p class="site-style-intro">
-              Each style has its own look, and cards rearrange to suit their
-              shape. Your color choices stay separate.
-            </p>
             <div
               class="site-style-options"
               role="group"
@@ -752,9 +771,6 @@
                 </span>
               </button>
             </div>
-            <p class="custom-colors-hint">
-              Changes preview immediately and are saved in this browser.
-            </p>
           </div>
         </div>
       </section>
