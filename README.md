@@ -33,6 +33,18 @@ viewer (red flagged, yellow in progress, blue to do).
 All card management (your cards, the community catalog, and the card editor)
 lives behind the single **Cards** button.
 
+## Audio Credits
+
+All sound effects used in PitBeacon are sourced from [Pixabay](https://pixabay.com/) and are used in accordance with the [Pixabay Content License](https://pixabay.com).
+
+| File | Track Name | Creator | Source |
+| :--- | :--- | :--- | :--- |
+| `alarm1` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com) |
+| `alarm2` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com/sound-effects/technology-new-notification-057-494255/) |
+| `alarm3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com) |
+| `beep` | beep | u_s026io00zm | [Pixabay](https://pixabay.com) |
+
+
 ## Development
 
 ```
