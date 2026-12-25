@@ -297,12 +297,17 @@ export function setupSettingsListeners() {
     testDate.style.display = testMode.checked ? "block" : "none";
   });
 
+  // Escape belongs to whatever is on top: only windows and dialogs count, not
+  // every element that happens to be marked "active" (such as a selected tab).
+  const isDialogOpen = () => Boolean(document.querySelector(
+    '[class*="-modal"].active, .floating-modal-window, .pb-dialog-backdrop, dialog[open]',
+  ));
   // The gear toggles the panel; Escape closes it without saving.
   $("settings").addEventListener("click", () => {
     panel.style.display = panel.style.display === "flex" ? "none" : "flex";
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && panel.style.display === "flex" && !document.querySelector(".active")) {
+    if (event.key === "Escape" && panel.style.display === "flex" && !isDialogOpen()) {
       panel.style.display = "none";
     }
   });
@@ -360,7 +365,9 @@ export function setupSettingsListeners() {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
     updateCustomColorPicker();
-    modal.querySelector("#customColorVariable")?.focus();
+    const themeTab = modal.querySelector("#appearanceSiteStyleTab");
+    themeTab?.click();
+    themeTab?.focus();
   });
 
   $("saveProfileBtn")?.addEventListener("click", () => {

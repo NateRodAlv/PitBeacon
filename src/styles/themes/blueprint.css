@@ -1,0 +1,143 @@
+/* Blueprint: a sheet from the CAD package. Drafting-blue paper with a measured
+   grid, hairline frames with registration corners, dimension-line dividers and
+   one amber ink for whatever needs attention. Card layouts come from
+   classic.css. */
+
+html[data-appearance-style="blueprint"] {
+  --pb-font: "IBM Plex Sans Condensed", "Rubik Variable", sans-serif;
+  --bg-base: #0c3057;
+  --bg-surface: #0f3a68;
+  --bg-raised: #17487c;
+  --bg-input: #1f5590;
+  --accent: #2a69aa;
+  --accent-hover: #8fc2ff;
+  --border: #5e93cc;
+  --border-accent: #cfe4ff;
+  --text-primary: #eef6ff;
+  --text-muted: #b5d3f5;
+  --text-dim: #86afdc;
+  --status-ok: #7ee2a8;
+  --status-warn: #ffd166;
+  --status-bad: #ff8d7a;
+  --alliance-red: #ff7a68;
+  --alliance-blue: #86d3ff;
+  --bp-ink: #cfe4ff;
+  --pb-card-radius-scale: 0;
+  --bp-grid:
+    linear-gradient(rgb(207 228 255 / 13%) 1px, transparent 1px) 0 0 / 100% 100px,
+    linear-gradient(90deg, rgb(207 228 255 / 13%) 1px, transparent 1px) 0 0 / 100px 100%,
+    linear-gradient(rgb(207 228 255 / 6%) 1px, transparent 1px) 0 0 / 100% 20px,
+    linear-gradient(90deg, rgb(207 228 255 / 6%) 1px, transparent 1px) 0 0 / 20px 100%;
+
+  body {
+    background: var(--bp-grid), var(--bg-base);
+    min-height: 100vh;
+  }
+  .header {
+    background: transparent;
+    border-bottom: 3px double var(--bp-ink);
+  }
+  .time-display {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+  }
+  :is(.match-card, .upcomingmatch-card, .pit-notes, .webcast-card, .robot-viewer-frame, .fallback-card, #card-leaderboard-card, #card-stats-card) {
+    background-color: color-mix(in srgb, var(--bg-surface) 85%, transparent);
+    border: 1px solid var(--bp-ink);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  /* Registration marks in opposite corners of each match. */
+  :is(.match-card, .upcomingmatch-card) {
+    background-image:
+      linear-gradient(var(--bp-ink), var(--bp-ink)), linear-gradient(var(--bp-ink), var(--bp-ink)),
+      linear-gradient(var(--bp-ink), var(--bp-ink)), linear-gradient(var(--bp-ink), var(--bp-ink));
+    background-position: left 4px top 4px, left 4px top 4px, right 4px bottom 4px, right 4px bottom 4px;
+    background-size: 14px 2px, 2px 14px, 14px 2px, 2px 14px;
+    background-repeat: no-repeat;
+  }
+  .match-card {
+    border: 2px solid var(--status-warn);
+  }
+  :is(.match-title, .pit-title, .stats-section-title) {
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0.03em;
+  }
+  .match-title {
+    font-size: 1.1rem;
+  }
+  .upcoming-basicinfo p.countdown-warning {
+    color: var(--status-warn);
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+  .upcoming-teams {
+    border-color: var(--border);
+    border-top-style: dashed;
+  }
+  .alliance-group p:is(.red, .blue) {
+    border: 1px solid currentColor;
+    border-radius: 0;
+    color: var(--text-primary) !important;
+    font-size: 1.05rem;
+  }
+  .alliance-group p.red { border-color: var(--alliance-red); }
+  .alliance-group p.blue { border-color: var(--alliance-blue); border-style: dashed; }
+  .alliance-group p.red.highlight,
+  .alliance-group p.blue.highlight {
+    background: var(--status-warn) !important;
+    border: 1px solid var(--status-warn) !important;
+    color: #0c3057 !important;
+  }
+
+  #card-leaderboard-card .leaderboard-table thead th {
+    background: var(--bg-surface);
+    color: var(--text-muted);
+    text-transform: none;
+    letter-spacing: 0.03em;
+    font-size: 0.85rem;
+    border-bottom: 2px solid var(--bp-ink);
+  }
+  #card-leaderboard-card .leaderboard-table tbody td {
+    color: var(--text-primary);
+    border-bottom: 1px dashed var(--border);
+    font-size: 1.02rem;
+  }
+  #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+    background: color-mix(in srgb, var(--status-warn) 22%, transparent) !important;
+    border-block: 1px solid var(--status-warn);
+    color: var(--status-warn) !important;
+    font-weight: 600;
+  }
+  .stats-primary,
+  :is(.pit-card, .checkin-row, .part-card) {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0;
+  }
+  .stats-primary-value {
+    color: var(--status-warn);
+    font-weight: 400;
+  }
+  :is(.settingscontainer, .settingsdiv, .custom-colors-shell, .docs-shell, .le-shell, .cards-shell, .profile-btn) {
+    border-radius: 0;
+  }
+  .nm-banner {
+    background: transparent;
+  }
+}
+
+/* Wide leaderboard: highlight our whole row as one band, not cell by cell. */
+@container pb-card (min-aspect-ratio: 4/3) and (min-width: 380px) {
+  html[data-appearance-style="blueprint"] #card-leaderboard-card .leaderboard-table tbody tr.my-team {
+    background: color-mix(in srgb, var(--status-warn) 22%, transparent);
+    box-shadow: inset 0 0 0 2px var(--status-warn);
+  }
+  html[data-appearance-style="blueprint"] #card-leaderboard-card .leaderboard-table tbody tr.my-team td {
+    background: transparent !important;
+    border: 0;
+  }
+}

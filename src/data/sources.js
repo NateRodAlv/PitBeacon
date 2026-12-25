@@ -1,7 +1,9 @@
-import { flattenPredictions } from "../core/predictions.js";
+import { estimatePredictions } from "../core/estimate.js";
+import { flattenPredictions, flattenTbaPredictions, mergePredictions } from "../core/predictions.js";
 import { hasRealTbaKey, seasonFor } from "./tba.js";
 
 const TBA_API = "https://www.thebluealliance.com/api/v3";
+const MATCH13_INTERVAL_MS = 120_000;
 const SOURCE_NAMES = [
   "currentMatches",
   "currentEventData",
@@ -44,6 +46,7 @@ export class DataSourceManager {
 
   clearCache() {
     this._store.clear();
+    this._forecast = null;
   }
 
   getSourceNames() {
@@ -154,9 +157,18 @@ export class DataSourceManager {
       if (matches) eventData = event;
       const rankingsResult = await this._tba(`/event/${event.key}/rankings`);
       rankings = rankingsResult?.rankings ?? null;
-      // Predictions only exist for some events, so a missing or failed one is fine.
-      const predictionsResult = await this._tba(`/event/${event.key}/predictions`, { optional: true });
-      predictions = predictionsResult ? flattenPredictions(predictionsResult) : null;
+      // Forecasts are optional: a missing key or a failed request never marks
+      // the rest of the data stale. Match13 first, then TBA, then our own.
+      const [match13, tba, eventMatches] = await Promise.all([
+        this._match13Predictions(event.key),
+        this._tba(`/event/${event.key}/predictions`, { optional: true }),
+        this._tba(`/event/${event.key}/matches/simple`, { optional: true }),
+      ]);
+      predictions = mergePredictions([
+        ["Match13", match13],
+        ["TBA", flattenTbaPredictions(tba)],
+        ["estimate", estimatePredictions(eventMatches)],
+      ]);
     }
 
     return {
@@ -164,9 +176,46 @@ export class DataSourceManager {
       eventData,
       rankings,
       predictions,
+      predictionNote: event ? this._forecast?.problem || "" : "",
       stale: this._round.failed,
       fetchedAt: this.lastSuccessAt,
     };
+  }
+
+  /**
+   * Match13's forecasts for the event, through PitBeacon's proxy (Match13 sends
+   * no CORS headers). Asked for at most every two minutes, failures included, to
+   * stay inside the key's rate limit; the last good answer is kept meanwhile.
+   */
+  async _match13Predictions(eventKey) {
+    const key = String(this._config.match13apikey || "").trim().replace(/^Bearer\s+/i, "");
+    const proxy = String(this._config.match13ProxyUrl || "").trim().replace(/\/+$/, "");
+    if (!key.startsWith("m13_live_") || !proxy) return null;
+
+    const id = `${eventKey}|${key}|${proxy}`;
+    if (this._forecast?.id !== id) this._forecast = { id, data: null, askedAt: -Infinity };
+    const forecast = this._forecast;
+    if (Date.now() - forecast.askedAt < MATCH13_INTERVAL_MS) return forecast.data;
+    forecast.askedAt = Date.now();
+    try {
+      const response = await fetch(`${proxy}/v1/events/${eventKey}/matches`, {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        // The first version of the proxy only served team stats.
+        forecast.problem = detail?.error === "Unknown Match13 endpoint."
+          ? "Your Match13 proxy is out of date: redeploy it to get match predictions."
+          : `Match13 match predictions failed (HTTP ${response.status}).`;
+        throw new Error(forecast.problem);
+      }
+      forecast.data = flattenPredictions(await response.json());
+      forecast.problem = Object.keys(forecast.data).length ? "" : "Match13 has no predictions for this event yet.";
+    } catch (error) {
+      forecast.problem ||= "Could not reach Match13 for match predictions.";
+      console.warn("Match13 predictions unavailable:", error);
+    }
+    return forecast.data;
   }
 
   /** Rank, record and win rate for the team at the given event. */

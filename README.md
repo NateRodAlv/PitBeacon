@@ -33,6 +33,30 @@ viewer (red flagged, yellow in progress, blue to do).
 All card management (your cards, the community catalog, and the card editor)
 lives behind the single **Cards** button.
 
+## Audio Credits & Licensing
+
+PitBeacon's source code is licensed under **GPL-3.0**. The third-party audio assets listed below are sourced from [Pixabay](https://pixabay.com) and remain governed by the [Pixabay Content License](https://pixabay.com) (which permits free commercial and non-commercial use without attribution, though standalone redistribution of the audio files outside this project is restricted).
+
+| File | Track Name | Creator | Source |
+| :--- | :--- | :--- | :--- |
+| `alarm1.mp3` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-beep-warning-6387/) |
+| `alarm2.mp3` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com/sound-effects/technology-new-notification-057-494255/) |
+| `alarm3.mp3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-new-notification-09-352705/) |
+| `beep.mp3` | beep | u_s026io00zm | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-beep-401570/) |
+
+## Data, credits and license
+
+- Event data: Powered by [The Blue Alliance](https://www.thebluealliance.com).
+- Team ratings and match predictions: [Match13](https://www.match13.com).
+- PitBeacon is free software under the [GNU GPL v3](LICENSE).
+- Alert sounds are from Pixabay (see the table above).
+- Libraries, fonts and icons keep their own licenses. The build writes them to
+  `third-party-licenses.txt` (see `scripts/licenses.js`; add anything copied
+  into the repo to the `VENDORED` list).
+- Not affiliated with or endorsed by FIRST. FIRST and FIRST Robotics
+  Competition are trademarks of For Inspiration and Recognition of Science and
+  Technology.
+
 ## Development
 
 ```

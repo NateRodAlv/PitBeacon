@@ -20,7 +20,7 @@ describe("setup wizard Test Mode", () => {
 
   it("loads attended events and offers each event day as a test date", async () => {
     localStorage.setItem("teamNumber", "7250");
-    localStorage.setItem("welcomeDismissed2027", "true");
+    localStorage.setItem("welcomeDismissed2027-2", "true");
     config.tbaapikey = "test-key";
 
     const event = {
@@ -37,9 +37,8 @@ describe("setup wizard Test Mode", () => {
 
     openSetupWizard();
     const dialog = document.querySelector(".setup-wizard");
-    dialog.querySelector("[data-wizard-next]").click();
-    dialog.querySelector("[data-wizard-next]").click();
-    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Test mode");
+    for (let i = 0; i < 4; i += 1) dialog.querySelector("[data-wizard-next]").click();
+    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Test run");
 
     const enabled = dialog.querySelector('input[type="checkbox"]');
     enabled.checked = true;
@@ -63,31 +62,30 @@ describe("setup wizard Test Mode", () => {
     selects[1].value = "2024-04-04";
     selects[1].dispatchEvent(new Event("change", { bubbles: true }));
     dialog.querySelector("[data-wizard-next]").click();
-    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Theme");
+    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Ready to go");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("previews a theme and only saves it when setup is finished", () => {
-    localStorage.setItem("welcomeDismissed2027", "true");
+    localStorage.setItem("welcomeDismissed2027-2", "true");
     openSetupWizard();
     const dialog = document.querySelector(".setup-wizard");
-    for (let i = 0; i < 3; i += 1) dialog.querySelector("[data-wizard-next]").click();
-    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Theme");
+    for (let i = 0; i < 2; i += 1) dialog.querySelector("[data-wizard-next]").click();
+    expect(dialog.querySelector("#wizardTitle").textContent).toBe("Theme & color");
 
     dialog.querySelector('[data-site-style="broadcast"]').click();
     expect(document.documentElement.dataset.appearanceStyle).toBe("broadcast");
     expect(localStorage.getItem("siteStyle")).toBeNull();
 
-    dialog.querySelector("[data-wizard-next]").click();
-    dialog.querySelector("[data-wizard-next]").click();
+    for (let i = 0; i < 4; i += 1) dialog.querySelector("[data-wizard-next]").click();
     return vi.waitFor(() => expect(localStorage.getItem("siteStyle")).toBe("broadcast"));
   });
 
   it("puts the theme back when setup is skipped", () => {
-    localStorage.setItem("welcomeDismissed2027", "true");
+    localStorage.setItem("welcomeDismissed2027-2", "true");
     openSetupWizard();
     const dialog = document.querySelector(".setup-wizard");
-    for (let i = 0; i < 3; i += 1) dialog.querySelector("[data-wizard-next]").click();
+    for (let i = 0; i < 2; i += 1) dialog.querySelector("[data-wizard-next]").click();
     dialog.querySelector('[data-site-style="competition"]').click();
     expect(document.documentElement.dataset.appearanceStyle).toBe("competition");
     dialog.querySelector(".pb-btn-link").click();

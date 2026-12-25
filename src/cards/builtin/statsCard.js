@@ -19,6 +19,9 @@ function appendRow(container, label, value, accent = false) {
   valueElement.className = accent ? "stats-value stats-accent" : "stats-value";
   valueElement.textContent = value;
 
+  row.dataset.motionKey = `${container.firstChild?.textContent}:${label}`;
+  row.dataset.motionValue = valueElement.textContent;
+
   row.append(labelElement, valueElement);
   container.appendChild(row);
 }
@@ -80,6 +83,8 @@ function renderSeason(container, data, teamNumber, year, eventSections = []) {
   const primaryValue = document.createElement("strong");
   primaryValue.className = "stats-primary-value";
   primaryValue.textContent = formatValue(data.xp);
+  primaryValue.dataset.motionKey = "xp";
+  primaryValue.dataset.motionValue = primaryValue.textContent;
   primary.append(primaryLabel, primaryValue);
   hero.appendChild(primary);
 

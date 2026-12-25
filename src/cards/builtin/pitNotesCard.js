@@ -99,11 +99,11 @@ function voltageClass(voltage) {
 const ROW = {
   tasks(item, { listId }) {
     const hasPart = Boolean(item.partId && findRobotPart(item.partId));
-    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${esc(item.status)}">
       <div class="pit-card-row">
         ${flagBox(item)}
         <div class="pit-card-fields">
-          <input class="pit-input" data-field="task" placeholder="Task…" value="${esc(item.task)}">
+          <textarea class="pit-input" rows="1" data-field="task" placeholder="Task…">${esc(item.task)}</textarea>
           <input class="pit-input pit-sub" data-field="component" data-part-link list="${listId}" placeholder="Part / component…" value="${esc(item.component)}">
         </div>
         ${hasPart ? `<button type="button" class="pit-del-btn pn-locate" data-action="locate" title="Show on the 3D model" aria-label="Show on the 3D model">${icon("target", 14)}</button>` : ""}
@@ -114,12 +114,12 @@ const ROW = {
   },
   batteries(item) {
     const { pct, cls } = voltageClass(item.voltage);
-    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${esc(item.status)}">
       <div class="pit-card-row">
         ${flagBox(item)}
         <div class="pit-card-fields">
           <div class="batt-top-row">
-            <input class="pit-input batt-id" data-field="label" placeholder="ID" value="${esc(item.label)}">
+            <textarea class="pit-input batt-id" rows="1" data-field="label" placeholder="ID">${esc(item.label)}</textarea>
             <div class="batt-volt-block">
               <input class="pit-input" data-field="voltage" data-volt type="number" step="0.1" placeholder="V" value="${esc(item.voltage)}">
               <div class="volt-track"><div class="volt-bar ${cls}" style="width:${pct.toFixed(0)}%"></div></div>
@@ -136,10 +136,10 @@ const ROW = {
     const qty = parseInt(item.quantity, 10) || 0;
     const min = parseInt(item.minStock, 10) || 0;
     const low = isLowStock(item);
-    return `<div class="pit-card part-card${low ? " part-card-low" : ""}${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
+    return `<div class="pit-card part-card${low ? " part-card-low" : ""}${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}" data-motion-key="${esc(item.id)}" data-motion-value="${low}">
       <div class="part-card-top">
         ${flagBox(item)}
-        <input class="pit-input" data-field="name" placeholder="Part name…" value="${esc(item.name)}">
+        <textarea class="pit-input" rows="1" data-field="name" placeholder="Part name…">${esc(item.name)}</textarea>
         ${deleteBtn()}
       </div>
       <div class="part-qty-row">
@@ -157,8 +157,8 @@ const ROW = {
   checkins(item) {
     return `<div class="checkin-row${item.completed ? " checkin-done" : ""}${item.flagged ? " flagged" : ""}" data-id="${esc(item.id)}">
       <input type="checkbox" class="checkin-check" data-action="complete" aria-label="Done" ${item.completed ? "checked" : ""}>
-      <input class="pit-input" data-field="task" placeholder="Task…" value="${esc(item.task)}">
-      <input class="pit-input checkin-assignee" data-field="assignedTo" placeholder="Who…" value="${esc(item.assignedTo)}">
+      <textarea class="pit-input" rows="1" data-field="task" placeholder="Task…">${esc(item.task)}</textarea>
+      <textarea class="pit-input checkin-assignee" rows="1" data-field="assignedTo" placeholder="Who…">${esc(item.assignedTo)}</textarea>
       ${flagBox(item)}
       ${deleteBtn()}
     </div>`;
@@ -207,7 +207,7 @@ function mount(element, sdk, cardId) {
     active: null,
     isEditing: () => {
       const focused = document.activeElement;
-      return Boolean(focused && element.contains(focused) && focused.matches("input:not([type=checkbox]), select"));
+      return Boolean(focused && element.contains(focused) && focused.matches("input:not([type=checkbox]), textarea, select"));
     },
     settings: () => readSettings(ctx.sdk, ctx.cardId),
     draw,
@@ -263,7 +263,9 @@ function mount(element, sdk, cardId) {
       .join("");
 
     const items = sortItems(section, notes[section], settings);
+    queueMicrotask(fitFields);
     const body = root.querySelector("[data-body]");
+    body.dataset.motionScope = section;
     if (!items.length) {
       const hiddenByFilter = settings.hideCompleted && notes[section].length > 0;
       renderEmptyInfo(body, hiddenByFilter
@@ -275,6 +277,41 @@ function mount(element, sdk, cardId) {
     body.innerHTML = section === "parts" ? `<div class="parts-grid">${rows}</div>` : rows;
     body.dataset.section = section;
   }
+
+  // Text boxes grow to show all of their text. The part field stays a one-line
+  // input (for its suggestions), so it gets the full text underneath when cut off.
+  function fitFields() {
+    for (const area of root.querySelectorAll("textarea.pit-input")) {
+      area.style.height = "auto";
+      if (area.scrollHeight) area.style.height = `${area.scrollHeight + 2}px`;
+    }
+    for (const input of root.querySelectorAll("input[data-part-link]")) {
+      let full = input.nextElementSibling;
+      if (!full?.classList.contains("pit-full")) full = null;
+      if (input.clientWidth && input.scrollWidth > input.clientWidth + 1) {
+        if (!full) {
+          full = document.createElement("span");
+          full.className = "pit-full";
+          input.after(full);
+        }
+        full.textContent = input.value;
+      } else full?.remove();
+    }
+  }
+  if (typeof ResizeObserver === "function") {
+    let width = 0;
+    new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === width) return;
+      width = entry.contentRect.width;
+      requestAnimationFrame(fitFields);
+    }).observe(root);
+  }
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches("textarea")) {
+      event.preventDefault();
+      event.target.blur();
+    }
+  });
 
   function rowOf(target) {
     const row = target.closest("[data-id]");
@@ -294,7 +331,7 @@ function mount(element, sdk, cardId) {
     } else if (action === "add") {
       const item = save(() => addItem(section));
       draw();
-      root.querySelector(`[data-id="${CSS.escape(item.id)}"] input:not([type=checkbox])`)?.focus();
+      root.querySelector(`[data-id="${CSS.escape(item.id)}"] :is(textarea, input:not([type=checkbox]))`)?.focus();
     } else if (action === "status") {
       const found = rowOf(button);
       if (!found) return;
@@ -342,6 +379,7 @@ function mount(element, sdk, cardId) {
     const target = event.target;
     const field = target.dataset.field;
     const found = rowOf(target);
+    if (target.matches("textarea")) fitFields();
     if (!field || !found || target.hasAttribute("data-part-link")) return;
     save(() => updateItem(ctx.active, found.id, { [field]: target.value }));
     if (target.hasAttribute("data-volt")) {

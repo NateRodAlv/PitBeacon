@@ -1,7 +1,7 @@
 /* Fit: loaded after every style. It keeps card text inside its card at any
    size, fills the empty space that wide and short layouts leave behind, and
    holds the layouts for the next-match pin and for hand scrolling. Everything
-   here works the same in Classic, Competition and Broadcast, so a style only
+   here works the same in every style, so a style only
    has to provide its colours and shapes. */
 
 /* ── Text stays inside its card ─────────────────────────────────────────── */
@@ -260,6 +260,40 @@ html #container .match-compact .alliance-blue {
   border-left: 3px solid var(--alliance-blue);
 }
 
+/* A short, wide card: the pinned match drops its title and tightens up, and
+   scrolls if it still does not fit. */
+@container pb-card (max-height: 230px) {
+  html #container .match-stage > .match-pinned > .match-compact {
+    justify-content: safe center;
+    gap: 2px;
+    padding: 3px 6px;
+    overflow-y: auto;
+  }
+  html #container .match-compact > * {
+    flex-shrink: 0;
+  }
+  html #container .match-compact .upcoming-basicinfo .match-title,
+  html #container .match-compact .match-prediction-none {
+    display: none;
+  }
+  html #container .match-compact .upcoming-basicinfo p {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  html #container .match-compact .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+    font-size: 0.82rem;
+  }
+  html #container .match-compact .alliance-group {
+    padding: 0 2px;
+  }
+  html #container .match-compact .alliance-group p {
+    padding: 0 2px;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+}
+
 /* ── Calmer motion ──────────────────────────────────────────────────────── */
 
 /* The last half minute pulses gently instead of flashing. */
@@ -327,41 +361,41 @@ html #container .match-compact .alliance-blue {
 
   /* Matches in Classic: each card spreads its details and alliances over its
      full height. */
-  html:not([data-appearance-style]) #container .match-list > :is(.match-card, .upcomingmatch-card) {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list > :is(.match-card, .upcomingmatch-card) {
     justify-content: space-between;
   }
-  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .upcoming-basicinfo {
     justify-content: center;
   }
-  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo .match-title {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .upcoming-basicinfo .match-title {
     font-size: clamp(1rem, 6.5cqh, 1.4rem);
   }
-  html:not([data-appearance-style]) #container .match-list .upcoming-basicinfo p:not(.match-title) {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .upcoming-basicinfo p:not(.match-title) {
     font-size: clamp(0.88rem, 5.2cqh, 1.15rem);
   }
-  html:not([data-appearance-style]) #container .match-list .upcoming-teams {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .upcoming-teams {
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
   }
-  html:not([data-appearance-style]) #container .match-list .alliance-groups {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .alliance-groups {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: 6px;
   }
-  html:not([data-appearance-style]) #container .match-list .alliance-group {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .alliance-group {
     display: flex;
     flex: 1;
     flex-direction: column;
     gap: 4px;
   }
-  html:not([data-appearance-style]) #container .match-list .alliance-group > p,
-  html:not([data-appearance-style]) #container .match-list .alliance-row {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .alliance-group > p,
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .alliance-row {
     flex: 1;
   }
-  html:not([data-appearance-style]) #container .match-list .alliance-group p {
+  html:is(:not([data-appearance-style]), [data-layout-base="classic"]) #container .match-list .alliance-group p {
     font-size: clamp(0.85rem, 5.2cqh, 1.25rem);
   }
 

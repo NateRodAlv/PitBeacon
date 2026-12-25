@@ -2,7 +2,16 @@ import { displayMessage } from "../core/notifications.js";
 
 const STORAGE_KEY = "siteStyle";
 const DEFAULT_STYLE = "classic";
-const SITE_STYLES = new Set([DEFAULT_STYLE, "competition", "broadcast"]);
+const SITE_STYLES = new Set([
+  DEFAULT_STYLE,
+  "competition",
+  "broadcast",
+  "whiteboard",
+  "blueprint",
+  "bigboard",
+]);
+// Styles that reuse Classic's card layouts and only change the look.
+const CLASSIC_LAYOUT_STYLES = new Set(["whiteboard", "blueprint", "bigboard"]);
 
 let activeSiteStyle = DEFAULT_STYLE;
 
@@ -17,6 +26,11 @@ export function applySiteStyle(style, persist = true) {
     document.documentElement.removeAttribute("data-appearance-style");
   } else {
     document.documentElement.dataset.appearanceStyle = style;
+  }
+  if (CLASSIC_LAYOUT_STYLES.has(style)) {
+    document.documentElement.dataset.layoutBase = DEFAULT_STYLE;
+  } else {
+    delete document.documentElement.dataset.layoutBase;
   }
   activeSiteStyle = style;
   window.dispatchEvent(new CustomEvent("pitbeacon:site-style", { detail: style }));

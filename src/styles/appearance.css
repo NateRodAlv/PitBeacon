@@ -1,0 +1,213 @@
+/* Theme preview and color inspector. */
+
+.custom-colors-modal,
+.custom-colors-shell,
+.custom-colors-shell > *,
+.settingscontainer {
+  transition: opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hovering a theme: the windows step back and the layout shows it, greyed to
+   say it is only a preview. The theme buttons stay faintly in reach. */
+html.appearance-peek .settingscontainer,
+html.appearance-focus .settingscontainer {
+  /* !important: the entrance animations would otherwise hold the opacity. */
+  opacity: 0 !important;
+  pointer-events: none;
+}
+html.appearance-peek .custom-colors-modal.active {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.appearance-peek .custom-colors-modal .custom-colors-shell {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.appearance-peek .custom-colors-shell > :is(.custom-colors-header, .appearance-tabs),
+html.appearance-peek .custom-colors-shell .site-style-intro {
+  opacity: 0 !important;
+}
+html.appearance-peek .site-style-option {
+  opacity: 0.25;
+}
+html.appearance-peek .site-style-option.peeked {
+  opacity: 0.92;
+}
+html.appearance-peek :is(#container, .header, .nm-banner) {
+  filter: grayscale(0.85) brightness(0.85);
+}
+
+/* Editing a color: the window is out of the way entirely. */
+html.appearance-focus .custom-colors-modal.active {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+html.color-probing *,
+html.color-probing *::before,
+html.color-probing *::after {
+  transition: none !important;
+}
+html.color-picking,
+html.color-picking body * {
+  cursor: crosshair !important;
+}
+html.color-picking iframe {
+  pointer-events: none;
+}
+
+.color-highlights {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+}
+.color-highlight {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid #ff2bd6;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #fff, 0 0 10px 1px rgb(255 43 214 / 70%);
+  animation: color-highlight-pulse 1.4s ease-in-out infinite;
+}
+.color-highlight.whole-page {
+  border-width: 5px;
+  border-style: dashed;
+}
+@keyframes color-highlight-pulse {
+  50% { border-color: #00d9ff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .color-highlight { animation: none; }
+}
+html.motion-effects-disabled .color-highlight {
+  animation: none;
+}
+
+/* The dock keeps its own neutral look so a bad color can never hide it. */
+.color-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3100;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 20px));
+  max-height: calc(var(--vh, 1vh) * 100 - 28px);
+  overflow: auto;
+  padding: 12px;
+  transform: translateX(-50%);
+  color: #f2f4f8;
+  background: #171a21;
+  border: 1px solid #4a5160;
+  border-radius: 12px;
+  box-shadow: 0 14px 44px rgb(0 0 0 / 55%);
+  font: 0.8rem/1.4 system-ui, sans-serif;
+  animation: color-dock-in 0.22s ease;
+}
+.color-dock.at-top {
+  top: 14px;
+  bottom: auto;
+}
+@keyframes color-dock-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+.color-dock-row,
+.color-dock-editor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.color-dock-editor[hidden] {
+  display: none;
+}
+.color-dock-name {
+  font-size: 0.9rem;
+}
+.color-dock-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.color-dock-hex {
+  width: 6.5em;
+  padding: 8px;
+  color: inherit;
+  background: #0f1116;
+  border: 1px solid #4a5160;
+  border-radius: 7px;
+  font-family: ui-monospace, monospace;
+}
+.color-dock-button {
+  min-height: 32px;
+  padding: 6px 11px;
+  color: inherit;
+  background: #262b36;
+  border: 1px solid #4a5160;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.color-dock-button.primary {
+  background: #3553d1;
+  border-color: #6f88f0;
+}
+.color-dock-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.color-dock-status {
+  margin: 0;
+  color: #b9c0ce;
+}
+.color-dock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.color-dock-chips:empty {
+  display: none;
+}
+.color-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 4px 10px;
+  color: inherit;
+  background: #262b36;
+  border: 1px solid #4a5160;
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+.color-chip small {
+  color: #9aa3b4;
+  font-size: 0.66rem;
+}
+.color-chip[aria-pressed="true"] {
+  border-color: #ff2bd6;
+}
+
+.color-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.color-tools p {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}

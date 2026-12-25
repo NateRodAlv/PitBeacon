@@ -1,0 +1,217 @@
+/* Motion that belongs to stylesheets: match alerts and the things a person is
+   actively touching. Change and entrance animations live in ui/motion.js. */
+
+html {
+  --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-panel-from: 0 36px;
+  --motion-panel-scale: 0.92;
+  --motion-tilt-max: 1;
+}
+html[data-appearance-style="broadcast"] { --motion-panel-from: 0 0; --motion-panel-scale: 1.08; }
+html[data-appearance-style="competition"] { --motion-panel-from: -120px 0; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
+html[data-appearance-style="whiteboard"] { --motion-panel-from: 0 -56px; --motion-tilt-max: 1.8; }
+html[data-appearance-style="blueprint"] { --motion-panel-from: -56px -56px; --motion-panel-scale: 0.96; --motion-tilt-max: 0; }
+html[data-appearance-style="bigboard"] { --motion-panel-from: 0 90px; --motion-panel-scale: 1; --motion-tilt-max: 0.5; }
+
+/* ── A match is about to start ──────────────────────────────────────────── */
+
+/* The overlay sits on the card itself, which survives the per-second rebuild. */
+#container .card-container[data-motion-live]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--status-warn, #e3b341);
+  opacity: 0;
+  animation: motion-breathe 4s ease-in-out infinite;
+}
+#container .card-container[data-motion-live] {
+  position: relative;
+}
+@keyframes motion-breathe {
+  50% { opacity: 0.85; }
+}
+/* Broadcast: a light sweep every few seconds. */
+html[data-appearance-style="broadcast"] #container .card-container[data-motion-live]::after {
+  box-shadow: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 16%) 50%, transparent 65%);
+  opacity: 1;
+  animation: motion-sweep 6s var(--motion-out) infinite;
+}
+/* Competition: a gold tape races along the bottom. */
+html[data-appearance-style="competition"] #container .card-container[data-motion-live]::after {
+  inset: auto 0 0;
+  height: 7px;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--comp-gold);
+  opacity: 1;
+  animation: motion-sweep 2.4s ease-in-out infinite;
+}
+/* Whiteboard: the marker goes round it. */
+html[data-appearance-style="whiteboard"] #container .card-container[data-motion-live]::after {
+  inset: 3px;
+  box-shadow: none;
+  border: 3px dashed var(--alliance-red);
+  animation: motion-breathe 2.4s steps(4) infinite;
+}
+/* Blueprint: a scan line travels down the sheet. */
+html[data-appearance-style="blueprint"] #container .card-container[data-motion-live]::after {
+  box-shadow: none;
+  border-bottom: 2px solid rgb(255 255 255 / 70%);
+  background: linear-gradient(transparent 80%, rgb(255 255 255 / 10%));
+  opacity: 1;
+  animation: motion-scan 5s linear infinite;
+}
+/* Big Board: a warning lamp bar. */
+html[data-appearance-style="bigboard"] #container .card-container[data-motion-live]::after {
+  inset: 0 0 auto;
+  height: 6px;
+  box-shadow: none;
+  background: var(--status-warn, #ffb000);
+  animation: motion-breathe 1.2s steps(1) infinite;
+}
+@keyframes motion-sweep {
+  0% { transform: translateX(-100%); }
+  40%, 100% { transform: translateX(100%); }
+}
+@keyframes motion-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+/* The card clips, so the travelling overlays never leave it. */
+
+/* Last 30 seconds: one beat per tick (the card redraws once a second). */
+#container .countdown-urgent .countdown-value {
+  display: inline-block;
+  animation: motion-beat 1s var(--motion-out);
+}
+@keyframes motion-beat {
+  from { scale: 1.14; }
+}
+
+/* ── Settings panel and windows ─────────────────────────────────────────── */
+
+html:not(.motion-effects-disabled) #settingscontainer {
+  opacity: 0;
+  translate: var(--motion-panel-from);
+  scale: var(--motion-panel-scale);
+  animation: none;
+  transition:
+    opacity 160ms var(--motion-out),
+    translate 200ms var(--motion-out),
+    scale 200ms var(--motion-out),
+    display 200ms allow-discrete;
+}
+html:not(.motion-effects-disabled) #settingscontainer[style*="display: flex"] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  animation: none;
+  transition-duration: 280ms, 340ms, 340ms, 340ms;
+}
+@starting-style {
+  html:not(.motion-effects-disabled) #settingscontainer[style*="display: flex"] {
+    opacity: 0;
+    translate: var(--motion-panel-from);
+    scale: var(--motion-panel-scale);
+  }
+}
+
+/* Every other window: the backdrop fades and the box arrives the way this
+   style moves. Keyframes restart each time a window is shown, and leave no
+   transform behind afterwards. */
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal) {
+  opacity: 0;
+  transition: opacity 220ms var(--motion-out), display 220ms allow-discrete;
+}
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal).active {
+  opacity: 1;
+  animation: motion-fade 260ms var(--motion-out);
+}
+html:not(.motion-effects-disabled) :is(.custom-colors-modal, .docs-modal, .cards-modal, .card-catalog-detail-modal, .card-upload-modal, .card-update-modal).active > *,
+html:not(.motion-effects-disabled) .pb-dialog,
+html:not(.motion-effects-disabled) .floating-modal-window {
+  animation: motion-window-in 420ms var(--motion-out) backwards;
+}
+html:not(.motion-effects-disabled) .pb-dialog-backdrop {
+  animation: motion-fade 260ms var(--motion-out);
+}
+@keyframes motion-fade {
+  from { opacity: 0; }
+}
+@keyframes motion-window-in {
+  from {
+    opacity: 0;
+    translate: var(--motion-panel-from);
+    scale: var(--motion-panel-scale);
+  }
+}
+
+/* Tab panels and the card picker fade over rather than snapping. */
+html:not(.motion-effects-disabled) [role="tabpanel"]:not([hidden]) {
+  transition: opacity 200ms var(--motion-out), translate 200ms var(--motion-out);
+}
+@starting-style {
+  html:not(.motion-effects-disabled) [role="tabpanel"]:not([hidden]) {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ── Layout editor ──────────────────────────────────────────────────────── */
+
+/* A held card swings with the pointer and settles when it stops. */
+html:not(.motion-effects-disabled) #container .card-container.layout-editing-card.dragging {
+  rotate: calc(var(--drag-tilt, 0deg) * var(--motion-tilt-max));
+  transition: rotate 180ms var(--motion-out);
+}
+/* Its size in grid cells, while moving or resizing. */
+#container .card-container.layout-editing-card:is(.dragging, .resizing)::before {
+  content: attr(data-grid-size);
+  position: absolute;
+  z-index: 101;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  border: 2px solid var(--accent);
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Cards that are about to be displaced wobble to say so. */
+html:not(.motion-effects-disabled) #container .card-container.layout-editing-card.drop-target:not(.drop-target-blocked) {
+  animation: motion-wobble 500ms ease-in-out infinite alternate;
+}
+@keyframes motion-wobble {
+  from { rotate: -0.4deg; }
+  to { rotate: 0.4deg; }
+}
+
+/* A fading copy must not replay the entrance of the thing it copies. */
+.motion-ghost,
+.motion-ghost * {
+  animation: none !important;
+}
+
+/* Explains why nothing moves when the device itself asks for less motion. */
+.motion-os-note {
+  display: none;
+  margin: 0;
+  font-size: 0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-os-note {
+    display: block;
+  }
+  #container .card-container[data-motion-live]::after {
+    display: none;
+  }
+}

@@ -66,8 +66,8 @@ describe("match card settings", () => {
     return element;
   }
 
-  it("always shows the estimated match time and hides predictions by default", () => {
-    const element = renderWith({});
+  it("always shows the estimated match time and lets predictions be turned off", () => {
+    const element = renderWith({ showPredictions: false });
     expect(element.querySelector(".match-time")).not.toBeNull();
     expect(element.querySelector(".match-prediction")).toBeNull();
   });
@@ -168,9 +168,9 @@ describe("match card next-match pin", () => {
     expect(element.querySelectorAll(".match-list > .upcomingmatch-card")).toHaveLength(3);
   });
 
-  it("only pins when auto-scroll is on too", () => {
+  it("pins whether or not auto-scroll is on", () => {
     const element = renderWith({ pinNextMatch: true });
-    expect(element.querySelector(".match-pinned")).toBeNull();
+    expect(element.querySelector(".match-pinned")).not.toBeNull();
   });
 
   it("pins the very next match, compact, above the rest of the list", () => {

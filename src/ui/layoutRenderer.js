@@ -1,28 +1,10 @@
 // src/ui/layoutRenderer.js
 import { icon } from "../lib/icons.js";
+import { playCardEntrance, ghostOut } from "./motion.js";
 import { getCardSettingsDefinition } from "../app/cardSettings.js";
 
 const PORTRAIT_COLS = 2;
 const PORTRAIT_MIN_ROW_PX = 160;
-
-function animateCardEntrance(element, config, index) {
-    if (
-        config.motionEffects === false ||
-        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ||
-        typeof element.animate !== 'function'
-    ) return;
-    element.animate(
-        [
-            { opacity: 0, transform: 'translateY(12px) scale(0.985)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' },
-        ],
-        {
-            duration: 420,
-            delay: Math.min(index * 55, 275),
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-        },
-    );
-}
 
 export class LayoutRenderer {
     constructor(registry, validator, stateManager, dataSources, sdk) {
@@ -150,7 +132,7 @@ render(config, container) {
             }
         }
         this._syncEditControls(cardId, element);
-        if (isNewCard) animateCardEntrance(element, config, entranceIndex++);
+        if (isNewCard && config.motionEffects !== false) playCardEntrance(element, entranceIndex++);
     }
 
     // Remove cards that are no longer in the layout
@@ -161,6 +143,7 @@ render(config, container) {
                 .forEach((handle) => {
                     if (handle.dataset.cardId === cardId) handle.remove();
                 });
+            if (this._layoutEditing) ghostOut(element);
             element.remove();
             this._renderedCards.delete(cardId);
         }

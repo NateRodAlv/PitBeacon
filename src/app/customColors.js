@@ -1,5 +1,5 @@
-import { config } from "./context.js";
 import { displayMessage } from "../core/notifications.js";
+import { setupAppearanceTools } from "./colorInspector.js";
 
 const BASE_COLOR_VARS = [
   "--bg-base",
@@ -68,122 +68,64 @@ export function rgbToHex(rgb) {
   );
 }
 
-export function updateCustomColorPicker() {
-  const colorEl = document.getElementById("customColorVariable");
-  const colorPick = document.getElementById("customColorPicker");
-  const colorHex = document.getElementById("customColorHex");
-  if (!colorEl || !colorPick || !colorHex) return;
-
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(colorEl.value)
-    .trim();
+// <input type="color"> only accepts #rrggbb.
+function toInputColor(value) {
   const hex = value.startsWith("rgb") ? rgbToHex(value) : value;
-  colorHex.textContent = hex;
-  if (hex.startsWith("#")) colorPick.value = hex;
+  if (/^#[0-9a-f]{6}$/i.test(hex)) return hex.toLowerCase();
+  const short = hex.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i);
+  return short ? `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`.toLowerCase() : null;
 }
 
-/**
- * The Broadcast background colors only mean something in the Broadcast style,
- * so their entries are in the color list only while that style is active.
- */
-const broadcastGroups = new WeakMap();
+/** Show the colors in use, and offer a reset on the ones that were changed. */
+export function updateCustomColorPicker() {
+  const styles = getComputedStyle(document.documentElement);
+  for (const input of document.querySelectorAll("input[data-color-var]")) {
+    const color = toInputColor(styles.getPropertyValue(input.dataset.colorVar).trim());
+    if (color) input.value = color;
+  }
+  for (const button of document.querySelectorAll("[data-reset-var]")) {
+    button.hidden = !document.documentElement.style.getPropertyValue(button.dataset.resetVar);
+  }
+}
 
+/** The Broadcast background colors only mean something in the Broadcast style. */
 export function syncBroadcastColorOptions(modal, style) {
-  const select = modal.querySelector("#customColorVariable");
-  if (!select) return;
-  // The group leaves the document while hidden, so keep hold of it.
-  const group =
-    broadcastGroups.get(select) ?? modal.querySelector("#broadcastColorOptions");
-  if (!group) return;
-  broadcastGroups.set(select, group);
-  if (style === "broadcast") {
-    if (!group.isConnected) select.append(group);
-    return;
-  }
-  if (group.isConnected) {
-    if (BROADCAST_COLOR_VARS.includes(select.value)) {
-      select.value = "--bg-base";
-      updateCustomColorPicker();
-    }
-    group.remove();
-  }
+  const group = modal.querySelector("#broadcastColorOptions");
+  if (group) group.hidden = style !== "broadcast";
 }
 
 export function setupCustomColorsEditor(modal) {
-  const colorEl = modal.querySelector("#customColorVariable");
-  const colorPick = modal.querySelector("#customColorPicker");
-  const colorReset = modal.querySelector("#customColorReset");
-  const closeButton = modal.querySelector("#customColorsClose");
-
-  colorEl.addEventListener("change", updateCustomColorPicker);
-  colorPick.addEventListener("input", () => {
-    document.documentElement.style.setProperty(colorEl.value, colorPick.value);
-    document.getElementById("customColorHex").textContent = colorPick.value;
+  const set = (variable, value) => {
+    document.documentElement.style.setProperty(variable, value);
     saveCustomColors();
+    updateCustomColorPicker();
+  };
+  modal.addEventListener("input", (event) => {
+    const variable = event.target.dataset?.colorVar;
+    if (variable) set(variable, event.target.value);
   });
 
-  colorReset.addEventListener("click", () => {
-    const defaultColors = {
-      dark: {
-        "--bg-base": "rgb(22, 22, 22)",
-        "--bg-surface": "rgb(30, 30, 30)",
-        "--bg-raised": "rgb(40, 40, 40)",
-        "--bg-input": "rgb(50, 50, 50)",
-        "--accent": "rgb(47, 48, 112)",
-        "--accent-hover": "rgb(60, 62, 140)",
-        "--border": "rgba(255, 255, 255, 0.07)",
-        "--border-accent": "rgba(47, 48, 112, 0.6)",
-        "--text-primary": "rgb(240, 240, 240)",
-        "--text-muted": "rgb(160, 155, 155)",
-        "--text-dim": "rgb(100, 98, 98)",
-      },
-      light: {
-        "--bg-base": "rgb(245, 245, 247)",
-        "--bg-surface": "rgb(235, 235, 238)",
-        "--bg-raised": "rgb(225, 225, 230)",
-        "--bg-input": "rgb(210, 210, 215)",
-        "--accent": "rgb(47, 48, 112)",
-        "--accent-hover": "rgb(70, 72, 160)",
-        "--border": "rgba(0, 0, 0, 0.1)",
-        "--border-accent": "rgba(47, 48, 112, 0.3)",
-        "--text-primary": "rgb(20, 20, 22)",
-        "--text-muted": "rgb(80, 85, 90)",
-        "--text-dim": "rgb(130, 135, 140)",
-      },
-      "high-contrast": {
-        "--bg-base": "rgb(0, 0, 0)",
-        "--bg-surface": "rgb(15, 15, 15)",
-        "--bg-raised": "rgb(30, 30, 30)",
-        "--bg-input": "rgb(50, 50, 50)",
-        "--accent": "rgb(0, 255, 255)",
-        "--accent-hover": "rgb(0, 200, 200)",
-        "--border": "rgba(0, 255, 255, 0.3)",
-        "--border-accent": "rgba(0, 255, 255, 0.6)",
-        "--text-primary": "rgb(255, 255, 255)",
-        "--text-muted": "rgb(200, 200, 200)",
-        "--text-dim": "rgb(150, 150, 150)",
-      },
-    };
-    const variable = colorEl.value;
-    if (BROADCAST_COLOR_VARS.includes(variable)) {
-      // Their defaults live in the stylesheet, so dropping the override restores them.
-      document.documentElement.style.removeProperty(variable);
-      saveCustomColors();
-      updateCustomColorPicker();
-      displayMessage(`Reset ${variable} to default`, "message");
-      return;
-    }
-    const defaultValue = defaultColors[config.theme || "dark"]?.[variable];
-    if (!defaultValue) return;
-
-    document.documentElement.style.setProperty(variable, defaultValue);
-    const customColors = JSON.parse(
-      localStorage.getItem("customColors") || "{}",
-    );
-    delete customColors[variable];
-    localStorage.setItem("customColors", JSON.stringify(customColors));
+  // Every default lives in a stylesheet (and differs per website style), so
+  // dropping the override restores it.
+  const reset = (variables) => {
+    variables.forEach((v) => document.documentElement.style.removeProperty(v));
+    saveCustomColors();
     updateCustomColorPicker();
-    displayMessage(`Reset ${variable} to default`, "message");
+  };
+  modal.querySelector("#customColorReset").addEventListener("click", () => {
+    reset(COLOR_VARS);
+    displayMessage("Colors reset to the theme's defaults", "message");
+  });
+  modal.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-reset-var]");
+    if (button) reset([button.dataset.resetVar]);
+  });
+
+  setupAppearanceTools(modal, {
+    set,
+    reset: (variable) => reset([variable]),
+    valueOf: (variable) =>
+      toInputColor(getComputedStyle(document.documentElement).getPropertyValue(variable).trim()),
   });
 
   const close = () => {
@@ -191,7 +133,7 @@ export function setupCustomColorsEditor(modal) {
     modal.setAttribute("aria-hidden", "true");
     document.getElementById("openAppearanceEditorBtn").focus();
   };
-  closeButton.addEventListener("click", close);
+  modal.querySelector("#customColorsClose").addEventListener("click", close);
   modal.addEventListener("click", (event) => {
     if (event.target === modal) close();
   });
@@ -199,4 +141,3 @@ export function setupCustomColorsEditor(modal) {
     if (event.key === "Escape" && modal.classList.contains("active")) close();
   });
 }
-

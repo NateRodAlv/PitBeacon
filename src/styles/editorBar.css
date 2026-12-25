@@ -261,3 +261,13 @@ html[data-appearance-style="broadcast"] .header.layout-editor-active :is(.le-gro
 html[data-appearance-style="broadcast"] .header.layout-editor-active :is(.le-card-rail-entry, .le-profile-button, .le-profile-save, .le-close-btn) {
   border-radius: 999px;
 }
+html[data-appearance-style="whiteboard"] .header.layout-editor-active {
+  border-bottom: 6px solid #b9bec6;
+}
+html[data-appearance-style="blueprint"] .header.layout-editor-active {
+  border-bottom: 3px double var(--bp-ink);
+}
+html[data-appearance-style="blueprint"] .header.layout-editor-active button,
+html[data-appearance-style="bigboard"] .header.layout-editor-active button {
+  border-radius: 0;
+}

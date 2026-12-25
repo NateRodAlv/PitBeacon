@@ -62,27 +62,30 @@ describe("DataSourceManager", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("loads event predictions and keeps working when they are unavailable", async () => {
-    route([
+  it("loads Match13 predictions and keeps working when they are unavailable", async () => {
+    sources = new DataSourceManager(
+      { teamNumber: 7250, tbaapikey: "real-key", match13apikey: "m13_live_x", match13ProxyUrl: "https://proxy.test/" },
+      state,
+    );
+    const tba = [
       ["/events/2027", () => json([event])],
       ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
       ["/rankings", () => json({ rankings: [] })],
-      [
-        "/predictions",
-        () => json({ match_predictions: { qual: { "2027mitry_qm1": { red: { score: 70 }, blue: { score: 55 }, winning_alliance: "red", prob: 0.8 } } } }),
-      ],
-    ]);
-    const withPredictions = await sources.fetchAll();
-    expect(withPredictions.predictions["2027mitry_qm1"].winner).toBe("red");
+    ];
+    const forecast = { matches: [{ key: "2027mitry_qm1", pred: { redScore: 70, blueScore: 55, winProb: 0.8 } }] };
+    route([["/v1/events/", () => json(forecast)], ...tba]);
+    const first = await sources.fetchAll();
+    expect(first.predictions["2027mitry_qm1"].winner).toBe("red");
+
+    // Asked for again only after a while, so the key's rate limit is respected.
+    await sources.fetchAll();
+    const asked = fetchMock.mock.calls.filter(([url]) => url.startsWith("https://proxy.test/v1/events/"));
+    expect(asked).toHaveLength(1);
+    expect(asked[0][0]).toBe("https://proxy.test/v1/events/2027mitry/matches");
 
     // A failing predictions request must not mark the rest of the data stale.
     sources.clearCache();
-    route([
-      ["/events/2027", () => json([event])],
-      ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
-      ["/rankings", () => json({ rankings: [] })],
-      ["/predictions", () => json({}, { status: 500 })],
-    ]);
+    route([["/v1/events/", () => json({}, { status: 500 })], ...tba]);
     const without = await sources.fetchAll();
     expect(without.predictions).toBeNull();
     expect(without.stale).toBe(false);
@@ -137,6 +140,22 @@ describe("DataSourceManager", () => {
     expect(offline.matches).toEqual([{ key: "m1" }]);
     expect(offline.rankings[0].rank).toBe(4);
     expect(offline.stale).toBe(true);
+  });
+
+  it("says why Match13 match predictions are missing", async () => {
+    sources = new DataSourceManager(
+      { teamNumber: 7250, tbaapikey: "real-key", match13apikey: "m13_live_x", match13ProxyUrl: "https://proxy.test" },
+      state,
+    );
+    route([
+      ["/v1/events/", () => json({ error: "Unknown Match13 endpoint." }, { status: 404 })],
+      ["/events/2027", () => json([event])],
+      ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
+      ["/rankings", () => json({ rankings: [] })],
+    ]);
+    const result = await sources.fetchAll();
+    expect(result.predictionNote).toContain("proxy is out of date");
+    expect(result.stale).toBe(false);
   });
 
   it("builds the team summary from rankings", async () => {

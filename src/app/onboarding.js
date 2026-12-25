@@ -1,6 +1,7 @@
 // First-run setup wizard and the one-time "What's new in 2027" card.
 // Both are plain dialogs built with textContent; neither blocks the app.
 
+import { ghostOut } from "../ui/motion.js";
 import { config } from "./context.js";
 import { applyBasicSettings } from "./settings.js";
 import { saveCustomColors } from "./customColors.js";
@@ -13,7 +14,8 @@ import { readString, writeString } from "../core/storage.js";
 export const RUN_WIZARD_EVENT = "pitbeacon:run-wizard";
 export const SHOW_WELCOME_EVENT = "pitbeacon:show-welcome";
 const WIZARD_KEY = "setupWizardDone"; // "true" (finished) or "skipped"
-const WELCOME_KEY = "welcomeDismissed2027";
+// Bump the suffix when entries are added so the card is shown once more.
+const WELCOME_KEY = "welcomeDismissed2027-2";
 const TBA_API_BASE = "https://www.thebluealliance.com/api/v3";
 const TBA_STATUS_URL = `${TBA_API_BASE}/status`;
 
@@ -21,6 +23,9 @@ const SITE_STYLE_CHOICES = [
   { value: "classic", name: "Classic", text: "Clean and balanced" },
   { value: "competition", name: "Competition", text: "Sports scoreboard with bold type" },
   { value: "broadcast", name: "Broadcast", text: "Minimal frosted glass" },
+  { value: "whiteboard", name: "Whiteboard", text: "Dry-erase markers on white" },
+  { value: "blueprint", name: "Blueprint", text: "Engineering drawing sheet" },
+  { value: "bigboard", name: "Big Board", text: "Huge, high-contrast signage" },
 ];
 
 const ACCENT_VARS = ["--accent", "--accent-hover", "--border-accent"];
@@ -97,6 +102,7 @@ function openDialog({ labelId, className, onDismiss }) {
   const previousFocus = document.activeElement;
   const close = () => {
     document.removeEventListener("keydown", onKey, true);
+    ghostOut(backdrop);
     backdrop.remove();
     previousFocus?.focus?.();
   };
@@ -114,6 +120,13 @@ function openDialog({ labelId, className, onDismiss }) {
 // ───────── What's new ─────────
 
 const WHATS_NEW = [
+  ["Match predictions", "Upcoming matches show a predicted winner and score. Match13 is used when you add a key; otherwise PitBeacon estimates from The Blue Alliance's results."],
+  ["Three more themes", "Whiteboard, Blueprint and Big Board join Classic, Competition and Broadcast. Each has its own look and card animations."],
+  ["Motion", "Cards, windows and the layout editor now animate as they appear and change. Turn it off in Settings > Appearance."],
+  ["Tidier top bar", "The clock and buttons are arranged to fit wide, narrow and upright screens."],
+  ["Try before you pick", "In the Appearance editor, hover a theme to preview it on your layout."],
+  ["See what a color changes", "Edit a color, or pick something on the page, and everything using that color is outlined."],
+  ["Guided setup", "Setup now explains each step and finishes with a summary you can check."],
   ["Setup wizard", "Team number, TBA key, robot model and colors in one short flow. Re-run it any time from Settings."],
   ["Note Cards", "Merged all pit notes into one comprehensive card. Integrated with the 3D viewer to pin notes to parts."],
   ["Next-match banner", "A slim strip with your next match, the countdown and your alliance color. It turns urgent near the alert time."],
@@ -138,7 +151,7 @@ export function showWelcome() {
   const { dialog, close } = openDialog({ labelId: "welcomeTitle", className: "welcome-card", onDismiss: dismiss });
   dialog.append(
     h("button", { type: "button", class: "pb-dialog-x", "aria-label": "Dismiss", text: "×", onclick: dismiss }),
-    h("p", { class: "pb-eyebrow", text: "PitBeacon" }),
+    h("p", { class: "pb-eyebrow", text: "PitBeacon · newest first" }),
     h("h2", { id: "welcomeTitle", class: "pb-dialog-title", text: "What's new in 2027" }),
     h("ul", { class: "welcome-list" }, ...WHATS_NEW.map(([title, text]) => h("li", {}, h("strong", { text: title }), h("span", { text })))),
     h("p", { class: "pb-dialog-note", text: "You can bring this back from Settings > Setup & what's new." }),
@@ -192,8 +205,46 @@ export function openSetupWizard() {
   };
   const { dialog, close } = openDialog({ labelId: "wizardTitle", className: "setup-wizard", onDismiss: skip });
 
-  const STEPS = [stepTeam, stepModel, stepTestMode, stepTheme, stepLook];
-  const TITLES = ["Your team", "Robot model", "Test mode", "Theme", "Look & feel"];
+  const STEPS = [stepTeam, stepPredictions, stepLook, stepModel, stepTestMode, stepReady];
+  // Required things first, then what you see, then the extras.
+  const INFO = [
+    {
+      title: "Your team", tab: "Team",
+      lead: "Start here: everything on the display is about your team.",
+      points: ["Your next matches and countdowns", "Event rankings and record", "Webcasts for the event you're at"],
+    },
+    {
+      title: "Match predictions", tab: "Predictions", optional: true,
+      lead: "Add a Match13 key for sharper predictions and season stats.",
+      points: ["Predicted winner and score on each match", "The team stats card", "Without a key, predictions are estimated from TBA results"],
+    },
+    {
+      title: "Theme & color", tab: "Look", optional: true,
+      lead: "Pick how the display looks. It changes behind this window as you choose.",
+      points: ["Each theme has its own type and card animations", "Cards rearrange to fit their size", "Fine-tune any color later in Settings > Appearance"],
+    },
+    {
+      title: "Robot model", tab: "Robot", optional: true,
+      lead: "Add your CAD export to see your robot in 3D.",
+      points: ["Spin and pose it on the display", "Pin repair notes to individual parts", "Takes .glb, .gltf or .urdf"],
+    },
+    {
+      title: "Test run", tab: "Test", optional: true,
+      lead: "No event today? Replay a past one to check your layout.",
+      points: ["The app treats that day as today", "The time of day stays the same", "Turn it off in Settings before your event"],
+    },
+    {
+      title: "Ready to go", tab: "Finish",
+      lead: "Check your choices, then finish to save them.",
+      points: ["Layout editor: move and resize cards", "Cards: add more or make your own", "Settings: alerts, auto-hide and portrait mode"],
+    },
+  ];
+  let reached = 0;
+
+  const goTo = (index) => {
+    step = index;
+    render();
+  };
 
   async function apply() {
     const team = draft.team.trim();
@@ -222,41 +273,78 @@ export function openSetupWizard() {
     finish("true");
   }
 
+  function testDateMissing() {
+    return draft.testMode && !parseTestDate(draft.testDate);
+  }
+
   function advance() {
-    if (STEPS[step] === stepTestMode && draft.testMode && !parseTestDate(draft.testDate)) {
+    if (STEPS[step] === stepTestMode && testDateMissing()) {
       const result = dialog.querySelector("#wizardTestModeResult");
       result.dataset.ok = "false";
       result.textContent = "Choose an event day before continuing with Test Mode enabled.";
       return;
     }
     if (step === STEPS.length - 1) apply();
-    else {
-      step += 1;
-      render();
-    }
+    else goTo(step + 1);
   }
 
   function render() {
-    const title = TITLES[step];
+    const info = INFO[step];
+    reached = Math.max(reached, step);
     const body = STEPS[step]();
     const last = step === STEPS.length - 1;
-    const dots = h("ol", { class: "wizard-steps", "aria-label": `Step ${step + 1} of ${STEPS.length}` }, ...STEPS.map((_, index) => h("li", { class: index === step ? "active" : index < step ? "done" : "" })));
+    const tabs = h("ol", { class: "wizard-steps", "aria-label": `Step ${step + 1} of ${STEPS.length}` }, ...INFO.map((entry, index) => h(
+      "li",
+      { class: index === step ? "active" : index < step ? "done" : "" },
+      h("button", {
+        type: "button",
+        text: entry.tab,
+        disabled: index > reached,
+        "aria-current": index === step ? "step" : null,
+        onclick: () => goTo(index),
+      }),
+    )));
+    // Let the layout show through while its look is being chosen.
+    dialog.parentElement.classList.toggle("see-through", STEPS[step] === stepLook);
     dialog.replaceChildren(
-      h("p", { class: "pb-eyebrow", text: `Setup · step ${step + 1} of ${STEPS.length}` }),
-      h("h2", { id: "wizardTitle", class: "pb-dialog-title", text: title }),
-      dots,
-      body,
+      h(
+        "header",
+        { class: "wizard-header" },
+        tabs,
+        h("p", { class: "pb-eyebrow", text: `Setup · step ${step + 1} of ${STEPS.length}${info.optional ? " · optional" : ""}` }),
+        h("h2", { id: "wizardTitle", class: "pb-dialog-title", text: info.title }),
+        h("p", { class: "wizard-lead", text: info.lead }),
+      ),
+      h(
+        "div",
+        { class: "wizard-layout" },
+        body,
+        h(
+          "aside",
+          { class: "wizard-info" },
+          h("strong", { text: last ? "Good to know" : "What you get" }),
+          h("ul", {}, ...info.points.map((point) => h("li", { text: point }))),
+        ),
+      ),
       h(
         "div",
         { class: "pb-dialog-actions" },
         h("button", { type: "button", class: "pb-btn pb-btn-link", text: "Skip setup", onclick: skip }),
         h("span", { class: "pb-spacer" }),
-        step > 0 ? h("button", { type: "button", class: "pb-btn", text: "Back", onclick: () => { step -= 1; render(); } }) : null,
+        step > 0 ? h("button", { type: "button", class: "pb-btn", text: "Back", onclick: () => goTo(step - 1) }) : null,
         h("button", { type: "button", class: "pb-btn pb-btn-primary", "data-wizard-next": "", text: last ? "Finish" : "Next", onclick: advance }),
       ),
     );
-    (dialog.querySelector("input:not([type=file])") || dialog.querySelector("[data-wizard-next]"))?.focus();
+    (dialog.querySelector('.wizard-body input:is([type="text"], [type="password"])')
+      || dialog.querySelector("[data-wizard-next]"))?.focus();
   }
+
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches?.('input:is([type="text"], [type="password"])')) {
+      event.preventDefault();
+      advance();
+    }
+  });
 
   function field(labelText, input, hint) {
     return h("label", { class: "wizard-field" }, h("span", { text: labelText }), input, hint ? h("small", { text: hint }) : null);
@@ -265,9 +353,7 @@ export function openSetupWizard() {
   function stepTeam() {
     const team = h("input", { type: "text", inputmode: "numeric", maxlength: "5", placeholder: "e.g. 7250", value: draft.team, autocomplete: "off" });
     const key = h("input", { type: "password", placeholder: "Paste your TBA read key", value: draft.key, autocomplete: "off" });
-    const match13key = h("input", { type: "password", placeholder: "Paste your Match13 read key", value: draft.match13key, autocomplete: "off" });
     const tbaResult = h("p", { class: "wizard-result", role: "status", "aria-live": "polite" });
-    const match13Result = h("p", { class: "wizard-result", role: "status", "aria-live": "polite" });
     team.addEventListener("input", () => {
       if (draft.team !== team.value) {
         draft.testDate = "";
@@ -275,10 +361,9 @@ export function openSetupWizard() {
         draft.testEventKey = "";
       }
       draft.team = team.value;
-      match13Result.textContent = "";
+      tbaResult.textContent = "";
     });
     key.addEventListener("input", () => { draft.key = key.value; tbaResult.textContent = ""; });
-    match13key.addEventListener("input", () => { draft.match13key = match13key.value; match13Result.textContent = ""; });
     const testTba = h("button", { type: "button", class: "pb-btn", text: "Test TBA key" });
     testTba.addEventListener("click", async () => {
       const value = key.value.trim();
@@ -289,10 +374,30 @@ export function openSetupWizard() {
         const response = await fetch(TBA_STATUS_URL, { headers: { "X-TBA-Auth-Key": value } });
         tbaResult.dataset.ok = String(response.ok);
         tbaResult.textContent = response.ok ? "Key works." : response.status === 401 ? "TBA rejected that key. Check that it was copied completely." : `TBA answered with HTTP ${response.status}.`;
+        const number = team.value.trim();
+        if (response.ok && /^\d{1,5}$/.test(number)) {
+          // A friendly confirmation that the number is the right team.
+          const found = await fetchTbaJson(`/team/frc${number}`, value).catch(() => null);
+          if (found?.nickname) tbaResult.textContent = `Key works. Hello, ${found.nickname}!`;
+        }
       } catch {
         tbaResult.textContent = "Couldn't reach TBA. You can still continue and check later.";
       }
     });
+    return h(
+      "div",
+      { class: "wizard-body" },
+      field("Team number", team),
+      field("TBA read API key", key, "Sign in at thebluealliance.com/account, then add a key under Read API Keys. Stored only in this browser."),
+      h("div", { class: "wizard-inline" }, testTba, tbaResult),
+    );
+  }
+
+  function stepPredictions() {
+    const team = { value: draft.team };
+    const match13key = h("input", { type: "password", placeholder: "Paste your Match13 read key", value: draft.match13key, autocomplete: "off" });
+    const match13Result = h("p", { class: "wizard-result", role: "status", "aria-live": "polite" });
+    match13key.addEventListener("input", () => { draft.match13key = match13key.value; match13Result.textContent = ""; });
     const testMatch13 = h("button", { type: "button", class: "pb-btn", text: "Test Match13 key" });
     testMatch13.addEventListener("click", async () => {
       const value = match13key.value.trim().replace(/^Bearer\s+/i, "");
@@ -335,12 +440,9 @@ export function openSetupWizard() {
     return h(
       "div",
       { class: "wizard-body" },
-      h("p", { class: "wizard-lead", text: "PitBeacon pulls your matches and rankings from The Blue Alliance." }),
-      field("Team number", team),
-      field("TBA read API key", key, "Create one at thebluealliance.com/account under Read API Keys. Stored only in this browser."),
-      field("Match13 read API key", match13key, "Optional (for stats card). Create one at match13.com/account under Read API Keys. Stored only in the browser, goes through a Cloudflare worker."),
-      h("div", { class: "wizard-inline" }, testTba, tbaResult),
+      field("Match13 read API key", match13key, "Create one at match13.com/account under Read API Keys. Stored only in this browser and sent through a Cloudflare worker."),
       h("div", { class: "wizard-inline" }, testMatch13, match13Result),
+      h("p", { class: "wizard-skip-note", text: "No key? Press Next." }),
     );
   }
 
@@ -366,7 +468,6 @@ export function openSetupWizard() {
     return h(
       "div",
       { class: "wizard-body" },
-      h("p", { class: "wizard-lead", text: "Optional. Add your robot's CAD export to see it in 3D and pin repair notes to individual parts." }),
       field("Model file (.glb, .gltf or .urdf)", file, "A URDF needs its mesh files too: pick them together, or choose the whole export folder below."),
       field("Or a whole URDF export folder", folder),
       status,
@@ -375,14 +476,6 @@ export function openSetupWizard() {
   }
 
   function stepTestMode() {
-    const team = h("input", {
-      type: "text",
-      inputmode: "numeric",
-      maxlength: "5",
-      placeholder: "e.g. 7250",
-      value: draft.team,
-      autocomplete: "off",
-    });
     const enabled = h("input", { type: "checkbox", checked: draft.testMode });
     const scan = h("button", { type: "button", class: "pb-btn", text: "Find attended events" });
     const eventsSelect = h("select", { disabled: true });
@@ -430,15 +523,6 @@ export function openSetupWizard() {
       updateDayOptions();
     }
 
-    team.addEventListener("input", () => {
-      if (draft.team === team.value) return;
-      draft.team = team.value;
-      draft.testDate = "";
-      draft.testEvents = [];
-      draft.testEventKey = "";
-      updateEventOptions();
-      result.textContent = "";
-    });
     enabled.addEventListener("change", () => {
       draft.testMode = enabled.checked;
       result.textContent = "";
@@ -454,23 +538,21 @@ export function openSetupWizard() {
       result.textContent = `Test date set to ${draft.testDate}.`;
     });
     scan.addEventListener("click", async () => {
-      const teamNumber = team.value.trim();
-      draft.team = teamNumber;
+      const teamNumber = draft.team.trim();
       if (!/^\d{1,5}$/.test(teamNumber)) {
         result.dataset.ok = "false";
-        result.textContent = "Enter a valid team number.";
+        result.textContent = "Enter a valid team number on the Team step.";
         return;
       }
       const key = draft.key.trim();
       if (!hasRealTbaKey({ tbaapikey: key })) {
         result.dataset.ok = "false";
-        result.textContent = "Enter a TBA read API key on the Team page to find events.";
+        result.textContent = "Enter a TBA read API key on the Team step to find events.";
         return;
       }
 
       scan.disabled = true;
-      team.disabled = true;
-      const navigationButtons = dialog.querySelectorAll(".pb-dialog-actions .pb-btn:not(.pb-btn-link)");
+      const navigationButtons = dialog.querySelectorAll(".pb-dialog-actions .pb-btn:not(.pb-btn-link), .wizard-steps button:not(:disabled)");
       navigationButtons.forEach((button) => { button.disabled = true; });
       draft.testEvents = [];
       draft.testEventKey = "";
@@ -521,7 +603,6 @@ export function openSetupWizard() {
         result.textContent = `Could not load team events: ${error.message}`;
       } finally {
         scan.disabled = false;
-        team.disabled = false;
         navigationButtons.forEach((button) => { button.disabled = false; });
       }
     });
@@ -530,9 +611,7 @@ export function openSetupWizard() {
     return h(
       "div",
       { class: "wizard-body" },
-      h("p", { class: "wizard-lead", text: "Use a past event day as the app's date for testing. The current time of day is retained." }),
-      field("Team number", team, "This is the same team number used for your display."),
-      field("Enable Test Mode", enabled, "When enabled, PitBeacon uses the selected event day instead of today's date."),
+      field("Enable Test Mode", enabled),
       h("div", { class: "wizard-inline" }, scan),
       field("Attended event", eventsSelect),
       field("Event day", daySelect),
@@ -540,7 +619,7 @@ export function openSetupWizard() {
     );
   }
 
-  function stepTheme() {
+  function themeChoices() {
     const group = h("div", { class: "wizard-themes", role: "radiogroup", "aria-label": "Theme" });
     const select = (value) => {
       draft.siteStyle = value;
@@ -561,12 +640,7 @@ export function openSetupWizard() {
       button.addEventListener("click", () => select(value));
       group.appendChild(button);
     });
-    return h(
-      "div",
-      { class: "wizard-body" },
-      h("p", { class: "wizard-lead", text: "Choose how PitBeacon looks. Cards rearrange to suit their size in every theme. You can change it later in Settings > Appearance." }),
-      group,
-    );
+    return group;
   }
 
   function stepLook() {
@@ -589,9 +663,32 @@ export function openSetupWizard() {
     return h(
       "div",
       { class: "wizard-body" },
-      h("p", { class: "wizard-lead", text: "Optional. Pick an accent color; the dark theme stays. More colors are in Settings > Appearance." }),
+      themeChoices(),
+      h("p", { class: "wizard-subhead", text: "Accent color" }),
       group,
-      h("p", { class: "wizard-skip-note", text: "That's everything. Finish saves your choices." }),
+    );
+  }
+
+  function stepReady() {
+    const team = draft.team.trim();
+    const rows = [
+      ["Team", /^\d{1,5}$/.test(team) ? team : "Not set", 0],
+      ["TBA key", draft.key.trim() ? "Added" : "Missing: matches won't load", 0],
+      ["Predictions", draft.match13key.trim() ? "Match13" : "Estimated from TBA", 1],
+      ["Theme", `${SITE_STYLE_CHOICES.find(({ value }) => value === draft.siteStyle)?.name} · ${ACCENTS[draft.accent].name.replace(" (default)", "")}`, 2],
+      ["Robot model", draft.modelName || "None yet", 3],
+      ["Test mode", draft.testMode ? draft.testDate || "On, no day chosen" : "Off", 4],
+    ];
+    return h(
+      "div",
+      { class: "wizard-body" },
+      h("ul", { class: "wizard-summary" }, ...rows.map(([label, value, index]) => h(
+        "li",
+        {},
+        h("span", { text: label }),
+        h("strong", { text: value }),
+        h("button", { type: "button", class: "pb-btn wizard-change", text: "Change", "aria-label": `Change ${label.toLowerCase()}`, onclick: () => goTo(index) }),
+      ))),
     );
   }
 

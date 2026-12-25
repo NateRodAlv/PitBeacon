@@ -1,0 +1,11 @@
+The alert sounds come from Pixabay (https://pixabay.com) and stay under the
+Pixabay Content License, not under PitBeacon's GPL.
+
+alarm1.mp3  "Beep warning" by SamsterBirdies (freesound_community)
+  https://pixabay.com/sound-effects/film-special-effects-beep-warning-6387/
+alarm2.mp3  "New Notification 057" by Universfield
+  https://pixabay.com/sound-effects/technology-new-notification-057-494255/
+alarm3.mp3  "New Notification 09" by Universfield
+  https://pixabay.com/sound-effects/film-special-effects-new-notification-09-352705/
+beep.mp3  "beep" by u_s026io00zm
+  https://pixabay.com/sound-effects/film-special-effects-beep-401570/

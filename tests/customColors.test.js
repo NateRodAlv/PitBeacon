@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
-  BROADCAST_COLOR_VARS,
   getCustomColors,
   loadCustomColors,
   saveCustomColors,
@@ -9,17 +8,12 @@ import {
 } from "../src/app/customColors.js";
 
 function buildModal() {
+  const swatch = (name) =>
+    `<input type="color" data-color-var="${name}" /><button data-reset-var="${name}"></button>`;
   document.body.innerHTML = `
     <div id="modal">
-      <select id="customColorVariable">
-        <option value="--bg-base">Page background</option>
-        <optgroup id="broadcastColorOptions" label="Broadcast background">
-          <option value="--broadcast-glow-1">One</option>
-          <option value="--broadcast-glow-2">Two</option>
-        </optgroup>
-      </select>
-      <input type="color" id="customColorPicker" value="#ffffff" />
-      <output id="customColorHex"></output>
+      ${swatch("--bg-base")}
+      <div id="broadcastColorOptions">${swatch("--broadcast-glow-1")}</div>
       <button id="customColorReset"></button>
       <button id="customColorsClose"></button>
     </div>
@@ -48,32 +42,29 @@ describe("Broadcast background colors", () => {
     expect(getCustomColors()["--broadcast-glow-2"]).toBe("#ff8800");
   });
 
-  it("lists the glow colors only while the Broadcast style is active", () => {
+  it("shows the glow colors only while the Broadcast style is active", () => {
     const modal = buildModal();
-    const select = modal.querySelector("#customColorVariable");
+    const group = modal.querySelector("#broadcastColorOptions");
 
     syncBroadcastColorOptions(modal, "classic");
-    expect(select.querySelector("#broadcastColorOptions")).toBeNull();
-
+    expect(group.hidden).toBe(true);
     syncBroadcastColorOptions(modal, "broadcast");
-    expect(select.querySelector("#broadcastColorOptions")).not.toBeNull();
-
-    select.value = BROADCAST_COLOR_VARS[0];
-    syncBroadcastColorOptions(modal, "competition");
-    expect(select.querySelector("#broadcastColorOptions")).toBeNull();
-    expect(select.value).toBe("--bg-base");
+    expect(group.hidden).toBe(false);
   });
 
-  it("resets a glow color by dropping the override", () => {
+  it("resets one color, or all of them, by dropping the override", () => {
     const modal = buildModal();
     setupCustomColorsEditor(modal);
-    document.documentElement.style.setProperty("--broadcast-glow-1", "#ff0000");
+    const root = document.documentElement.style;
+    root.setProperty("--broadcast-glow-1", "#ff0000");
+    root.setProperty("--bg-base", "#00ff00");
     saveCustomColors();
 
-    modal.querySelector("#customColorVariable").value = "--broadcast-glow-1";
-    modal.querySelector("#customColorReset").click();
+    modal.querySelector('[data-reset-var="--broadcast-glow-1"]').click();
+    expect(root.getPropertyValue("--broadcast-glow-1")).toBe("");
+    expect(root.getPropertyValue("--bg-base")).toBe("#00ff00");
 
-    expect(document.documentElement.style.getPropertyValue("--broadcast-glow-1")).toBe("");
-    expect(JSON.parse(localStorage.getItem("customColors"))["--broadcast-glow-1"]).toBeUndefined();
+    modal.querySelector("#customColorReset").click();
+    expect(JSON.parse(localStorage.getItem("customColors"))).toEqual({});
   });
 });

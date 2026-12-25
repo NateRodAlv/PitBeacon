@@ -1,0 +1,217 @@
+/* The everyday top bar. Everything here stands down while the layout editor
+   owns the header. Sizes follow the bar's own width, so a rotated (portrait)
+   monitor gets the same treatment as a narrow window. */
+
+.header:not(.layout-editor-active) {
+  display: block;
+  height: auto;
+  padding: 0;
+  container: pb-header / inline-size;
+}
+
+.header-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 4.5rem;
+  padding: 6px 1.25rem;
+}
+
+.header-start {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header-bar .logo-img {
+  flex: none;
+  width: auto;
+  height: 3.4rem;
+  max-height: none;
+  aspect-ratio: 106 / 84;
+  margin: 0;
+}
+
+.header-bar .logo {
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.2;
+}
+.header-bar .logo p { margin: 0; white-space: nowrap; }
+.header-bar .version { font-size: 0.68rem; color: var(--text-dim); }
+.header-bar .data-credit { font-size: 0.68rem; color: var(--text-dim); }
+.header-bar .data-credit a { color: inherit; text-decoration: underline; }
+.header-bar .net-status:not([hidden]) { margin-top: 3px; padding: 1px 8px; }
+
+.header-bar .profile-switcher {
+  grid-template-rows: none;
+  grid-auto-flow: column;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  flex: 1 1 0;
+}
+.header-bar .profile-switcher:empty { display: none; }
+
+html .header .header-bar .time-display {
+  width: auto;
+  margin: 0;
+  white-space: nowrap;
+  line-height: 1.15;
+  font-size: clamp(1.15rem, 3.6cqw, var(--clock-size, 1.7rem));
+  font-variant-numeric: tabular-nums;
+}
+
+.header-bar .buttons {
+  justify-self: end;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-raised) 60%, transparent);
+}
+html .header .header-bar .mheader-btn,
+.header-bar .spacer {
+  width: 2rem;
+  height: 2rem;
+}
+html .header .header-bar .mheader-btn {
+  opacity: 0.7;
+  border-radius: 7px;
+}
+html .header .header-bar .mheader-btn:is(:hover, :focus-visible, .active) {
+  opacity: 1;
+}
+.header-bar .mheader-btn svg { width: 20px; height: 20px; }
+
+@container pb-header (max-width: 760px) {
+  .header-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "logo meta time buttons"
+      "profiles profiles profiles profiles";
+    column-gap: 10px;
+    row-gap: 0;
+    min-height: 0;
+    padding: 6px 12px;
+  }
+  .header-start { display: contents; }
+  .header-bar .logo-img { grid-area: logo; height: 2.9rem; }
+  .header-bar .logo { grid-area: meta; }
+  .header-bar .profile-switcher {
+    grid-area: profiles;
+    margin-top: 6px;
+  }
+  .header-bar .time-display { grid-area: time; }
+  .header-bar .buttons { grid-area: buttons; }
+}
+
+@container pb-header (max-width: 520px) {
+  .header-bar .logo .data-credit { white-space: normal; }
+  .header-bar .logo :is(.frc7250, .version) { display: none; }
+  .header-bar .logo-img { height: 2.4rem; }
+  html .header .header-bar .mheader-btn,
+  .header-bar .spacer {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .header-bar .mheader-btn svg { width: 18px; height: 18px; }
+}
+
+@container pb-header (max-width: 390px) {
+  .header-bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "logo time"
+      "meta meta"
+      "buttons buttons"
+      "profiles profiles";
+  }
+  .header-bar .time-display { justify-self: end; }
+  .header-bar .logo { align-items: flex-end; }
+  .header-bar .buttons {
+    justify-self: stretch;
+    justify-content: space-around;
+    margin-top: 6px;
+  }
+}
+
+/* Short screens give the cards the height instead. */
+@media (max-height: 440px) {
+  .header-bar { min-height: 0; padding-block: 3px; }
+  .header-bar .logo-img { height: 2.4rem; }
+}
+
+/* ── Per theme ─────────────────────────────────────────────────────────── */
+
+html[data-appearance-style="competition"] {
+  --clock-size: 2.1rem;
+  .header-bar .buttons { border-radius: 2px; border: 2px solid var(--border-accent); }
+  .header .header-bar .mheader-btn { border-radius: 1px; }
+  .header-bar .time-display {
+    padding: 0 16px;
+    border-inline: 4px solid var(--comp-gold);
+  }
+}
+
+html[data-appearance-style="broadcast"] {
+  --clock-size: 2rem;
+  .header-bar .time-display {
+    padding: 2px 18px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 999px;
+    background: var(--glass);
+  }
+  .header-bar .buttons { border-radius: 999px; border-color: var(--glass-edge); background: var(--glass); }
+  .header .header-bar .mheader-btn { border-radius: 999px; }
+}
+
+html[data-appearance-style="whiteboard"] {
+  --clock-size: 1.9rem;
+  .header-bar .buttons {
+    border: 2px solid var(--text-primary);
+    border-radius: var(--wb-box);
+    background: transparent;
+  }
+  .header-bar .time-display {
+    padding: 0 8px;
+    border-bottom: 3px solid var(--accent);
+    border-radius: 0 0 40% 6% / 0 0 8px 3px;
+  }
+}
+
+html[data-appearance-style="blueprint"] {
+  --clock-size: 1.8rem;
+  .header-bar .buttons {
+    border: 1px solid var(--bp-ink);
+    border-radius: 0;
+    background: transparent;
+  }
+  .header .header-bar .mheader-btn { border-radius: 0; }
+  .header-bar .time-display {
+    padding: 2px 14px;
+    border: 1px solid var(--bp-ink);
+    outline: 1px solid var(--bp-ink);
+    outline-offset: 2px;
+  }
+}
+
+html[data-appearance-style="bigboard"] {
+  --clock-size: 2.6rem;
+  .header-bar .buttons { border: 3px solid #000; border-radius: 4px; background: transparent; }
+  .header .header-bar .mheader-btn:is(:hover, :focus-visible) { background: #000; color: #ffd400; }
+  .header-bar .logo :is(.frc7250, .version) { font-weight: 700; }
+}
+
+/* Classic is the default (no data attribute). */
+html:not([data-appearance-style]) .header-bar .time-display {
+  padding: 2px 16px;
+  border-radius: 10px;
+  background: var(--bg-raised);
+}
+
+html:not(.x) #hideTopBtn { opacity: 0.7; }
+html:not(.x) #hideTopBtn:is(:hover, :focus-visible) { opacity: 1; }

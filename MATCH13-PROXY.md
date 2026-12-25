@@ -2,7 +2,7 @@
 
 PitBeacon is hosted as a static GitHub Pages site. Match13 does not currently allow browser requests from that site, so the user's Match13 API key must pass through a CORS-enabled server-side proxy before reaching Match13.
 
-This repository includes a small Cloudflare Worker that forwards only the team-season GET endpoint. It has no Match13 service key of its own and does not write request bodies or authorization headers to logs. The Match13 key is still visible to the user who entered it, and Cloudflare processes the request while operating the Worker.
+This repository includes a small Cloudflare Worker that forwards only the team-season and event-matches (predictions) GET endpoints. It has no Match13 service key of its own and does not write request bodies or authorization headers to logs. The Match13 key is still visible to the user who entered it, and Cloudflare processes the request while operating the Worker.
 
 ## One-time maintainer setup
 
@@ -23,7 +23,7 @@ This repository includes a small Cloudflare Worker that forwards only the team-s
 5. Set `match13ProxyUrl` in `config.js` to that URL. This is public configuration, not a secret. Commit and push the change so GitHub Pages publishes the configured endpoint.
 6. Confirm the deployed site loads the Team Stats card, then users only need to enter their own Match13 API key in Settings. They do not need Cloudflare accounts or a proxy URL.
 
-The Worker only accepts the production origin `https://naterodalv.github.io`, requires a user's `Authorization: Bearer m13_live_...` header, and forwards only `/v1/teams/{teamNumber}/years/{year}` to `actions.match13.com`. Requests from local development origins are intentionally denied.
+The Worker only accepts the production origin `https://naterodalv.github.io`, requires a user's `Authorization: Bearer m13_live_...` header, and forwards only `/v1/teams/{teamNumber}/years/{year}` and `/v1/events/{eventKey}/matches` to `actions.match13.com`. Requests from local development origins are intentionally denied.
 
 ## Free-plan limits
 
