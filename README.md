@@ -39,10 +39,10 @@ PitBeacon's source code is licensed under **GPL-3.0**. The third-party audio ass
 
 | File | Track Name | Creator | Source |
 | :--- | :--- | :--- | :--- |
-| `alarm1.mp3` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com) |
-| `alarm2.mp3` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com) |
-| `alarm3.mp3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com) |
-| `beep.mp3` | beep | u_s026io00zm | [Pixabay](https://pixabay.com) |
+| `alarm1.mp3` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-beep-warning-6387/) |
+| `alarm2.mp3` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com/sound-effects/technology-new-notification-057-494255/) |
+| `alarm3.mp3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-new-notification-09-352705/) |
+| `beep.mp3` | beep | u_s026io00zm | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-beep-401570/) |
 
 
 ## Development
