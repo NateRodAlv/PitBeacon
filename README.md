@@ -33,16 +33,16 @@ viewer (red flagged, yellow in progress, blue to do).
 All card management (your cards, the community catalog, and the card editor)
 lives behind the single **Cards** button.
 
-## Audio Credits
+## Audio Credits & Licensing
 
-All sound effects used in PitBeacon are sourced from [Pixabay](https://pixabay.com/) and are used in accordance with the [Pixabay Content License](https://pixabay.com).
+PitBeacon's source code is licensed under **GPL-3.0**. The third-party audio assets listed below are sourced from [Pixabay](https://pixabay.com) and remain governed by the [Pixabay Content License](https://pixabay.com) (which permits free commercial and non-commercial use without attribution, though standalone redistribution of the audio files outside this project is restricted).
 
 | File | Track Name | Creator | Source |
 | :--- | :--- | :--- | :--- |
-| `alarm1` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com) |
-| `alarm2` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com/sound-effects/technology-new-notification-057-494255/) |
-| `alarm3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com) |
-| `beep` | beep | u_s026io00zm | [Pixabay](https://pixabay.com) |
+| `alarm1.mp3` | Beep warning | SamsterBirdies (freesound_community) | [Pixabay](https://pixabay.com) |
+| `alarm2.mp3` | New Notification 057 | Universfield | [Pixabay](https://pixabay.com) |
+| `alarm3.mp3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com) |
+| `beep.mp3` | beep | u_s026io00zm | [Pixabay](https://pixabay.com) |
 
 
 ## Development
