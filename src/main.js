@@ -14,6 +14,7 @@ import "./styles/themes/fit.css";
 import "./styles/themes/legibility.css";
 import "./styles/header.css";
 import "./styles/notices.css";
+import "./styles/backgrounds.css";
 import "./styles/appearance.css";
 import "./styles/motion.css";
 import "./ui/floatingModal.css";

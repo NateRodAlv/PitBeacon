@@ -270,7 +270,7 @@ export function renderLayoutEditor(modal) {
                     
                 </div>
                 <button class="le-profile-save" id="leSaveProfile" type="button" aria-label="Add layout profile" title="Add layout profile">${icon("plus", 14)}</button>
-                <button class="le-profile-save le-profile-delete" id="leDeleteProfile" type="button" aria-label="Delete active layout profile" title="Delete active profile">${icon("trash-2", 14)}</button>
+                <button class="le-profile-save le-profile-delete" id="leDeleteProfile" type="button" aria-label="Delete active layout profile" title="Delete active profile">${icon("trash", 14)}</button>
                 </div>
                 <div class="le-group le-group-cards">
                 <span class="le-group-label" aria-hidden="true">Cards</span>

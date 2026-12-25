@@ -1,4 +1,4 @@
-import { replayCardEntrances } from "../ui/motion.js";
+import { transitionLayout } from "../ui/motion.js";
 import { config, renderLayout } from "./context.js";
 import { DEFAULT_LAYOUT } from "../../config.js";
 import { displayMessage } from "../core/notifications.js";
@@ -93,8 +93,7 @@ export function switchToProfile(name) {
   localStorage.setItem("hiddenCards", JSON.stringify(config.hiddenSections));
   localStorage.setItem("activeProfileName", name);
 
-  renderLayout();
-  replayCardEntrances();
+  transitionLayout(renderLayout);
   refreshProfileUI();
 }
 

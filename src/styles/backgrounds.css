@@ -1,0 +1,131 @@
+/* Ambient scenery behind the cards, for the themes that suit it. Only
+   transforms move, so it stays cheap on a pit computer that runs all day.
+   Classic and Big Board stay plain on purpose. */
+
+html:is([data-appearance-style="broadcast"], [data-appearance-style="competition"], [data-appearance-style="blueprint"], [data-appearance-style="whiteboard"]) body {
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+/* Broadcast: slow studio light drifting behind the glass. Uses the theme's
+   glow colors, so the Appearance editor recolors it. */
+html[data-appearance-style="broadcast"] body {
+  &::before,
+  &::after {
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--broadcast-glow-1) 75%, transparent), transparent);
+    top: -30vmax;
+    left: -20vmax;
+    animation: bg-drift 38s ease-in-out infinite alternate;
+  }
+  &::after {
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--broadcast-glow-2) 75%, transparent), transparent);
+    top: auto;
+    left: auto;
+    right: -20vmax;
+    bottom: -30vmax;
+    animation-duration: 29s;
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes bg-drift {
+  from { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(22vw, 16vh) scale(1.25); }
+  to { transform: translate(40vw, -4vh) scale(0.9); }
+}
+
+/* Competition: two arena spotlights sweeping from the rafters. */
+html[data-appearance-style="competition"] body {
+  &::before,
+  &::after {
+    top: -12vmax;
+    width: 46vmax;
+    height: 150vmax;
+    transform-origin: 50% 0;
+    background: conic-gradient(from 166deg at 50% 0, transparent, rgb(255 255 255 / 13%) 9deg, rgb(255 255 255 / 13%) 19deg, transparent 28deg);
+  }
+  &::before {
+    left: calc(10vw - 23vmax);
+    animation: bg-sweep-left 17s ease-in-out infinite alternate;
+  }
+  &::after {
+    right: calc(10vw - 23vmax);
+    animation: bg-sweep-right 23s ease-in-out infinite alternate;
+  }
+}
+@keyframes bg-sweep-left {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(-52deg); }
+}
+@keyframes bg-sweep-right {
+  from { transform: rotate(4deg); }
+  to { transform: rotate(52deg); }
+}
+
+/* Blueprint: a compass construction turning in the corner and a plotter line
+   passing down the sheet. */
+html[data-appearance-style="blueprint"] body {
+  &::before {
+    width: 90vmax;
+    height: 90vmax;
+    right: -45vmax;
+    bottom: -45vmax;
+    border: 2px dashed rgb(207 228 255 / 30%);
+    border-radius: 50%;
+    background:
+      repeating-conic-gradient(rgb(207 228 255 / 16%) 0 0.4deg, transparent 0.4deg 15deg),
+      repeating-radial-gradient(circle, transparent 0 9vmax, rgb(207 228 255 / 22%) 9vmax calc(9vmax + 1px));
+    animation: bg-turn 240s linear infinite;
+  }
+  &::after {
+    left: 0;
+    right: 0;
+    top: -18vh;
+    height: 18vh;
+    border-bottom: 2px solid rgb(207 228 255 / 45%);
+    background: linear-gradient(transparent, rgb(207 228 255 / 12%));
+    animation: bg-plot 16s linear infinite;
+  }
+}
+@keyframes bg-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes bg-plot {
+  to { transform: translateY(calc(var(--vh, 1vh) * 100 + 18vh)); }
+}
+
+/* Whiteboard: the ghosts of old strategy drawings that never quite wiped off. */
+html[data-appearance-style="whiteboard"] body {
+  &::before {
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' fill='none' stroke-width='3' stroke-linecap='round' opacity='.16'%3E%3Cg stroke='%231d4ed8'%3E%3Ccircle cx='80' cy='90' r='22'/%3E%3Cpath d='M108 96q70 30 120-28m-18 0 18-1-4 18'/%3E%3Cpath d='M330 250h120v70H330zM390 250v70'/%3E%3C/g%3E%3Cg stroke='%23c62828'%3E%3Cpath d='m258 40 30 30m0-30-30 30M96 268l26 26m0-26-26 26'/%3E%3Cpath d='M140 290c60 40 110-60 160-10m-20-4 20 4-8 18'/%3E%3C/g%3E%3Cg stroke='%231d2330'%3E%3Cpath d='M380 90c30-30 80-10 70 25s-80 35-80 0M36 190q20-14 40 0t40 0 40 0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+/* Let a little of the scenery through the cards themselves. */
+html[data-appearance-style="competition"],
+html[data-appearance-style="blueprint"] {
+  #container .card-container:not(.layout-editing-card) {
+    opacity: 0.965;
+  }
+}
+
+html.motion-effects-disabled body::before,
+html.motion-effects-disabled body::after {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body::before,
+  html body::after {
+    animation: none !important;
+  }
+}

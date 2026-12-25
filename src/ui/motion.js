@@ -168,12 +168,56 @@ export function trackCard(card) {
     card.toggleAttribute('data-motion-live', !!card.querySelector('.match-card'));
 }
 
+function boxOf(card) {
+    return { x: card.offsetLeft, y: card.offsetTop, width: card.offsetWidth, height: card.offsetHeight };
+}
+
+/**
+ * Swap one layout for another. Cards in both travel (and resize) to their new
+ * place; cards that leave fade out. New cards get their usual entrance from the
+ * renderer. Offsets are used so a rotated display measures correctly.
+ */
+export function transitionLayout(render) {
+    const grid = document.getElementById('container');
+    if (!grid || !motionEnabled()) return render();
+    const before = new Map([...grid.querySelectorAll('.card-container')].map((card) => {
+        // Start from where it is now, even if it was still moving.
+        const box = boxOf(card);
+        const rect = card.getBoundingClientRect();
+        card.getAnimations?.().forEach((animation) => animation.id === 'layout' && animation.cancel());
+        return [card, { box, rect, leaving: card.cloneNode(true) }];
+    }));
+    render();
+    for (const [card, { box, rect, leaving }] of before) {
+        if (!card.isConnected) {
+            fadeAway(leaving, rect);
+            continue;
+        }
+        if (typeof card.animate !== 'function') continue;
+        const after = boxOf(card);
+        const dx = box.x - after.x;
+        const dy = box.y - after.y;
+        if (!dx && !dy && box.width === after.width && box.height === after.height) continue;
+        card.animate(
+            [
+                { translate: `${dx}px ${dy}px`, width: `${box.width}px`, height: `${box.height}px`, zIndex: 3 },
+                { translate: '0 0', width: `${after.width}px`, height: `${after.height}px`, zIndex: 3 },
+            ],
+            { id: 'layout', duration: 650, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' },
+        );
+    }
+}
+
 // A copy that fades away where something was just removed.
 export function ghostOut(element) {
     if (!element || !motionEnabled() || typeof element.animate !== 'function') return;
-    const rect = element.getBoundingClientRect();
-    if (!rect.width) return;
-    const ghost = element.cloneNode(true);
+    fadeAway(element.cloneNode(true), element.getBoundingClientRect());
+}
+
+function fadeAway(ghost, rect) {
+    // Fixed positions don't line up inside a rotated page.
+    if (!rect.width || /\brotate-/.test(document.documentElement.className)) return;
+    if (typeof ghost.animate !== 'function') return;
     ghost.querySelectorAll('iframe, .card-edit-controls').forEach((node) => node.remove());
     ghost.removeAttribute('id');
     ghost.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
