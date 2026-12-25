@@ -43,13 +43,15 @@
     <!-- Stylesheets and Resources -->
     <link rel="icon" href="favicon.png" type="image/png" />
     <meta name="theme-color" content="#1a1a1a" />
-    <script type="module" crossorigin src="./assets/main-DebbHS5w.js"></script>
+    <script type="module" crossorigin src="./assets/main-BiMCYafX.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/robotParts-B5d1Fs7v.js">
     <link rel="stylesheet" crossorigin href="./assets/robotParts-co0e0yaI.css">
-    <link rel="stylesheet" crossorigin href="./assets/main-DQGJbFJi.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-CMr3yIe6.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div class="header" id="header">
+      <div class="header-bar">
+      <div class="header-start">
       <svg
         class="logo-img"
         xmlns="http://www.w3.org/2000/svg"
@@ -61,7 +63,7 @@
         title="Enable Easter eggs"
         shape-rendering="geometricPrecision"
         text-rendering="geometricPrecision"
-        viewBox="75 35 150 175"
+        viewBox="97 118 106 84"
       >
         <g mask="url(#eeozJEtgrYl16)" transform="translate(32.805 18.275)">
           <g transform="matrix(4.23888 0 0 4.23889 -485.833 -497.807)">
@@ -170,10 +172,12 @@
       <div class="logo">
         <p class="frc7250">By FRC 7250</p>
         <p class="version" id="version">Version</p>
+        <p class="data-credit">Powered by <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">The Blue Alliance</a></p>
         <p class="net-status" id="netStatus" role="status" hidden></p>
       </div>
-      <div class="time-display" id="time-display">--:--:--</div>
       <div class="profile-switcher" id="profileSwitcher"></div>
+      </div>
+      <div class="time-display" id="time-display">--:--:--</div>
       <div class="buttons">
         <!-- Layout Editor Button -->
         <button
@@ -271,6 +275,7 @@
         </button>
         <div class="spacer"></div>
       </div>
+      </div>
     </div>
     <button
       class="mheader-btn"
@@ -331,6 +336,7 @@
               autocomplete="off"
               placeholder="match13.com/account"
             />
+            <small id="match13Status" role="status" hidden></small>
             <small class="match13-proxy-notice">
               GitHub Pages sends this key through PitBeacon's Cloudflare proxy
               when the team stats card loads. It is forwarded to Match13 and
@@ -359,6 +365,9 @@
               title="Enable smooth card movement and interaction feedback"
             />
           </div>
+          <p class="motion-os-note">
+            Animations are off because this device is set to reduce motion.
+          </p>
           <div class="settings-field">
             <label for="autoHideTopBar">Auto-hide top bar</label>
             <input type="checkbox" id="autoHideTopBar" name="autoHideTopBar" />
@@ -510,6 +519,29 @@
               Reset application
             </button>
           </section>
+          <section class="settings-subsection settings-about">
+            <h3 class="settings-section-title">About &amp; licenses</h3>
+            <p class="settings-description">
+              Event data: Powered by
+              <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">The Blue Alliance</a>.
+              Team ratings and match predictions, when a Match13 key is set:
+              <a href="https://www.match13.com" target="_blank" rel="noopener">Match13</a>.
+            </p>
+            <p class="settings-description">
+              PitBeacon &copy; 2026 FRC Team 7250 and contributors. Free software under the
+              <a href="./LICENSE.txt" target="_blank" rel="noopener">GNU General Public License v3</a>,
+              with no warranty.
+              <a href="https://github.com/NateRodAlv/PitBeacon" target="_blank" rel="noopener">Source code</a> ·
+              <a href="./third-party-licenses.txt" target="_blank" rel="noopener">Open-source libraries, fonts and icons</a>
+            </p>
+            <p class="settings-description">
+              PitBeacon is not affiliated with or endorsed by <em>FIRST</em>, The Blue Alliance or Match13.
+              <em>FIRST</em>&reg; and <em>FIRST</em>&reg; Robotics Competition are trademarks of
+              For Inspiration and Recognition of Science and Technology. Alert sounds are from
+              <a href="https://pixabay.com" target="_blank" rel="noopener">Pixabay</a>. Community cards
+              belong to their authors.
+            </p>
+          </section>
         </div>
       </div>
       <button class="savebutton" id="savebutton">Save</button>
@@ -525,7 +557,6 @@
         <header class="custom-colors-header">
           <div>
             <h2 id="customColorsTitle">Appearance editor</h2>
-            <p>Choose an overall website style and customize its colors.</p>
           </div>
           <button
             class="card-manager-close"
@@ -544,23 +575,23 @@
             type="button"
             class="appearance-tab active"
             role="tab"
-            id="appearanceColorsTab"
+            id="appearanceSiteStyleTab"
             aria-selected="true"
-            aria-controls="appearanceColorsPanel"
-            data-appearance-tab="colors"
+            aria-controls="appearanceSiteStylePanel"
+            data-appearance-tab="site-style"
           >
-            Colors
+            Theme
           </button>
           <button
             type="button"
             class="appearance-tab"
             role="tab"
-            id="appearanceSiteStyleTab"
+            id="appearanceColorsTab"
             aria-selected="false"
-            aria-controls="appearanceSiteStylePanel"
-            data-appearance-tab="site-style"
+            aria-controls="appearanceColorsPanel"
+            data-appearance-tab="colors"
           >
-            Website style
+            Colors
           </button>
         </div>
         <div
@@ -568,47 +599,76 @@
           id="appearanceColorsPanel"
           role="tabpanel"
           aria-labelledby="appearanceColorsTab"
+          hidden
         >
           <div class="custom-colors-body">
-            <label for="customColorVariable">Color to customize</label>
-            <div class="color-editor-controls">
-              <select id="customColorVariable">
-                <option value="--bg-base">Page background</option>
-                <option value="--bg-surface">Card and panel background</option>
-                <option value="--bg-raised">Raised surface</option>
-                <option value="--bg-input">Input background</option>
-                <option value="--accent">Accent</option>
-                <option value="--accent-hover">Accent hover</option>
-                <option value="--border">Borders</option>
-                <option value="--border-accent">Accent borders</option>
-                <option value="--text-primary">Primary text</option>
-                <option value="--text-muted">Muted text</option>
-                <option value="--text-dim">Dim text</option>
-                <optgroup
-                  id="broadcastColorOptions"
-                  label="Broadcast background"
-                >
-                  <option value="--broadcast-glow-1">Glow: top left</option>
-                  <option value="--broadcast-glow-2">Glow: right</option>
-                  <option value="--broadcast-glow-3">Glow: bottom</option>
-                </optgroup>
-              </select>
-              <input
-                type="color"
-                id="customColorPicker"
-                aria-label="Choose color"
-                value="#ffffff"
-              />
-              <output id="customColorHex" for="customColorPicker">#FFFFFF</output>
-              <button class="color-editor-reset" id="customColorReset">
-                Reset
-              </button>
+            <div class="color-tools">
+              <button type="button" class="pb-btn" id="colorPickElement">Pick from page</button>
+              <p>Click a color, or pick something on the page, to edit it and see everything that uses it.</p>
             </div>
-            <p class="custom-colors-hint">
-              Changes preview immediately and are saved in this browser. The
-              Broadcast background glows appear in this list while the
-              Broadcast style is selected.
-            </p>
+            <div class="color-grid">
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-base" /><span>Page</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-base" aria-label="Reset page" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-surface" /><span>Cards</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-surface" aria-label="Reset cards" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-raised" /><span>Raised</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-raised" aria-label="Reset raised" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--bg-input" /><span>Inputs</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--bg-input" aria-label="Reset inputs" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--accent" /><span>Accent</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--accent" aria-label="Reset accent" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--accent-hover" /><span>Accent hover</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--accent-hover" aria-label="Reset accent hover" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--border" /><span>Borders</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--border" aria-label="Reset borders" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--border-accent" /><span>Accent borders</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--border-accent" aria-label="Reset accent borders" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-primary" /><span>Text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-primary" aria-label="Reset text" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-muted" /><span>Muted text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-muted" aria-label="Reset muted text" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--text-dim" /><span>Dim text</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--text-dim" aria-label="Reset dim text" title="Reset" hidden>↺</button>
+              </div>
+            </div>
+            <div class="color-grid" id="broadcastColorOptions" hidden>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-1" /><span>Glow: top left</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-1" aria-label="Reset glow: top left" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-2" /><span>Glow: right</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-2" aria-label="Reset glow: right" title="Reset" hidden>↺</button>
+              </div>
+              <div class="color-swatch">
+                <label><input type="color" data-color-var="--broadcast-glow-3" /><span>Glow: bottom</span></label>
+                <button type="button" class="color-swatch-reset" data-reset-var="--broadcast-glow-3" aria-label="Reset glow: bottom" title="Reset" hidden>↺</button>
+              </div>
+            </div>
+            <button type="button" class="color-editor-reset" id="customColorReset">
+              Reset all colors
+            </button>
           </div>
         </div>
         <div
@@ -616,13 +676,8 @@
           id="appearanceSiteStylePanel"
           role="tabpanel"
           aria-labelledby="appearanceSiteStyleTab"
-          hidden
         >
           <div class="site-style-body">
-            <p class="site-style-intro">
-              Each style has its own look, and cards rearrange to suit their
-              shape. Your color choices stay separate.
-            </p>
             <div
               class="site-style-options"
               role="group"
@@ -688,10 +743,67 @@
                   Minimal frosted glass
                 </span>
               </button>
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="whiteboard"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-whiteboard"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Whiteboard</strong>
+                <span class="site-style-description">
+                  Dry-erase markers on white
+                </span>
+              </button>
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="blueprint"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-blueprint"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Blueprint</strong>
+                <span class="site-style-description">
+                  Engineering drawing sheet
+                </span>
+              </button>
+              <button
+                type="button"
+                class="site-style-option"
+                data-site-style="bigboard"
+                aria-pressed="false"
+              >
+                <span
+                  class="site-style-preview site-style-preview-bigboard"
+                  aria-hidden="true"
+                >
+                  <span class="site-style-preview-header"></span>
+                  <span class="site-style-preview-card">
+                    <i></i><i></i><i></i>
+                  </span>
+                </span>
+                <strong>Big Board</strong>
+                <span class="site-style-description">
+                  Huge, high-contrast signage
+                </span>
+              </button>
             </div>
-            <p class="custom-colors-hint">
-              Changes preview immediately and are saved in this browser.
-            </p>
           </div>
         </div>
       </section>
