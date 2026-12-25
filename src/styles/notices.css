@@ -1,0 +1,160 @@
+/* Toasts, the update prompt, the next-match strip and the setup / what's new
+   dialogs, dressed to match each theme. The variables are the shared shape;
+   each theme only changes what differs. */
+
+:root {
+  --notice-bg: var(--bg-raised);
+  --notice-fg: var(--text-primary);
+  --notice-edge: var(--border);
+  --notice-mark: var(--accent-hover);
+  --notice-bad-bg: rgb(80, 25, 25);
+  --notice-bad-fg: #fff;
+  --notice-bad-mark: #f85149;
+  --notice-radius: 10px;
+  --notice-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+html .errorcontainer {
+  left: 12px;
+  width: auto;
+  max-width: calc(100% - 24px);
+  height: auto;
+  gap: 8px;
+  /* Above dialogs, so a message about a dialog can be read. */
+  z-index: 1200;
+}
+html .errorcontainer > :is(.message, .error),
+html .update-banner {
+  background: var(--notice-bg);
+  color: var(--notice-fg);
+  border: 1px solid var(--notice-edge);
+  border-left: 5px solid var(--notice-mark);
+  border-radius: var(--notice-radius);
+  box-shadow: var(--notice-shadow);
+}
+html .errorcontainer > :is(.message, .error) {
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}
+html .errorcontainer > :is(.message, .error) p { margin: 0; color: inherit; }
+html .errorcontainer > .error {
+  background: var(--notice-bad-bg);
+  color: var(--notice-bad-fg);
+  border-left-color: var(--notice-bad-mark);
+}
+html .errorcontainer .error-exit { opacity: 0.6; }
+html .errorcontainer .error-exit:hover { opacity: 1; }
+
+html .update-banner {
+  width: max-content;
+  max-width: calc(100% - 24px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+html .pb-dialog {
+  border-radius: calc(var(--notice-radius) + 4px);
+}
+
+/* Competition: hard corners, bumper stripes, scoreboard italics. */
+html[data-appearance-style="competition"] {
+  --notice-radius: 2px;
+  --notice-mark: var(--comp-gold);
+  --notice-bad-bg: #b3121f;
+  --notice-bad-mark: #fff;
+
+  .pb-dialog { border: 2px solid var(--border-accent); border-top: 6px solid var(--comp-gold); border-radius: 2px; }
+  .pb-dialog-title { font-family: var(--comp-font); font-style: italic; font-weight: 800; font-size: 1.7rem; text-transform: uppercase; }
+  .pb-btn { border-radius: 2px; font-family: var(--comp-font); font-style: italic; font-weight: 800; font-size: 1rem; text-transform: uppercase; }
+  .pb-btn-link { text-transform: none; font-style: normal; }
+  .wizard-info, .wizard-themes .site-style-option { border-radius: 2px; }
+  .nm-banner { border-left-width: 12px; text-transform: uppercase; }
+  .errorcontainer > :is(.message, .error) { font-weight: 700; }
+}
+
+/* Broadcast: frosted pills. */
+html[data-appearance-style="broadcast"] {
+  --notice-radius: 18px;
+  --notice-bg: color-mix(in srgb, var(--bg-raised) 70%, transparent);
+  --notice-edge: var(--glass-edge);
+  --notice-bad-bg: color-mix(in srgb, #b3123a 72%, transparent);
+  --notice-bad-mark: #ff8fa3;
+
+  .errorcontainer > :is(.message, .error), .update-banner {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-left-width: 1px;
+    box-shadow: inset 3px 0 0 var(--notice-mark), var(--notice-shadow);
+  }
+  .errorcontainer > .error { box-shadow: inset 3px 0 0 var(--notice-bad-mark), var(--notice-shadow); }
+  .pb-dialog {
+    background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+    border-color: var(--glass-edge);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+  .pb-dialog-title { font-weight: 300; }
+  .pb-btn:not(.pb-btn-link) { border-radius: 999px; }
+}
+
+/* Whiteboard: marker boxes. */
+html[data-appearance-style="whiteboard"] {
+  --notice-radius: var(--wb-box);
+  --notice-bg: #fff;
+  --notice-edge: var(--text-primary);
+  --notice-bad-bg: #fff1f1;
+  --notice-bad-fg: #9b1c1c;
+  --notice-bad-mark: #c62828;
+  --notice-shadow: 3px 4px 0 rgb(29 35 48 / 18%);
+
+  .errorcontainer > :is(.message, .error), .update-banner { border-width: 2px 2px 2px 8px; }
+  .errorcontainer > .error { border-color: var(--notice-bad-mark); }
+  .pb-dialog { border: 3px solid var(--text-primary); border-radius: var(--wb-box); box-shadow: 8px 10px 0 rgb(29 35 48 / 18%); }
+  .pb-btn:not(.pb-btn-link) { border: 2px solid var(--text-primary); border-radius: var(--wb-box); }
+  .pb-btn-primary { color: #fff; }
+  .wizard-info { border: 2px dashed var(--text-primary); }
+}
+
+/* Blueprint: ruled, square, double-lined. */
+html[data-appearance-style="blueprint"] {
+  --notice-radius: 0;
+  --notice-bg: var(--bg-base);
+  --notice-edge: var(--bp-ink);
+  --notice-mark: var(--bp-ink);
+  --notice-bad-bg: #4a1520;
+  --notice-bad-mark: #ff8a8a;
+  --notice-shadow: none;
+
+  .errorcontainer > :is(.message, .error), .update-banner { outline: 1px solid var(--bp-ink); outline-offset: 2px; }
+  .pb-dialog { border: 1px solid var(--bp-ink); border-radius: 0; outline: 1px solid var(--bp-ink); outline-offset: 4px; max-width: calc(100% - 10px); }
+  .pb-dialog-title { font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
+  .pb-btn:not(.pb-btn-link), .wizard-info, .wizard-themes .site-style-option { border-radius: 0; }
+  .wizard-info { background: transparent; border-color: var(--bp-ink); }
+  .nm-banner { border-bottom: 1px solid var(--bp-ink); }
+}
+
+/* Big Board: signage you can read across the pit. */
+html[data-appearance-style="bigboard"] {
+  --notice-radius: 4px;
+  --notice-bg: #ffd400;
+  --notice-fg: #000;
+  --notice-edge: #000;
+  --notice-mark: #000;
+  --notice-bad-bg: #d50000;
+  --notice-bad-mark: #fff;
+
+  .errorcontainer > :is(.message, .error) { font-size: 1rem; font-weight: 800; border-width: 3px 3px 3px 10px; }
+  .errorcontainer > .error { border-color: #fff; }
+  .update-banner { font-weight: 800; }
+  .update-banner .savebutton { background: #000 !important; color: #fff !important; border: 0 !important; }
+  .pb-dialog { border: 4px solid #ffd400; border-radius: 4px; }
+  .pb-dialog-title { font-weight: 900; font-size: 1.6rem; }
+  .pb-btn-primary { color: #000; font-weight: 900; }
+  .nm-banner:not(.nm-urgent) { background: #ffd400; color: #000; }
+  .nm-banner:not(.nm-urgent) :is(.nm-tag, .nm-match, .nm-time, .nm-alliance) { color: #000; font-weight: 800; }
+}
+
+/* "Later" is outlined, so it takes the banner's ink. */
+html .update-banner .savebutton:last-child { color: var(--notice-fg); }
+/* Keep toasts clear of the update prompt. */
+html body:has(.update-banner) .errorcontainer { bottom: 92px; }

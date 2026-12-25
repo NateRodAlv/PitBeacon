@@ -1,4 +1,5 @@
 import { displayMessage } from "../core/notifications.js";
+import { setupAppearanceTools } from "./colorInspector.js";
 
 const BASE_COLOR_VARS = [
   "--bg-base",
@@ -94,12 +95,14 @@ export function syncBroadcastColorOptions(modal, style) {
 }
 
 export function setupCustomColorsEditor(modal) {
-  modal.addEventListener("input", (event) => {
-    const variable = event.target.dataset?.colorVar;
-    if (!variable) return;
-    document.documentElement.style.setProperty(variable, event.target.value);
+  const set = (variable, value) => {
+    document.documentElement.style.setProperty(variable, value);
     saveCustomColors();
     updateCustomColorPicker();
+  };
+  modal.addEventListener("input", (event) => {
+    const variable = event.target.dataset?.colorVar;
+    if (variable) set(variable, event.target.value);
   });
 
   // Every default lives in a stylesheet (and differs per website style), so
@@ -116,6 +119,13 @@ export function setupCustomColorsEditor(modal) {
   modal.addEventListener("click", (event) => {
     const button = event.target.closest("[data-reset-var]");
     if (button) reset([button.dataset.resetVar]);
+  });
+
+  setupAppearanceTools(modal, {
+    set,
+    reset: (variable) => reset([variable]),
+    valueOf: (variable) =>
+      toInputColor(getComputedStyle(document.documentElement).getPropertyValue(variable).trim()),
   });
 
   const close = () => {

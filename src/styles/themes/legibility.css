@@ -267,3 +267,15 @@ html[data-appearance-style="broadcast"] #container .upcoming-basicinfo p.countdo
   opacity: 0.7;
   white-space: nowrap;
 }
+
+/* The pinned match is a narrow column beside the queue, so its countdown is
+   sized like the rest of that column rather than from the whole card. */
+html[data-appearance-style="broadcast"] #container .match-compact .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+/* With a match pinned, every queued tile matches the others. */
+html[data-appearance-style="broadcast"] #container .match-stage > .match-list .upcoming-basicinfo p:is(.countdown-warning, .countdown-urgent) {
+  font-size: 1rem;
+  font-weight: 400;
+}

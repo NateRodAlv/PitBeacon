@@ -228,7 +228,10 @@ export function initMotion() {
     }).observe(grid, { childList: true, subtree: true, characterData: true });
 
     // Choosing another style replays the cards the way that style moves.
-    new MutationObserver(replayCardEntrances).observe(document.documentElement, { attributeFilter: ['data-appearance-style'] });
+    new MutationObserver(() => {
+        // Previewing themes on hover shouldn't make the cards jump around.
+        if (!document.documentElement.classList.contains('appearance-peek')) replayCardEntrances();
+    }).observe(document.documentElement, { attributeFilter: ['data-appearance-style'] });
 
     let editing = false;
     new MutationObserver(() => {
