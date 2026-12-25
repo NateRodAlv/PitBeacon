@@ -64,10 +64,12 @@ function modelStored() {
     request.onsuccess = () => {
       const db = request.result;
       try {
-        const get = db.transaction("models", "readonly").objectStore("models").get("last");
+        // Count, don't read: loading the model just to see whether it exists
+        // copies every byte of it onto the main thread.
+        const get = db.transaction("models", "readonly").objectStore("models").count("last");
         get.onsuccess = () => {
           db.close();
-          resolve(Boolean(get.result?.files?.length));
+          resolve(get.result > 0);
         };
         get.onerror = () => {
           db.close();

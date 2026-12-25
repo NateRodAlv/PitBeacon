@@ -6,7 +6,20 @@ const MIN_DELAY_MS = 30_000;
 const SPREAD_MS = 30_000;
 
 let inFlight = null;
+let lastPredictionNote = "";
 let timer = null;
+
+// Say why Match13's numbers aren't on the match card: once as a toast, and
+// for as long as it lasts beside the key in Settings.
+function showPredictionNote(note = "") {
+  const status = document.getElementById("match13Status");
+  if (status) {
+    status.textContent = note;
+    status.hidden = !note;
+  }
+  if (note && note !== lastPredictionNote) displayMessage(note, "error");
+  lastPredictionNote = note;
+}
 
 async function refresh() {
   try {
@@ -23,6 +36,7 @@ async function refresh() {
       dataStatus: { stale: result.stale, lastUpdate: result.fetchedAt, source: "live" },
     });
     renderer.updateCards(stateManager.getState());
+    showPredictionNote(result.predictionNote);
 
     if (!result.stale && (result.matches || result.eventData)) {
       saveSnapshot({

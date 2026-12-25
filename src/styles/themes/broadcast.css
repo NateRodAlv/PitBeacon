@@ -7,10 +7,9 @@ html[data-appearance-style="broadcast"] {
     overflow-x: hidden;
     overflow-y: auto;
   }
-  --glass: color-mix(in srgb, var(--bg-surface) 52%, transparent);
+  --glass: color-mix(in srgb, var(--bg-surface) 74%, transparent);
   --glass-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --glass-edge: color-mix(in srgb, var(--text-primary) 13%, transparent);
-  --glass-blur: blur(18px) saturate(150%);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 10px 30px rgb(0 0 0 / 22%);
 
   /* The three glows behind the glass. People can change them in the appearance
@@ -39,7 +38,8 @@ html[data-appearance-style="broadcast"] {
     line-height: 1.25;
   }
 
-  /* The glass needs some colour behind it to be visible. */
+  /* The glass needs some colour behind it to be visible. It is translucent
+     only: blurring what is behind it redraws the whole screen every frame. */
   body {
     background:
       radial-gradient(60vmax 50vmax at 8% 12%, color-mix(in srgb, var(--broadcast-glow-1) 75%, transparent), transparent 70%),
@@ -53,16 +53,12 @@ html[data-appearance-style="broadcast"] {
   :is(.header, .nm-banner) {
     background-color: var(--glass);
     border-bottom-color: var(--glass-edge);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
   }
   :is(.settingscontainer, .custom-colors-shell, .docs-shell, .le-shell, .cards-shell) {
-    background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+    background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
     border: 1px solid var(--glass-edge);
     border-radius: 18px;
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
   }
   .settingsdiv {
     border-radius: 14px;
@@ -73,8 +69,6 @@ html[data-appearance-style="broadcast"] {
     color: var(--text-primary);
     background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
     border-color: var(--glass-edge);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
     box-shadow: 0 3px 10px rgb(0 0 0 / 18%), inset 0 1px 0 rgb(255 255 255 / 12%);
   }
   .le-card-rail .le-card-rail-button:not(.in-layout):hover,
@@ -99,8 +93,6 @@ html[data-appearance-style="broadcast"] {
     border-color: var(--glass-edge);
     border-radius: calc(18px * var(--pb-card-radius-scale, 1));
     box-shadow: var(--glass-shadow);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
   }
   :is(.pit-card, .checkin-row, .fallback-card, .stats-primary, .robot-viewer-frame) {
     border-color: var(--glass-edge);
@@ -430,8 +422,6 @@ html[data-appearance-style="broadcast"] {
       padding: 0 8px;
       border-radius: 14px;
       background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
       overflow-y: auto;
     }
     #card-stats-card .stats-team-heading {
@@ -589,8 +579,6 @@ html[data-appearance-style="broadcast"] {
     background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
     border-color: var(--glass-edge);
     border-radius: 9px;
-    -webkit-backdrop-filter: blur(10px) saturate(135%);
-    backdrop-filter: blur(10px) saturate(135%);
     box-shadow: 0 2px 8px rgb(0 0 0 / 16%), inset 0 1px 0 rgb(255 255 255 / 10%);
   }
   .profile-btn-active {

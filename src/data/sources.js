@@ -176,6 +176,7 @@ export class DataSourceManager {
       eventData,
       rankings,
       predictions,
+      predictionNote: event ? this._forecast?.problem || "" : "",
       stale: this._round.failed,
       fetchedAt: this.lastSuccessAt,
     };
@@ -200,9 +201,18 @@ export class DataSourceManager {
       const response = await fetch(`${proxy}/v1/events/${eventKey}/matches`, {
         headers: { Authorization: `Bearer ${key}` },
       });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) {
+        const detail = await response.json().catch(() => null);
+        // The first version of the proxy only served team stats.
+        forecast.problem = detail?.error === "Unknown Match13 endpoint."
+          ? "Your Match13 proxy is out of date: redeploy it to get match predictions."
+          : `Match13 match predictions failed (HTTP ${response.status}).`;
+        throw new Error(forecast.problem);
+      }
       forecast.data = flattenPredictions(await response.json());
+      forecast.problem = Object.keys(forecast.data).length ? "" : "Match13 has no predictions for this event yet.";
     } catch (error) {
+      forecast.problem ||= "Could not reach Match13 for match predictions.";
       console.warn("Match13 predictions unavailable:", error);
     }
     return forecast.data;

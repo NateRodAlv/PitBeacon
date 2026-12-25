@@ -2,6 +2,8 @@
    dialogs, dressed to match each theme. The variables are the shared shape;
    each theme only changes what differs. */
 
+#match13Status { color: var(--status-warn, #e3b341); font-weight: 600; }
+
 :root {
   --notice-bg: var(--bg-raised);
   --notice-fg: var(--text-primary);
@@ -75,23 +77,19 @@ html[data-appearance-style="competition"] {
 /* Broadcast: frosted pills. */
 html[data-appearance-style="broadcast"] {
   --notice-radius: 18px;
-  --notice-bg: color-mix(in srgb, var(--bg-raised) 70%, transparent);
+  --notice-bg: color-mix(in srgb, var(--bg-raised) 94%, transparent);
   --notice-edge: var(--glass-edge);
   --notice-bad-bg: color-mix(in srgb, #b3123a 72%, transparent);
   --notice-bad-mark: #ff8fa3;
 
   .errorcontainer > :is(.message, .error), .update-banner {
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
     border-left-width: 1px;
     box-shadow: inset 3px 0 0 var(--notice-mark), var(--notice-shadow);
   }
   .errorcontainer > .error { box-shadow: inset 3px 0 0 var(--notice-bad-mark), var(--notice-shadow); }
   .pb-dialog {
-    background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+    background: color-mix(in srgb, var(--bg-surface) 97%, transparent);
     border-color: var(--glass-edge);
-    -webkit-backdrop-filter: var(--glass-blur);
-    backdrop-filter: var(--glass-blur);
   }
   .pb-dialog-title { font-weight: 300; }
   .pb-btn:not(.pb-btn-link) { border-radius: 999px; }

@@ -1,5 +1,6 @@
 /* Ambient scenery behind the cards, for the themes that suit it. Only
-   transforms move, so it stays cheap on a pit computer that runs all day.
+   transforms move, and in steps of about a dozen a second rather than every
+   frame, so it stays cheap on a pit computer that runs all day.
    Classic and Big Board stay plain on purpose. */
 
 html:is([data-appearance-style="broadcast"], [data-appearance-style="competition"], [data-appearance-style="blueprint"], [data-appearance-style="whiteboard"]) body {
@@ -25,7 +26,7 @@ html[data-appearance-style="broadcast"] body {
     background: radial-gradient(closest-side, color-mix(in srgb, var(--broadcast-glow-1) 75%, transparent), transparent);
     top: -30vmax;
     left: -20vmax;
-    animation: bg-drift 38s ease-in-out infinite alternate;
+    animation: bg-drift 38s steps(160) infinite alternate;
   }
   &::after {
     background: radial-gradient(closest-side, color-mix(in srgb, var(--broadcast-glow-2) 75%, transparent), transparent);
@@ -34,6 +35,7 @@ html[data-appearance-style="broadcast"] body {
     right: -20vmax;
     bottom: -30vmax;
     animation-duration: 29s;
+    animation-timing-function: steps(120);
     animation-direction: alternate-reverse;
   }
 }
@@ -55,11 +57,11 @@ html[data-appearance-style="competition"] body {
   }
   &::before {
     left: calc(10vw - 23vmax);
-    animation: bg-sweep-left 17s ease-in-out infinite alternate;
+    animation: bg-sweep-left 17s steps(170) infinite alternate;
   }
   &::after {
     right: calc(10vw - 23vmax);
-    animation: bg-sweep-right 23s ease-in-out infinite alternate;
+    animation: bg-sweep-right 23s steps(230) infinite alternate;
   }
 }
 @keyframes bg-sweep-left {
@@ -84,7 +86,7 @@ html[data-appearance-style="blueprint"] body {
     background:
       repeating-conic-gradient(rgb(207 228 255 / 16%) 0 0.4deg, transparent 0.4deg 15deg),
       repeating-radial-gradient(circle, transparent 0 9vmax, rgb(207 228 255 / 22%) 9vmax calc(9vmax + 1px));
-    animation: bg-turn 240s linear infinite;
+    animation: bg-turn 240s steps(1200) infinite;
   }
   &::after {
     left: 0;
@@ -93,7 +95,7 @@ html[data-appearance-style="blueprint"] body {
     height: 18vh;
     border-bottom: 2px solid rgb(207 228 255 / 45%);
     background: linear-gradient(transparent, rgb(207 228 255 / 12%));
-    animation: bg-plot 16s linear infinite;
+    animation: bg-plot 16s steps(240) infinite;
   }
 }
 @keyframes bg-turn {
@@ -108,14 +110,6 @@ html[data-appearance-style="whiteboard"] body {
   &::before {
     inset: 0;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='380' fill='none' stroke-width='3' stroke-linecap='round' opacity='.16'%3E%3Cg stroke='%231d4ed8'%3E%3Ccircle cx='80' cy='90' r='22'/%3E%3Cpath d='M108 96q70 30 120-28m-18 0 18-1-4 18'/%3E%3Cpath d='M330 250h120v70H330zM390 250v70'/%3E%3C/g%3E%3Cg stroke='%23c62828'%3E%3Cpath d='m258 40 30 30m0-30-30 30M96 268l26 26m0-26-26 26'/%3E%3Cpath d='M140 290c60 40 110-60 160-10m-20-4 20 4-8 18'/%3E%3C/g%3E%3Cg stroke='%231d2330'%3E%3Cpath d='M380 90c30-30 80-10 70 25s-80 35-80 0M36 190q20-14 40 0t40 0 40 0'/%3E%3C/g%3E%3C/svg%3E");
-  }
-}
-
-/* Let a little of the scenery through the cards themselves. */
-html[data-appearance-style="competition"],
-html[data-appearance-style="blueprint"] {
-  #container .card-container:not(.layout-editing-card) {
-    opacity: 0.965;
   }
 }
 

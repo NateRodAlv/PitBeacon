@@ -142,6 +142,22 @@ describe("DataSourceManager", () => {
     expect(offline.stale).toBe(true);
   });
 
+  it("says why Match13 match predictions are missing", async () => {
+    sources = new DataSourceManager(
+      { teamNumber: 7250, tbaapikey: "real-key", match13apikey: "m13_live_x", match13ProxyUrl: "https://proxy.test" },
+      state,
+    );
+    route([
+      ["/v1/events/", () => json({ error: "Unknown Match13 endpoint." }, { status: 404 })],
+      ["/events/2027", () => json([event])],
+      ["/matches/simple", () => json([{ key: "2027mitry_qm1" }])],
+      ["/rankings", () => json({ rankings: [] })],
+    ]);
+    const result = await sources.fetchAll();
+    expect(result.predictionNote).toContain("proxy is out of date");
+    expect(result.stale).toBe(false);
+  });
+
   it("builds the team summary from rankings", async () => {
     state.update({ currentEventData: event });
     route([
