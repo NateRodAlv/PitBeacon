@@ -503,6 +503,16 @@ html {
   gap: 10px;
 }
 
+.settings-about {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.settings-about a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .settings-section-title {
   font-size: 0.75rem;
   text-transform: uppercase;

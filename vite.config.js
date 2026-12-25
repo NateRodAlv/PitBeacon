@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { licenseFiles } from "./scripts/licenses.js";
 
 // Version stamp shown in the header. CI can pin it with APP_VERSION; otherwise
 // it is derived from the build date as YY.M.D (same format as before).
@@ -28,6 +29,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    licenseFiles(),
     VitePWA({
       // "prompt": a new version waits until the user confirms a reload, so an
       // update can never replace the running app in the middle of a match.
@@ -49,7 +51,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,woff2,mp3,png,svg,wasm,json,urdf,glb,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,woff2,mp3,png,svg,wasm,json,urdf,glb,webmanifest,txt}"],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/googlef.*\.html$/, /viewer\.html$/, /\/test\//],

@@ -41,6 +41,8 @@
 }
 .header-bar .logo p { margin: 0; white-space: nowrap; }
 .header-bar .version { font-size: 0.68rem; color: var(--text-dim); }
+.header-bar .data-credit { font-size: 0.68rem; color: var(--text-dim); }
+.header-bar .data-credit a { color: inherit; text-decoration: underline; }
 .header-bar .net-status:not([hidden]) { margin-top: 3px; padding: 1px 8px; }
 
 .header-bar .profile-switcher {
@@ -108,6 +110,7 @@ html .header .header-bar .mheader-btn:is(:hover, :focus-visible, .active) {
 }
 
 @container pb-header (max-width: 520px) {
+  .header-bar .logo .data-credit { white-space: normal; }
   .header-bar .logo :is(.frc7250, .version) { display: none; }
   .header-bar .logo-img { height: 2.4rem; }
   html .header .header-bar .mheader-btn,

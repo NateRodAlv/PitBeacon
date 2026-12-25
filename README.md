@@ -44,6 +44,18 @@ PitBeacon's source code is licensed under **GPL-3.0**. The third-party audio ass
 | `alarm3.mp3` | New Notification 09 | Universfield | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-new-notification-09-352705/) |
 | `beep.mp3` | beep | u_s026io00zm | [Pixabay](https://pixabay.com/sound-effects/film-special-effects-beep-401570/) |
 
+## Data, credits and license
+
+- Event data: Powered by [The Blue Alliance](https://www.thebluealliance.com).
+- Team ratings and match predictions: [Match13](https://www.match13.com).
+- PitBeacon is free software under the [GNU GPL v3](LICENSE).
+- Alert sounds are from Pixabay (see the table above).
+- Libraries, fonts and icons keep their own licenses. The build writes them to
+  `third-party-licenses.txt` (see `scripts/licenses.js`; add anything copied
+  into the repo to the `VENDORED` list).
+- Not affiliated with or endorsed by FIRST. FIRST and FIRST Robotics
+  Competition are trademarks of For Inspiration and Recognition of Science and
+  Technology.
 
 ## Development
 
